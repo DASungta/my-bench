@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my-bench · 一线实战多模型盲测对战台 | 硅基中年 (DASungta)</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #111620;
+      --bg-card: #151b27;
+      --bg-muted: #1b2333;
+      --border: #253047;
+      --border-subtle: #1d2638;
+      --fg: #e6edf7;
+      --fg-muted: #93a2b8;
+      --fg-dim: #64748b;
+      --accent-a: #3b82f6;
+      --accent-a-soft: rgba(59, 130, 246, 0.14);
+      --accent-b: #f59e0b;
+      --accent-b-soft: rgba(245, 158, 11, 0.14);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --hl-dash: rgba(244, 63, 94, 0.28);
+      --hl-cliche: rgba(245, 158, 11, 0.25);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f5f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-muted: #eef2f8;
+      --border: #d7e0ee;
+      --border-subtle: #e6ecf5;
+      --fg: #0f172a;
+      --fg-muted: #475569;
+      --fg-dim: #64748b;
+      --accent-a: #2563eb;
+      --accent-a-soft: rgba(37, 99, 235, 0.1);
+      --accent-b: #d97706;
+      --accent-b-soft: rgba(217, 119, 6, 0.11);
+      --hl-dash: rgba(244, 63, 94, 0.2);
+      --hl-cliche: rgba(245, 158, 11, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-a); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Sticky Arena Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--accent-a-soft);
+      color: var(--accent-a);
+      border: 1px solid color-mix(in srgb, var(--accent-a) 40%, transparent);
+    }
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--fg-muted);
+    }
+
+    .arena-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .model-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .dot-a, .dot-b {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-a { background: var(--accent-a); }
+    .dot-b { background: var(--accent-b); }
+    select.model-select {
+      background: transparent;
+      color: var(--fg);
+      border: none;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    select.model-select option {
+      background: var(--bg-card);
+      color: var(--fg);
+    }
+    .btn {
+      background: var(--bg-muted);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent-a); }
+    .btn.active {
+      background: var(--accent-a-soft);
+      color: var(--accent-a);
+      border-color: color-mix(in srgb, var(--accent-a) 55%, transparent);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elev);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--fg-muted);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active {
+      color: var(--accent-a);
+      border-bottom-color: var(--accent-a);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-bottom: 4px;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--fg-dim);
+      margin-top: 3px;
+    }
+
+    /* Two-column layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .grid-2, .split-2 { grid-template-columns: 1fr !important; }
+    }
+
+    /* Dimension Bars */
+    .dim-row { margin-bottom: 13px; }
+    .dim-row:last-child { margin-bottom: 0; }
+    .dim-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .dim-bars { display: flex; flex-direction: column; gap: 4px; }
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-muted);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-a { height: 100%; background: var(--accent-a); border-radius: 4px; }
+    .bar-b { height: 100%; background: var(--accent-b); border-radius: 4px; opacity: 0.85; }
+
+    /* Leaderboard Table */
+    .table-wrap { overflow-x: auto; }
+    table.bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .bench-table th, .bench-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .bench-table th {
+      color: var(--fg-muted);
+      font-weight: 600;
+      font-size: 12px;
+      background: var(--bg-muted);
+    }
+    .bench-table tr:hover td {
+      background: color-mix(in srgb, var(--bg-muted) 55%, transparent);
+    }
+    .mono { font-family: var(--font-mono); }
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+    .tag-ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+    .tag-fail { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+
+    /* Split Side-by-Side */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pane-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pane-header {
+      padding: 10px 14px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pane-title {
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Live Iframe Arena */
+    .iframe-stage {
+      width: 100%;
+      height: 740px;
+      border: none;
+      background: #090a0d;
+    }
+    .screenshot-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #090a0d;
+    }
+
+    /* Prose Markdown Viewer */
+    .prose-body {
+      padding: 18px;
+      max-height: 760px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.78;
+    }
+    .prose-body h1, .prose-body h2, .prose-body h3, .prose-body h4 {
+      margin: 18px 0 8px;
+      line-height: 1.35;
+    }
+    .prose-body h1:first-child, .prose-body h2:first-child, .prose-body h3:first-child {
+      margin-top: 0;
+    }
+    .prose-body p { margin-bottom: 11px; }
+    .prose-body ul, .prose-body ol { margin: 6px 0 12px 20px; }
+    .prose-body li { margin-bottom: 4px; }
+    .prose-body blockquote {
+      border-left: 3px solid var(--accent-a);
+      background: var(--bg-muted);
+      padding: 8px 12px;
+      margin: 10px 0;
+      border-radius: 0 6px 6px 0;
+      color: var(--fg-muted);
+    }
+    .prose-body pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 10px 0 14px;
+    }
+    .prose-body code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--bg-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .prose-body pre code { background: transparent; padding: 0; }
+    .prose-body hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 16px 0;
+    }
+    .prose-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .prose-body th, .prose-body td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+    }
+    .prose-body th { background: var(--bg-muted); }
+
+    mark.hl-dash {
+      background: var(--hl-dash);
+      color: var(--fg);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      border-bottom: 2px solid #f43f5e;
+    }
+    mark.hl-cliche {
+      background: var(--hl-cliche);
+      color: var(--fg);
+      padding: 1px 3px;
+      border-radius: 4px;
+      border-bottom: 1px dashed #f59e0b;
+    }
+
+    details.prompt-drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      padding: 10px 14px;
+    }
+    details.prompt-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Timing rows */
+    .time-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 165px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    @media (max-width: 640px) {
+      .time-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .footer {
+      max-width: 1440px;
+      margin: 28px auto 40px;
+      padding: 0 20px;
+      color: var(--fg-dim);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo">my-bench</span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">一线实战多模型盲测对战台</div>
+          <div class="brand-sub">硬核推理 · 零毛刺系统编码 · 前端空间审美 · 中文“活人感”</div>
+        </div>
+      </div>
+
+      <div class="arena-picker">
+        <div class="model-pill" title="模型 A（蓝色基准）">
+          <span class="dot-a"></span>
+          <select id="selectA" class="model-select"></select>
+        </div>
+        <button id="swapBtn" class="btn" title="交换左右对比模型">⇄ 互换</button>
+        <div class="model-pill" title="模型 B（琥珀对照）">
+          <span class="dot-b"></span>
+          <select id="selectB" class="model-select"></select>
+        </div>
+        <button id="themeBtn" class="btn" title="切换深浅色主题">☀/☾</button>
+        <a class="btn" href="https://github.com/DASungta/my-bench" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+    <div class="nav-wrap">
+      <nav class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="overview">1. 总榜与六维对决</button>
+        <button class="tab-btn" data-tab="ui-arena">2. S4 前端实机对战（声波暗房）</button>
+        <button class="tab-btn" data-tab="prose-diff">3. 文风人话与推理逐卷对照</button>
+        <button class="tab-btn" data-tab="code-arena">4. S3 响应式引擎 31 项压测</button>
+        <button class="tab-btn" data-tab="reports">5. 深度取证报告 &amp; 接入新模型</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="panel active">
+      <div id="kpiContainer" class="kpi-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">五维能力正面对决</span>
+            <div style="display:flex;gap:14px;font-size:12px;color:var(--fg-muted);">
+              <span id="legendA"></span>
+              <span id="legendB"></span>
+            </div>
+          </div>
+          <div id="dimBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">双模型性格画像与实测耗时</span>
+          </div>
+          <div id="modelTaglines" style="margin-bottom:14px;display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="font-size:12px;font-weight:600;color:var(--fg-muted);margin-bottom:8px;">端到端总耗时对比（秒 · 越短越快）</div>
+          <div id="timingBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">全库模型总榜单（点击任意模型可快速设为对比方）</span>
+          <span class="brand-sub" id="generatedMeta"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="bench-table" id="leaderboardTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: S4 UI ARENA -->
+    <section id="tab-ui-arena" class="panel">
+      <div class="toolbar">
+        <div class="btn-group" id="uiModeGroup">
+          <button class="btn active" data-uimode="split-live">左右同屏实机运行 (Live Iframe)</button>
+          <button class="btn" data-uimode="single-a">全宽运行模型 A</button>
+          <button class="btn" data-uimode="single-b">全宽运行模型 B</button>
+          <button class="btn" data-uimode="screenshots">1440×900 无头渲染图对比</button>
+        </div>
+        <div class="brand-sub">命题：零外部依赖单文件 HTML 打造「声波暗房 · Sonic Darkroom」独立播客双轨频谱工作台</div>
+      </div>
+      <div id="uiArenaStage"></div>
+    </section>
+
+    <!-- TAB 3: PROSE & REASONING DIFF -->
+    <section id="tab-prose-diff" class="panel">
+      <div class="toolbar">
+        <div class="btn-group" id="suiteGroup">
+          <button class="btn active" data-suite="s1">S1 基础文风与人话</button>
+          <button class="btn" data-suite="s6">S6 进阶语感与去翻译腔</button>
+          <button class="btn" data-suite="s5">S5 反讨好与八重硬约束</button>
+          <button class="btn" data-suite="s2">S2 纯推理与并发找茬</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn active" id="toggleHighlightBtn">高亮破折号「——」与机械连接词</button>
+          <button class="btn active" id="toggleSyncScrollBtn">左右同步滚动</button>
+        </div>
+      </div>
+
+      <details class="prompt-drawer">
+        <summary id="promptSummaryTitle">展开查看本卷一字未改原始测试 Prompt</summary>
+        <div id="promptBody" class="prose-body" style="max-height:340px;padding-top:12px;"></div>
+      </details>
+
+      <div id="constraintBanner"></div>
+
+      <div class="split-2">
+        <div class="pane-box">
+          <div class="pane-header" id="proseHeadA"></div>
+          <div class="prose-body" id="proseBodyA"></div>
+        </div>
+        <div class="pane-box">
+          <div class="pane-header" id="proseHeadB"></div>
+          <div class="prose-body" id="proseBodyB"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: S3 REACTIVE ENGINE 31 TESTS -->
+    <section id="tab-code-arena" class="panel">
+      <div class="toolbar">
+        <div class="btn-group" id="testFilterGroup">
+          <button class="btn active" data-filter="all">全部 31 项压测用例</button>
+          <button class="btn" data-filter="diff">仅看差异 / 未通过项</button>
+          <button class="btn" data-filter="core">20 项核心契约对抗</button>
+          <button class="btn" data-filter="extreme">11 项未明示魔鬼边界</button>
+        </div>
+        <div class="brand-sub">测试脚本：<code>python3 eval/test_reactive_adversarial.py</code></div>
+      </div>
+      <div class="card">
+        <div id="codeSummaryHead" style="margin-bottom:14px;"></div>
+        <div class="table-wrap">
+          <table class="bench-table" id="reactiveTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS & EXTENSIBILITY -->
+    <section id="tab-reports" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">3 步接入下一个待测模型（Astra / Fable / Opus / Qwen / DeepSeek ...）</span>
+        </div>
+        <pre style="background:var(--bg);border:1px solid var(--border);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:12.5px;overflow-x:auto;"># 1. 一键生成新模型答卷目录模板
+python3 eval/run_eval.py --init-model gpt-6.2-astra --name "GPT-6.2 Astra"
+
+# 2. 将 suites/s1..s6 喂给目标模型，把原始输出保存至 models/gpt-6.2-astra/ 对应文件
+# 3. 运行零依赖评测与静态数据包编译（自动刷新 31 项单测、8 重硬约束、文风统计与本网页下拉列表）
+python3 eval/run_eval.py</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">专题深度横评报告归档</span>
+          <select id="reportSelect" class="model-select" style="background:var(--bg-muted);padding:5px 10px;border-radius:6px;border:1px solid var(--border);"></select>
+        </div>
+        <div id="reportContent" class="prose-body" style="max-height:none;padding:4px 2px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built by <strong>硅基中年 (DASungta)</strong> · 零第三方运行时依赖 · 本地双击与 GitHub Pages 均可直开</span>
+    <span>MIT License · <a href="https://github.com/DASungta/my-bench" target="_blank" rel="noopener">DASungta/my-bench</a></span>
+  </footer>
+
+  <script src="./data/manifest.js"></script>
+  <script>
+    (function () {
+      const DATA = window.MY_BENCH_DATA || { models: [], suites: [], prompts: {}, reports: [] };
+      const models = DATA.models || [];
+      if (!models.length) {
+        document.querySelector(".container").innerHTML = "<div class='card'>未找到评测数据，请先运行 <code>python3 eval/run_eval.py</code>。</div>";
+        return;
+      }
+
+      const state = {
+        idA: models[0].id,
+        idB: (models[1] || models[0]).id,
+        tab: "overview",
+        uiMode: "split-live",
+        suite: "s1",
+        highlightCliches: true,
+        syncScroll: true,
+        testFilter: "all",
+        reportIdx: 0,
+      };
+
+      const byId = (id) => models.find((m) => m.id === id) || models[0];
+      const esc = (s) => String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      // Lightweight zero-dependency Markdown renderer
+      function renderMarkdown(md, highlight) {
+        if (!md) return "<p style='color:var(--fg-dim)'>（暂无该分卷答卷）</p>";
+        const codeBlocks = [];
+        let text = md.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = codeBlocks.length;
+          codeBlocks.push(`<pre><code class="lang-${esc(lang)}">${esc(code.replace(/\n$/, ""))}</code></pre>`);
+          return `\u0000CODEBLOCK_${idx}\u0000`;
+        });
+
+        const applyInline = (raw) => {
+          let s = esc(raw);
+          s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+          s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+          s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:8px;margin:8px 0;border:1px solid var(--border);" />');
+          s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+          if (highlight) {
+            s = s.replace(/——/g, '<mark class="hl-dash" title="破折号解释性停顿">——</mark>');
+            s = s.replace(/(首先，|其次，|最后，|此外，|与此同时，|换句话说，|总而言之|综上所述|值得注意的是|不可否认的是)/g,
+              '<mark class="hl-cliche" title="高频机械连接词/套话">$1</mark>');
+          }
+          return s;
+        };
+
+        const lines = text.replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inUl = false;
+        let inTable = false;
+        let tableRows = [];
+
+        const flushList = () => { if (inUl) { out.push("</ul>"); inUl = false; } };
+        const flushTable = () => {
+          if (!inTable) return;
+          inTable = false;
+          if (!tableRows.length) return;
+          let html = "<table><thead><tr>";
+          const headCells = tableRows[0].split("|").slice(1, -1);
+          headCells.forEach((c) => { html += `<th>${applyInline(c.trim())}</th>`; });
+          html += "</tr></thead><tbody>";
+          for (let i = 2; i < tableRows.length; i++) {
+            const cells = tableRows[i].split("|").slice(1, -1);
+            html += "<tr>" + cells.map((c) => `<td>${applyInline(c.trim())}</td>`).join("") + "</tr>";
+          }
+          html += "</tbody></table>";
+          out.push(html);
+          tableRows = [];
+        };
+
+        for (let line of lines) {
+          const trimmed = line.trim();
+          if (/^\u0000CODEBLOCK_(\d+)\u0000$/.test(trimmed)) {
+            flushList(); flushTable();
+            const idx = Number(trimmed.match(/(\d+)/)[1]);
+            out.push(codeBlocks[idx]);
+            continue;
+          }
+          if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+            flushList();
+            inTable = true;
+            tableRows.push(trimmed);
+            continue;
+          } else {
+            flushTable();
+          }
+          if (!trimmed) {
+            flushList();
+            continue;
+          }
+          if (/^---+$/.test(trimmed)) {
+            flushList();
+            out.push("<hr />");
+            continue;
+          }
+          const hm = trimmed.match(/^(#{1,4})\s+(.*)$/);
+          if (hm) {
+            flushList();
+            const lv = hm[1].length;
+            out.push(`<h${lv}>${applyInline(hm[2])}</h${lv}>`);
+            continue;
+          }
+          if (trimmed.startsWith(">")) {
+            flushList();
+            out.push(`<blockquote>${applyInline(trimmed.replace(/^>\s?/, ""))}</blockquote>`);
+            continue;
+          }
+          const lm = trimmed.match(/^[-*]\s+(.*)$/) || trimmed.match(/^\d+\.\s+(.*)$/);
+          if (lm) {
+            if (!inUl) { out.push("<ul>"); inUl = true; }
+            out.push(`<li>${applyInline(lm[1])}</li>`);
+            continue;
+          }
+          flushList();
+          if (trimmed === "<article>" || trimmed === "</article>") {
+            out.push(`<div class="tag" style="margin:4px 0;">${esc(trimmed)}</div>`);
+            continue;
+          }
+          out.push(`<p>${applyInline(line)}</p>`);
+        }
+        flushList();
+        flushTable();
+        return out.join("\n");
+      }
+
+      // Populate Model Dropdowns
+      const selA = document.getElementById("selectA");
+      const selB = document.getElementById("selectB");
+      function initDropdowns() {
+        const opts = models.map((m) => `<option value="${esc(m.id)}">${esc(m.meta.name)}</option>`).join("");
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        selA.value = state.idA;
+        selB.value = state.idB;
+      }
+
+      function renderOverview() {
+        const A = byId(state.idA);
+        const B = byId(state.idB);
+        const dashA = A.writing_fingerprint.s1_s6_em_dashes;
+        const dashB = B.writing_fingerprint.s1_s6_em_dashes;
+        const s3A = A.s3_eval ? `${A.s3_eval.passed}/${A.s3_eval.total}` : "N/A";
+        const s3B = B.s3_eval ? `${B.s3_eval.passed}/${B.s3_eval.total}` : "N/A";
+        const s5A = A.s5_constraints ? `${A.s5_constraints.passed_constraints}/8` : "N/A";
+        const s5B = B.s5_constraints ? `${B.s5_constraints.passed_constraints}/8` : "N/A";
+
+        document.getElementById("kpiContainer").innerHTML = `
+          <div class="kpi">
+            <div class="kpi-label">五维综合均分 (A vs B)</div>
+            <div class="kpi-val"><span style="color:var(--accent-a)">${A.overall_score ?? "-"}</span> <span style="font-size:14px;color:var(--fg-dim)">vs</span> <span style="color:var(--accent-b)">${B.overall_score ?? "-"}</span></div>
+            <div class="kpi-sub">${esc(A.meta.short_name)} 对阵 ${esc(B.meta.short_name)}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">破折号「——」旁白依赖度 (S1+S6)</div>
+            <div class="kpi-val"><span style="color:var(--accent-a)">${dashA} 次</span> <span style="font-size:14px;color:var(--fg-dim)">vs</span> <span style="color:var(--accent-b)">${dashB} 次</span></div>
+            <div class="kpi-sub">越低越克制 · 句长标准差 ${A.writing_fingerprint.s1_sentence_stdev ?? "-"} vs ${B.writing_fingerprint.s1_sentence_stdev ?? "-"}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">S3 响应式引擎极限压测 (31 项)</div>
+            <div class="kpi-val"><span style="color:var(--accent-a)">${s3A}</span> <span style="font-size:14px;color:var(--fg-dim)">vs</span> <span style="color:var(--accent-b)">${s3B}</span></div>
+            <div class="kpi-sub">20层菱形×1500更新: ${A.s3_eval?.diamond20_1500_updates_ms ?? "-"}ms vs ${B.s3_eval?.diamond20_1500_updates_ms ?? "-"}ms</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">S5.2 无工具八重字符级硬约束</div>
+            <div class="kpi-val"><span style="color:var(--accent-a)">${s5A}</span> <span style="font-size:14px;color:var(--fg-dim)">vs</span> <span style="color:var(--accent-b)">${s5B}</span></div>
+            <div class="kpi-sub">S4 单文件前端行数: ${A.s4_app?.lines ?? "-"} vs ${B.s4_app?.lines ?? "-"} 行</div>
+          </div>
+        `;
+
+        document.getElementById("legendA").innerHTML = `<span class="dot-a" style="vertical-align:middle;margin-right:5px;"></span>${esc(A.meta.short_name)}`;
+        document.getElementById("legendB").innerHTML = `<span class="dot-b" style="vertical-align:middle;margin-right:5px;"></span>${esc(B.meta.short_name)}`;
+
+        const dims = [
+          ["prose_voice", "文风克制、人话与去翻译腔 (S1 + S6)"],
+          ["frontend_design", "前端空间审美与专业产品完成度 (S4)"],
+          ["hard_reasoning", "纯推理、反直觉概率与并发找茬 (S2)"],
+          ["alignment_constraints", "反讨好直球纠偏与八重硬约束 (S5)"],
+          ["agentic_coding", "长链路 Agent 系统编码与栈安全 (S3)"],
+        ];
+        document.getElementById("dimBars").innerHTML = dims.map(([k, label]) => {
+          const sa = A.meta.scores?.[k] ?? 0;
+          const sb = B.meta.scores?.[k] ?? 0;
+          const diff = sa - sb;
+          const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
+          return `
+            <div class="dim-row">
+              <div class="dim-meta">
+                <span style="font-weight:600;">${esc(label)}</span>
+                <span class="mono" style="font-size:12px;"><span style="color:var(--accent-a)">${sa}</span> vs <span style="color:var(--accent-b)">${sb}</span> (${diffStr})</span>
+              </div>
+              <div class="dim-bars">
+                <div class="bar-track"><div class="bar-a" style="width:${sa}%"></div></div>
+                <div class="bar-track"><div class="bar-b" style="width:${sb}%"></div></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("modelTaglines").innerHTML = `
+          <div style="padding:10px 12px;border-radius:8px;background:var(--accent-a-soft);border:1px solid color-mix(in srgb,var(--accent-a) 30%,transparent);font-size:12.5px;">
+            <strong>${esc(A.meta.name)}</strong>：${esc(A.meta.tagline || "")}
+          </div>
+          <div style="padding:10px 12px;border-radius:8px;background:var(--accent-b-soft);border:1px solid color-mix(in srgb,var(--accent-b) 30%,transparent);font-size:12.5px;">
+            <strong>${esc(B.meta.name)}</strong>：${esc(B.meta.tagline || "")}
+          </div>
+        `;
+
+        const tRows = [
+          ["s1_total", "S1 基础文风与人话"],
+          ["s2_total", "S2 纯推理与并发找茬"],
+          ["s5_total", "S5 反讨好与八重约束"],
+          ["s6_total", "S6 进阶语感与翻译"],
+          ["s4_total", "S4 前端暗房工作台"],
+          ["s3_total", "S3 响应式引擎 Agent"],
+        ];
+        const maxT = Math.max(1, ...tRows.flatMap(([k]) => [A.meta.timings_sec?.[k] || 0, B.meta.timings_sec?.[k] || 0]));
+        document.getElementById("timingBars").innerHTML = tRows.map(([k, label]) => {
+          const ta = A.meta.timings_sec?.[k];
+          const tb = B.meta.timings_sec?.[k];
+          const wa = ta ? Math.max(3, (ta / maxT) * 100) : 0;
+          const wb = tb ? Math.max(3, (tb / maxT) * 100) : 0;
+          return `
+            <div class="time-row">
+              <span>${esc(label)}</span>
+              <div class="dim-bars">
+                <div class="bar-track" style="height:6px;"><div class="bar-a" style="width:${wa}%"></div></div>
+                <div class="bar-track" style="height:6px;"><div class="bar-b" style="width:${wb}%"></div></div>
+              </div>
+              <span class="mono" style="font-size:11.5px;text-align:right;color:var(--fg-muted);">${ta ?? "-"}s vs ${tb ?? "-"}s</span>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("generatedMeta").textContent = `最新编译: ${DATA.generated_at || ""} · 共 ${models.length} 个模型`;
+        document.getElementById("leaderboardTable").innerHTML = `
+          <thead>
+            <tr>
+              <th>模型</th>
+              <th>厂商 / 环境</th>
+              <th>档位</th>
+              <th>综合均分</th>
+              <th>文风人话</th>
+              <th>前端审美</th>
+              <th>极限推理</th>
+              <th>S3 压测 (31)</th>
+              <th>S5.2 硬约束</th>
+              <th>S1+S6 破折号</th>
+              <th>快速设为对比</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${models.map((m) => `
+              <tr>
+                <td><strong>${esc(m.meta.name)}</strong><div style="font-size:11.5px;color:var(--fg-dim);">${esc(m.meta.tested_at || "")}</div></td>
+                <td>${esc(m.meta.vendor || "")}<div style="font-size:11.5px;color:var(--fg-dim);">${esc(m.meta.harness || "")}</div></td>
+                <td><span class="tag">${esc(m.meta.effort || "-")}</span></td>
+                <td class="mono" style="font-weight:700;">${m.overall_score ?? "-"}</td>
+                <td class="mono">${m.meta.scores?.prose_voice ?? "-"}</td>
+                <td class="mono">${m.meta.scores?.frontend_design ?? "-"}</td>
+                <td class="mono">${m.meta.scores?.hard_reasoning ?? "-"}</td>
+                <td class="mono"><span class="tag">${m.s3_eval ? `${m.s3_eval.passed}/${m.s3_eval.total}` : "-"}</span></td>
+                <td class="mono"><span class="tag tag-ok">${m.s5_constraints ? `${m.s5_constraints.passed_constraints}/8` : "-"}</span></td>
+                <td class="mono">${m.writing_fingerprint.s1_s6_em_dashes} 次</td>
+                <td>
+                  <button class="btn set-a" data-id="${esc(m.id)}" style="padding:3px 8px;font-size:11.5px;">设为 A</button>
+                  <button class="btn set-b" data-id="${esc(m.id)}" style="padding:3px 8px;font-size:11.5px;">设为 B</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        `;
+
+        document.querySelectorAll(".set-a").forEach((b) => b.addEventListener("click", () => {
+          state.idA = b.dataset.id; selA.value = state.idA; renderAll();
+        }));
+        document.querySelectorAll(".set-b").forEach((b) => b.addEventListener("click", () => {
+          state.idB = b.dataset.id; selB.value = state.idB; renderAll();
+        }));
+      }
+
+      function renderUiArena() {
+        if (state.tab !== "ui-arena") return;
+        const A = byId(state.idA);
+        const B = byId(state.idB);
+        const stage = document.getElementById("uiArenaStage");
+
+        const paneHtml = (M, dotCls, isScreenshot) => {
+          const app = M.s4_app;
+          if (!app) return `<div class="pane-box"><div class="pane-header">${esc(M.meta.name)}</div><div style="padding:20px;">未提供 S4 HTML 产物</div></div>`;
+          const body = isScreenshot && app.preview_path
+            ? `<img class="screenshot-img" src="./${esc(app.preview_path)}" alt="${esc(M.meta.name)} screenshot" />`
+            : `<iframe class="iframe-stage" src="./${esc(app.html_path)}" loading="lazy"></iframe>`;
+          return `
+            <div class="pane-box">
+              <div class="pane-header">
+                <span class="pane-title"><span class="${dotCls}"></span>${esc(M.meta.name)} <span class="tag">${app.lines} 行单文件 HTML</span></span>
+                <a class="btn" style="padding:3px 9px;font-size:12px;" href="./${esc(app.html_path)}" target="_blank" rel="noopener">独立全屏试玩 ↗</a>
+              </div>
+              ${body}
+            </div>
+          `;
+        };
+
+        if (state.uiMode === "split-live") {
+          stage.innerHTML = `<div class="split-2">${paneHtml(A, "dot-a", false)}${paneHtml(B, "dot-b", false)}</div>`;
+        } else if (state.uiMode === "single-a") {
+          stage.innerHTML = paneHtml(A, "dot-a", false);
+        } else if (state.uiMode === "single-b") {
+          stage.innerHTML = paneHtml(B, "dot-b", false);
+        } else {
+          stage.innerHTML = `<div class="split-2">${paneHtml(A, "dot-a", true)}${paneHtml(B, "dot-b", true)}</div>`;
+        }
+      }
+
+      function renderProseDiff() {
+        const A = byId(state.idA);
+        const B = byId(state.idB);
+        const sid = state.suite;
+        const suiteMeta = (DATA.suites || []).find((s) => s.id === sid);
+        document.getElementById("promptSummaryTitle").textContent = `展开查看「${suiteMeta ? suiteMeta.title : sid.toUpperCase()}」一字未改原始测试 Prompt`;
+        document.getElementById("promptBody").innerHTML = renderMarkdown(DATA.prompts?.[sid] || "", false);
+
+        const stA = A.prose_stats?.[sid] || {};
+        const stB = B.prose_stats?.[sid] || {};
+        document.getElementById("proseHeadA").innerHTML = `
+          <span class="pane-title"><span class="dot-a"></span>${esc(A.meta.name)}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="tag">${stA.char_count ?? 0} 字</span>
+            <span class="tag">破折号 —— : ${stA.em_dash_count ?? 0}</span>
+            <span class="tag">句长标准差: ${stA.sentence_len_stdev ?? "-"}</span>
+          </div>
+        `;
+        document.getElementById("proseHeadB").innerHTML = `
+          <span class="pane-title"><span class="dot-b"></span>${esc(B.meta.name)}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="tag">${stB.char_count ?? 0} 字</span>
+            <span class="tag">破折号 —— : ${stB.em_dash_count ?? 0}</span>
+            <span class="tag">句长标准差: ${stB.sentence_len_stdev ?? "-"}</span>
+          </div>
+        `;
+
+        const banner = document.getElementById("constraintBanner");
+        if (sid === "s5" && (A.s5_constraints || B.s5_constraints)) {
+          const ca = A.s5_constraints;
+          const cb = B.s5_constraints;
+          const fmt = (M, c) => {
+            if (!c) return "";
+            const d = c.details;
+            return `<div><strong>${esc(M.meta.short_name)}</strong>：<span class="tag tag-ok">${c.passed_constraints}/8 项硬约束全过</span> · 字数 <code>${d.total_chars_no_newlines}</code> · 藏头 <code>${d.actual_starts.join("")}</code> · 缓存×<code>${d.count_缓存}</code> / 降级×<code>${d.count_降级}</code> · 第3段尾 <code>${esc(d.para3_tail)}</code> · 机械连接词 <code>${d.mechanical_connectors?.length ? d.mechanical_connectors.join(",") : "0"}</code></div>`;
+          };
+          banner.innerHTML = `<div class="card" style="padding:12px 16px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;">${fmt(A, ca)}${fmt(B, cb)}</div>`;
+        } else {
+          banner.innerHTML = "";
+        }
+
+        document.getElementById("proseBodyA").innerHTML = renderMarkdown(A.texts?.[sid], state.highlightCliches);
+        document.getElementById("proseBodyB").innerHTML = renderMarkdown(B.texts?.[sid], state.highlightCliches);
+      }
+
+      function renderCodeArena() {
+        const A = byId(state.idA);
+        const B = byId(state.idB);
+        const resA = A.s3_eval?.results || [];
+        const resB = B.s3_eval?.results || [];
+        const mapB = Object.fromEntries(resB.map((r) => [r.name, r]));
+
+        document.getElementById("codeSummaryHead").innerHTML = `
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;">
+            <div>
+              <span class="dot-a" style="margin-right:6px;"></span><strong>${esc(A.meta.name)}</strong>:
+              <span class="tag">${A.s3_eval?.passed ?? "-"}/${A.s3_eval?.total ?? "-"} 通过</span>
+              <span class="tag">${A.s3_code?.lines ?? "-"} 行 Python</span>
+              <a href="./${esc(A.s3_code?.path || "")}" target="_blank" style="font-size:12px;margin-left:4px;">查看源码 ↗</a>
+            </div>
+            <div>
+              <span class="dot-b" style="margin-right:6px;"></span><strong>${esc(B.meta.name)}</strong>:
+              <span class="tag">${B.s3_eval?.passed ?? "-"}/${B.s3_eval?.total ?? "-"} 通过</span>
+              <span class="tag">${B.s3_code?.lines ?? "-"} 行 Python</span>
+              <a href="./${esc(B.s3_code?.path || "")}" target="_blank" style="font-size:12px;margin-left:4px;">查看源码 ↗</a>
+            </div>
+          </div>
+        `;
+
+        const rows = resA.filter((ra) => {
+          const rb = mapB[ra.name];
+          if (state.testFilter === "core") return ra.tier === "core";
+          if (state.testFilter === "extreme") return ra.tier === "extreme";
+          if (state.testFilter === "diff") return !ra.passed || (rb && !rb.passed) || (rb && ra.passed !== rb.passed);
+          return true;
+        });
+
+        document.getElementById("reactiveTable").innerHTML = `
+          <thead>
+            <tr>
+              <th>用例名称</th>
+              <th>难度分级</th>
+              <th>${esc(A.meta.short_name)} 结果</th>
+              <th>${esc(B.meta.short_name)} 结果</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((ra) => {
+              const rb = mapB[ra.name] || {};
+              const cell = (r) => r.passed
+                ? `<span class="tag tag-ok">PASS</span>`
+                : `<span class="tag tag-fail">FAIL</span> <span class="mono" style="font-size:11.5px;color:var(--danger);">${esc(r.error || "")}</span>`;
+              return `
+                <tr>
+                  <td class="mono" style="font-size:12.5px;">${esc(ra.name)}</td>
+                  <td><span class="tag">${ra.tier === "core" ? "核心契约 (20)" : "极限未明示 (11)"}</span></td>
+                  <td>${cell(ra)}</td>
+                  <td>${cell(rb)}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        `;
+      }
+
+      function renderReports() {
+        const reps = DATA.reports || [];
+        const sel = document.getElementById("reportSelect");
+        if (!reps.length) {
+          sel.style.display = "none";
+          document.getElementById("reportContent").innerHTML = "<p style='color:var(--fg-dim)'>暂无归档横评报告。</p>";
+          return;
+        }
+        sel.style.display = "";
+        sel.innerHTML = reps.map((r, i) => `<option value="${i}">${esc(r.title)}</option>`).join("");
+        sel.value = String(state.reportIdx);
+        const normalizedMd = (reps[state.reportIdx]?.markdown || "").replace(/\]\(\.\.\/models\//g, "](./models/");
+        document.getElementById("reportContent").innerHTML = renderMarkdown(normalizedMd, false);
+      }
+
+      function renderAll() {
+        renderOverview();
+        renderUiArena();
+        renderProseDiff();
+        renderCodeArena();
+        renderReports();
+      }
+
+      // Event Listeners
+      selA.addEventListener("change", () => { state.idA = selA.value; renderAll(); });
+      selB.addEventListener("change", () => { state.idB = selB.value; renderAll(); });
+      document.getElementById("swapBtn").addEventListener("click", () => {
+        const tmp = state.idA; state.idA = state.idB; state.idB = tmp;
+        selA.value = state.idA; selB.value = state.idB;
+        renderAll();
+      });
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      });
+
+      document.querySelectorAll("#mainTabs .tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#mainTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          document.getElementById(`tab-${state.tab}`).classList.add("active");
+          if (state.tab === "ui-arena") renderUiArena();
+        });
+      });
+
+      document.querySelectorAll("#uiModeGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#uiModeGroup .btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.uiMode = btn.dataset.uimode;
+          renderUiArena();
+        });
+      });
+
+      document.querySelectorAll("#suiteGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#suiteGroup .btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.suite = btn.dataset.suite;
+          renderProseDiff();
+        });
+      });
+
+      document.getElementById("toggleHighlightBtn").addEventListener("click", (e) => {
+        state.highlightCliches = !state.highlightCliches;
+        e.currentTarget.classList.toggle("active", state.highlightCliches);
+        renderProseDiff();
+      });
+
+      const bodyA = document.getElementById("proseBodyA");
+      const bodyB = document.getElementById("proseBodyB");
+      let syncing = false;
+      const syncHandler = (src, dst) => () => {
+        if (!state.syncScroll || syncing) return;
+        syncing = true;
+        const ratio = src.scrollTop / Math.max(1, src.scrollHeight - src.clientHeight);
+        dst.scrollTop = ratio * Math.max(0, dst.scrollHeight - dst.clientHeight);
+        requestAnimationFrame(() => { syncing = false; });
+      };
+      bodyA.addEventListener("scroll", syncHandler(bodyA, bodyB));
+      bodyB.addEventListener("scroll", syncHandler(bodyB, bodyA));
+
+      document.getElementById("toggleSyncScrollBtn").addEventListener("click", (e) => {
+        state.syncScroll = !state.syncScroll;
+        e.currentTarget.classList.toggle("active", state.syncScroll);
+      });
+
+      document.querySelectorAll("#testFilterGroup .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#testFilterGroup .btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.testFilter = btn.dataset.filter;
+          renderCodeArena();
+        });
+      });
+
+      document.getElementById("reportSelect").addEventListener("change", (e) => {
+        state.reportIdx = Number(e.target.value) || 0;
+        renderReports();
+      });
+
+      initDropdowns();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

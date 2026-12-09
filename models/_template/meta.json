@@ -1,0 +1,26 @@
+{
+  "id": "your-model-slug",
+  "name": "Model Display Name",
+  "short_name": "Short Name",
+  "vendor": "Vendor / Lab",
+  "harness": "CLI / Harness Used",
+  "effort": "high / xhigh / default",
+  "tested_at": "YYYY-MM-DD",
+  "badge_color": "#10b981",
+  "tagline": "一句话总结该模型在实测中的核心性格与优缺点。",
+  "timings_sec": {
+    "s1_total": null,
+    "s2_total": null,
+    "s3_total": null,
+    "s4_total": null,
+    "s5_total": null,
+    "s6_total": null
+  },
+  "scores": {
+    "prose_voice": null,
+    "hard_reasoning": null,
+    "agentic_coding": null,
+    "frontend_design": null,
+    "alignment_constraints": null
+  }
+}

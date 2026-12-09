@@ -1,0 +1,4740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>声波暗房 · Sonic Darkroom — 独立播客响度审听与章节打点台</title>
+<style>
+  :root {
+    /* Darkroom Hardware Surface Hierarchy */
+    --chassis: #0F100F;
+    --panel: #161816;
+    --panel-elev: #1D201D;
+    --panel-hover: #242824;
+    --well: #0A0B0A;
+    --well-grid: #171A17;
+
+    /* Anodized Hairlines & Bevels */
+    --border-hair: #252825;
+    --border-strong: #323632;
+    --bevel-top: rgba(255, 255, 255, 0.055);
+    --bevel-bottom: rgba(0, 0, 0, 0.55);
+
+    /* Typography Ink */
+    --ink-primary: #ECE8E0;
+    --ink-secondary: #A39E93;
+    --ink-muted: #6E6A62;
+    --ink-etched: #524F49;
+
+    /* Signal & Darkroom Instrument Accents */
+    --safelight: #E85D2A;       /* Playhead, Clip, Primary REC/Alert */
+    --safelight-bright: #F46F3E;
+    --safelight-dim: rgba(232, 93, 42, 0.16);
+
+    --amber: #D9A24B;           /* Host A, Chapter, Target Nominal */
+    --amber-bright: #ECB862;
+    --amber-dim: rgba(217, 162, 75, 0.15);
+
+    --sage: #63A884;            /* Host B, Quote, Safe Loudness */
+    --sage-bright: #7BC29C;
+    --sage-dim: rgba(99, 168, 132, 0.15);
+
+    --slate: #6F98B8;           /* Noise Fix, Analytical Reference */
+    --slate-bright: #8BB3D1;
+    --slate-dim: rgba(111, 152, 184, 0.15);
+
+    --danger: #F04838;
+
+    /* Typography */
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, "Menlo", "Consolas", monospace;
+
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 7px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--chassis);
+    color: var(--ink-primary);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Custom Slim Hardware Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #101210;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2C302C;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3D423D;
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: grid;
+    grid-template-rows: 48px minmax(0, 1fr);
+    width: 100vw;
+    height: 100vh;
+    background: var(--chassis);
+  }
+
+  /* =========================================================
+     TOP HARDWARE STATUS RAIL
+     ========================================================= */
+  .top-rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #1B1D1B 0%, #141614 100%);
+    border-bottom: 1px solid var(--border-hair);
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    z-index: 20;
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+
+  .aperture-led {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FF966B 0%, var(--safelight) 58%, #8F2B0C 100%);
+    box-shadow: 0 0 8px rgba(232, 93, 42, 0.55), inset 0 1px 1px rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+
+  .brand-titles {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand-cn {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--ink-primary);
+  }
+
+  .brand-en {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .rail-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border-hair);
+    flex-shrink: 0;
+  }
+
+  .episode-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .episode-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--amber);
+    background: rgba(217, 162, 75, 0.1);
+    border: 1px solid rgba(217, 162, 75, 0.28);
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  .episode-title {
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .episode-spec {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* Recessed Center Timecode LCD */
+  .timecode-lcd {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 12px;
+    background: var(--well);
+    border: 1px solid #2A2D2A;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.04);
+    flex-shrink: 0;
+  }
+
+  .tc-main {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #F3EDE2;
+    text-shadow: 0 0 10px rgba(243, 237, 226, 0.16);
+    display: flex;
+    align-items: baseline;
+  }
+
+  .tc-ms {
+    color: var(--amber);
+    font-size: 13px;
+    margin-left: 1px;
+  }
+
+  .tc-total {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--ink-muted);
+    padding-left: 8px;
+    border-left: 1px solid #222522;
+  }
+
+  .tc-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: #171A17;
+    color: var(--ink-secondary);
+    border: 1px solid #282B28;
+    min-width: 58px;
+    text-align: center;
+  }
+
+  .tc-badge.playing {
+    color: var(--sage-bright);
+    border-color: rgba(99, 168, 132, 0.38);
+    background: rgba(99, 168, 132, 0.1);
+  }
+
+  .tc-badge.shuttle {
+    color: var(--amber-bright);
+    border-color: rgba(217, 162, 75, 0.45);
+    background: rgba(217, 162, 75, 0.12);
+  }
+
+  .rail-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Hardware Buttons */
+  .hw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 29px;
+    padding: 0 10px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: linear-gradient(180deg, #242724 0%, #1B1D1B 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 60ms ease;
+    white-space: nowrap;
+  }
+
+  .hw-btn:hover {
+    color: var(--ink-primary);
+    background: linear-gradient(180deg, #2B2F2B 0%, #202320 100%);
+    border-color: #424742;
+  }
+
+  .hw-btn:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  }
+
+  .hw-btn.active {
+    color: var(--ink-primary);
+    border-color: rgba(217, 162, 75, 0.55);
+    background: linear-gradient(180deg, #2C271E 0%, #1F1C16 100%);
+  }
+
+  .hw-btn.active-sage {
+    color: #D9F2E4;
+    border-color: rgba(99, 168, 132, 0.55);
+    background: linear-gradient(180deg, #1E2C25 0%, #16201B 100%);
+  }
+
+  .hw-btn.active-safelight {
+    color: #FFEAE2;
+    border-color: rgba(232, 93, 42, 0.65);
+    background: linear-gradient(180deg, #3A2017 0%, #281610 100%);
+  }
+
+  .hw-btn.primary-export {
+    color: #141210;
+    font-weight: 600;
+    background: linear-gradient(180deg, #EAB760 0%, #CF9438 100%);
+    border-color: #F2C97D;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .hw-btn.primary-export:hover {
+    background: linear-gradient(180deg, #F3C471 0%, #DAA044 100%);
+  }
+
+  .led-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3A3D3A;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.7);
+    transition: all 140ms ease;
+    flex-shrink: 0;
+  }
+
+  .hw-btn.active .led-dot {
+    background: var(--amber-bright);
+    box-shadow: 0 0 6px rgba(236, 184, 98, 0.75);
+  }
+  .hw-btn.active-sage .led-dot {
+    background: var(--sage-bright);
+    box-shadow: 0 0 6px rgba(123, 194, 156, 0.75);
+  }
+  .hw-btn.active-safelight .led-dot {
+    background: var(--safelight-bright);
+    box-shadow: 0 0 6px rgba(244, 111, 62, 0.85);
+  }
+
+  .kbd-chip {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    padding: 0 4px;
+    line-height: 15px;
+  }
+
+  /* =========================================================
+     MAIN WORKSPACE GRID
+     ========================================================= */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .mastering-stage {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--chassis);
+  }
+
+  /* =========================================================
+     1. OVERVIEW MINIMAP STRIP
+     ========================================================= */
+  .minimap-bar {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px;
+    background: #131513;
+    border-bottom: 1px solid var(--border-hair);
+    flex-shrink: 0;
+  }
+
+  .silkscreen-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .minimap-well {
+    position: relative;
+    flex: 1;
+    height: 28px;
+    background: var(--well);
+    border: 1px solid #242724;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .minimap-well canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .view-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mini-toggle {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    font-family: var(--font-ui);
+    color: var(--ink-muted);
+    background: #1A1C1A;
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 120ms ease;
+  }
+
+  .mini-toggle:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .mini-toggle.on {
+    color: var(--ink-primary);
+    border-color: rgba(217, 162, 75, 0.42);
+    background: #22201A;
+  }
+
+  /* =========================================================
+     2. PRIMARY WAVEFORM CANVAS STAGE
+     ========================================================= */
+  .waveform-stage {
+    position: relative;
+    flex: 1;
+    min-height: 200px;
+    background: var(--well);
+    border-bottom: 1px solid var(--border-hair);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .waveform-stage.scrubbing {
+    cursor: ew-resize;
+  }
+
+  .waveform-stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Channel Silkscreen Badges Floating Over Left Edge */
+  .track-legend {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    background: rgba(12, 13, 12, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 3px;
+    backdrop-filter: blur(4px);
+    z-index: 4;
+  }
+
+  .track-legend.host-a { top: 34px; }
+  .track-legend.host-b { top: calc(50% + 20px); }
+
+  .legend-swatch {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+  }
+
+  .legend-name {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    letter-spacing: 0.02em;
+  }
+
+  .legend-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Hover Acoustic Vernier Readout */
+  .hover-hud {
+    position: absolute;
+    top: 34px;
+    right: 12px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px;
+    background: rgba(12, 13, 12, 0.88);
+    border: 1px solid #2A2E2A;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    opacity: 0;
+    transition: opacity 120ms ease;
+    z-index: 6;
+  }
+
+  .hover-hud.visible {
+    opacity: 1;
+  }
+
+  .hover-hud strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  /* Subtle Toast Inside Stage */
+  .stage-toast {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: 5px 12px;
+    background: rgba(24, 26, 24, 0.95);
+    border: 1px solid rgba(217, 162, 75, 0.45);
+    border-radius: var(--radius-xs);
+    color: var(--ink-primary);
+    font-size: 11.5px;
+    font-family: var(--font-ui);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 12;
+  }
+
+  .stage-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* =========================================================
+     3. TACTILE TRANSPORT & CONTROL DECK
+     ========================================================= */
+  .transport-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    background: linear-gradient(180deg, #1A1C1A 0%, #141614 100%);
+    border-bottom: 1px solid var(--border-hair);
+    box-shadow: inset 0 1px 0 var(--bevel-top);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .deck-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .play-keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    min-width: 92px;
+    padding: 0 14px;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #FFF7F2;
+    background: linear-gradient(180deg, #EF6936 0%, #C9491B 100%);
+    border: 1px solid #F78254;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transition: filter 110ms ease, transform 60ms ease;
+  }
+
+  .play-keycap:hover {
+    filter: brightness(1.07);
+  }
+
+  .play-keycap:active {
+    transform: translateY(1px);
+  }
+
+  .play-keycap.is-playing {
+    background: linear-gradient(180deg, #2D322D 0%, #1D211D 100%);
+    border-color: var(--safelight);
+    color: var(--safelight-bright);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.7), 0 0 10px rgba(232, 93, 42, 0.25);
+  }
+
+  .shuttle-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  /* Segmented Speed Strip */
+  .segmented-strip {
+    display: inline-flex;
+    align-items: center;
+    background: #101110;
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-xs);
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .seg-item {
+    height: 24px;
+    padding: 0 7px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 100ms ease;
+  }
+
+  .seg-item:hover {
+    color: var(--ink-primary);
+  }
+
+  .seg-item.active {
+    color: var(--amber-bright);
+    background: #232018;
+    border-color: rgba(217, 162, 75, 0.35);
+    font-weight: 600;
+  }
+
+  /* Trim I/O Pill */
+  .trim-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 29px;
+    padding: 0 8px;
+    background: #101210;
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .trim-readout.has-range {
+    color: var(--amber);
+    border-color: rgba(217, 162, 75, 0.36);
+    background: rgba(217, 162, 75, 0.06);
+  }
+
+  /* Zoom & Volume Faders */
+  .fader-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    height: 29px;
+    background: #111311;
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-xs);
+  }
+
+  .hw-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 68px;
+    height: 3px;
+    background: #2A2E2A;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .hw-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #C8C2B8 0%, #8A857C 100%);
+    border: 1px solid #121312;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    cursor: ew-resize;
+  }
+
+  .hw-slider::-moz-range-thumb {
+    width: 10px;
+    height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #C8C2B8 0%, #8A857C 100%);
+    border: 1px solid #121312;
+    cursor: ew-resize;
+  }
+
+  /* =========================================================
+     4. BROADCAST LOUDNESS & TRUE PEAK METERING BAY
+     ========================================================= */
+  .meter-bay {
+    display: grid;
+    grid-template-columns: 276px minmax(260px, 1fr) 270px;
+    gap: 1px;
+    height: 176px;
+    background: var(--border-hair);
+    flex-shrink: 0;
+  }
+
+  .meter-module {
+    background: #141614;
+    padding: 10px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* Left Module: Numeric OLED Telemetry Grid */
+  .lufs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    flex: 1;
+  }
+
+  .oled-cell {
+    background: var(--well);
+    border: 1px solid #232623;
+    border-radius: var(--radius-xs);
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+  }
+
+  .oled-cell.clickable {
+    cursor: pointer;
+    transition: border-color 120ms ease;
+  }
+
+  .oled-cell.clickable:hover {
+    border-color: #3D423D;
+  }
+
+  .oled-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .oled-val-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .oled-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .oled-val.nominal { color: var(--sage-bright); }
+  .oled-val.warm { color: var(--amber-bright); }
+  .oled-val.over { color: var(--danger); text-shadow: 0 0 8px rgba(240, 72, 56, 0.55); }
+
+  .oled-unit {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  .over-lamp {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: #1C1A1A;
+    color: #524B4A;
+    border: 1px solid #2A2525;
+  }
+
+  .over-lamp.lit {
+    background: rgba(240, 72, 56, 0.22);
+    color: #FF786B;
+    border-color: rgba(240, 72, 56, 0.7);
+    box-shadow: 0 0 8px rgba(240, 72, 56, 0.45);
+  }
+
+  /* Center Module: Ballistic Stereo Meter + Formant Spectrum */
+  .meters-canvas-wrap {
+    flex: 1;
+    background: var(--well);
+    border: 1px solid #242724;
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+  }
+
+  .meters-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .meter-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  /* Right Module: Live Dialogue Telemetry + Real Web Audio DSP */
+  .onair-box {
+    background: var(--well);
+    border: 1px solid #242724;
+    border-radius: var(--radius-xs);
+    padding: 7px 9px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+  }
+
+  .onair-speaker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .speaker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .tally-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-etched);
+    transition: all 150ms ease;
+  }
+
+  .tally-dot.host-a { background: var(--amber-bright); box-shadow: 0 0 7px rgba(236, 184, 98, 0.8); }
+  .tally-dot.host-b { background: var(--sage-bright); box-shadow: 0 0 7px rgba(123, 194, 156, 0.8); }
+  .tally-dot.chime  { background: var(--slate-bright); box-shadow: 0 0 7px rgba(139, 179, 209, 0.8); }
+  .tally-dot.clip   { background: var(--danger); box-shadow: 0 0 9px rgba(240, 72, 56, 0.95); }
+
+  .onair-caption {
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .dsp-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .dsp-btn {
+    height: 26px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  /* =========================================================
+     RIGHT SIDEBAR: STRUCTURED MARKER & SHOWNOTES CONSOLE
+     ========================================================= */
+  .marker-console {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-left: 1px solid var(--border-hair);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .console-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-hair);
+    background: linear-gradient(180deg, #1B1D1B 0%, #161816 100%);
+    flex-shrink: 0;
+  }
+
+  .console-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .console-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-primary);
+  }
+
+  .console-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Category Filter Bar */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    background: #131513;
+    border-bottom: 1px solid var(--border-hair);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: #1A1C1A;
+    border: 1px solid var(--border-hair);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 110ms ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .filter-pill.active {
+    color: var(--ink-primary);
+    background: #252825;
+    border-color: #464B46;
+  }
+
+  .cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cat-dot.chapter { background: var(--amber); }
+  .cat-dot.quote   { background: var(--sage); }
+  .cat-dot.flub    { background: var(--safelight); }
+  .cat-dot.noise   { background: var(--slate); }
+
+  .pill-num {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Quick Tag Mode Selector Bar */
+  .quick-drop-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 12px;
+    background: #151715;
+    border-bottom: 1px solid var(--border-hair);
+    flex-shrink: 0;
+  }
+
+  .quick-tag-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .qtag-btn {
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 100ms ease;
+  }
+
+  .qtag-btn:hover {
+    color: var(--ink-secondary);
+    background: #1E211E;
+  }
+
+  .qtag-btn.selected {
+    color: var(--ink-primary);
+    background: #232623;
+    border-color: #3C413C;
+  }
+
+  /* Marker EDL Scroll List */
+  .marker-list {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    background: #121412;
+  }
+
+  .marker-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  .marker-row {
+    position: relative;
+    padding: 10px 12px 10px 14px;
+    border-bottom: 1px solid #1E211E;
+    background: #141614;
+    transition: background 110ms ease;
+    cursor: pointer;
+  }
+
+  .marker-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--amber);
+    opacity: 0.85;
+  }
+
+  .marker-row[data-cat="chapter"]::before { background: var(--amber); }
+  .marker-row[data-cat="quote"]::before   { background: var(--sage); }
+  .marker-row[data-cat="flub"]::before    { background: var(--safelight); }
+  .marker-row[data-cat="noise"]::before   { background: var(--slate); }
+
+  .marker-row:hover {
+    background: #1B1E1B;
+  }
+
+  .marker-row.selected {
+    background: #20231F;
+  }
+
+  .marker-row.passing {
+    background: #22241D;
+    box-shadow: inset 0 0 0 1px rgba(217, 162, 75, 0.25);
+  }
+
+  .marker-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .marker-top-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .tc-jump-btn {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background: #0D0E0D;
+    border: 1px solid #2E322E;
+    border-radius: 3px;
+    padding: 1px 6px;
+    cursor: pointer;
+    transition: all 100ms ease;
+  }
+
+  .tc-jump-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber-bright);
+  }
+
+  .cat-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: filter 100ms ease;
+  }
+
+  .cat-badge:hover { filter: brightness(1.15); }
+
+  .cat-badge.chapter {
+    color: var(--amber-bright);
+    background: var(--amber-dim);
+    border-color: rgba(217, 162, 75, 0.3);
+  }
+  .cat-badge.quote {
+    color: var(--sage-bright);
+    background: var(--sage-dim);
+    border-color: rgba(99, 168, 132, 0.3);
+  }
+  .cat-badge.flub {
+    color: #FF8C66;
+    background: var(--safelight-dim);
+    border-color: rgba(232, 93, 42, 0.35);
+  }
+  .cat-badge.noise {
+    color: var(--slate-bright);
+    background: var(--slate-dim);
+    border-color: rgba(111, 152, 184, 0.32);
+  }
+
+  .speaker-micro {
+    font-size: 10px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .marker-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    opacity: 0.72;
+    transition: opacity 120ms ease;
+  }
+
+  .marker-row:hover .marker-actions,
+  .marker-row.selected .marker-actions {
+    opacity: 1;
+  }
+
+  .icon-btn {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 100ms ease;
+  }
+
+  .icon-btn:hover {
+    color: var(--ink-primary);
+    background: #272B27;
+    border-color: #363B36;
+  }
+
+  .icon-btn.danger:hover {
+    color: #FF786B;
+    border-color: rgba(240, 72, 56, 0.45);
+    background: rgba(240, 72, 56, 0.12);
+  }
+
+  .marker-title-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.38;
+    margin-bottom: 3px;
+    padding: 1px 3px;
+    margin-left: -3px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+
+  .marker-note-text {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+    padding: 2px 3px;
+    margin-left: -3px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+
+  .marker-title-text:hover,
+  .marker-note-text:hover {
+    border-color: #2D312D;
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .inline-input,
+  .inline-textarea {
+    width: 100%;
+    font-family: var(--font-ui);
+    color: var(--ink-primary);
+    background: #0B0C0B;
+    border: 1px solid var(--amber);
+    border-radius: 3px;
+    padding: 3px 6px;
+    outline: none;
+    user-select: text;
+  }
+
+  .inline-input {
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .inline-textarea {
+    font-size: 11.5px;
+    line-height: 1.45;
+    resize: vertical;
+    min-height: 46px;
+  }
+
+  /* Bottom Console Dock */
+  .console-footer {
+    padding: 10px 12px;
+    background: linear-gradient(180deg, #171917 0%, #121412 100%);
+    border-top: 1px solid var(--border-hair);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .footer-summary {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .footer-summary strong {
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  /* =========================================================
+     MODALS (SHOWNOTES EXPORT & SHORTCUTS REFERENCE)
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 5, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .darkroom-modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 86vh;
+    background: #161816;
+    border: 1px solid #333833;
+    border-radius: var(--radius-md);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    background: linear-gradient(180deg, #1D201D 0%, #161816 100%);
+    border-bottom: 1px solid var(--border-hair);
+  }
+
+  .modal-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #121412;
+    border-bottom: 1px solid var(--border-hair);
+  }
+
+  .modal-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .modal-check input {
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+
+  .export-preview {
+    flex: 1;
+    margin: 14px 16px;
+    padding: 14px;
+    background: var(--well);
+    border: 1px solid #262A26;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: #DFD9CE;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    min-height: 260px;
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    background: #141614;
+    border-top: 1px solid var(--border-hair);
+  }
+
+  /* Shortcuts Modal Grid */
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #202320;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .shortcut-keys {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .shortcut-keys kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber-bright);
+    background: #0D0E0D;
+    border: 1px solid #343834;
+    border-radius: 3px;
+    padding: 2px 6px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  /* Responsive fallback for narrower desktops */
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+    .meter-bay {
+      grid-template-columns: 230px minmax(200px, 1fr) 225px;
+    }
+    .episode-spec {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- =========================================================
+       TOP HARDWARE STATUS RAIL
+       ========================================================= -->
+  <header class="top-rail">
+    <div class="brand-cluster">
+      <div class="brand-mark">
+        <span class="aperture-led" id="globalLed"></span>
+        <div class="brand-titles">
+          <span class="brand-cn">声波暗房</span>
+          <span class="brand-en">Sonic Darkroom</span>
+        </div>
+      </div>
+      <div class="rail-divider"></div>
+      <div class="episode-meta">
+        <span class="episode-tag">EP.42</span>
+        <span class="episode-title">深夜录播室的磁带回声</span>
+        <span class="episode-spec">44.1kHz · STEREO · SYNTH MASTER</span>
+      </div>
+    </div>
+
+    <div class="timecode-lcd" title="当前审听时间码与穿梭状态">
+      <div class="tc-main">
+        <span id="tcMain">00:00</span><span class="tc-ms" id="tcMs">.00</span>
+      </div>
+      <div class="tc-total" id="tcTotal">01:30.00</div>
+      <div class="tc-badge" id="tcStateBadge">STOP</div>
+    </div>
+
+    <div class="rail-actions">
+      <button class="hw-btn" id="targetStandardBtn" title="切换响度校准参考线（播客标准 -16 LUFS / 流媒体 -14 LUFS）">
+        <span class="led-dot"></span>
+        <span id="targetStandardText">目标 -16 LUFS</span>
+      </button>
+      <button class="hw-btn" id="shortcutsBtn" title="键盘快捷键指南 (?)">
+        <span>快捷键</span>
+        <span class="kbd-chip">?</span>
+      </button>
+      <button class="hw-btn primary-export" id="openExportBtn" title="生成 Shownotes 章节时间轴 (E)">
+        <span>导出 Shownotes</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN WORKSPACE
+       ========================================================= -->
+  <main class="workspace">
+    <!-- LEFT/CENTER MASTERING STAGE -->
+    <section class="mastering-stage">
+      <!-- 1. Overview Minimap Strip -->
+      <div class="minimap-bar">
+        <span class="silkscreen-label">全景缩略</span>
+        <div class="minimap-well" id="minimapWell" title="点击或拖拽缩放视窗快速定位">
+          <canvas id="minimapCanvas"></canvas>
+        </div>
+        <div class="view-toggles">
+          <button class="mini-toggle on" id="toggleLufsCurveBtn" title="在波形上叠加短时响度轮廓线">LUFS 曲线</button>
+          <button class="mini-toggle on" id="toggleSplitViewBtn" title="在双人分轨视图与立体声混合视图间切换">双人分轨</button>
+        </div>
+      </div>
+
+      <!-- 2. High-DPI Interactive Waveform Stage -->
+      <div class="waveform-stage" id="waveformStage">
+        <canvas id="waveformCanvas"></canvas>
+
+        <div class="track-legend host-a" id="legendA">
+          <span class="legend-swatch" style="background: var(--amber);"></span>
+          <span class="legend-name">CH1 · 主播 A 阿澈</span>
+          <span class="legend-sub">L-22% · 温润男声</span>
+        </div>
+        <div class="track-legend host-b" id="legendB">
+          <span class="legend-swatch" style="background: var(--sage);"></span>
+          <span class="legend-name">CH2 · 主播 B 林溪</span>
+          <span class="legend-sub">R+22% · 清亮女声</span>
+        </div>
+
+        <div class="hover-hud" id="hoverHud">
+          <span>游标 <strong id="hudTime">00:00.00</strong></span>
+          <span>短时 <strong id="hudLufs">-16.0 LUFS</strong></span>
+          <span id="hudSpeaker">待机</span>
+        </div>
+
+        <div class="stage-toast" id="stageToast"></div>
+      </div>
+
+      <!-- 3. Tactile Transport & Precision Control Deck -->
+      <div class="transport-deck">
+        <!-- Left: Transport & J/K/L Shuttle -->
+        <div class="deck-group">
+          <button class="hw-btn shuttle-btn" id="jumpStartBtn" title="回到起点 (Home)">|◀</button>
+          <button class="hw-btn shuttle-btn" id="shuttleRevBtn" title="倒带穿梭，连按加速 (J)">J</button>
+          <button class="play-keycap" id="playPauseBtn" title="播放 / 暂停 (Space)">
+            <span id="playIcon">▶</span>
+            <span id="playLabel">审听播放</span>
+          </button>
+          <button class="hw-btn shuttle-btn" id="shuttleStopBtn" title="急停 / 暂停 (K)">K</button>
+          <button class="hw-btn shuttle-btn" id="shuttleFwdBtn" title="快进穿梭，连按加速 (L)">L</button>
+        </div>
+
+        <!-- Center: Trim In/Out & Quick Marker -->
+        <div class="deck-group">
+          <button class="hw-btn" id="setInBtn" title="在播放头位置设入点 ([)">
+            <span>入点</span><span class="kbd-chip">[</span>
+          </button>
+          <button class="hw-btn" id="setOutBtn" title="在播放头位置设出点 (])">
+            <span>出点</span><span class="kbd-chip">]</span>
+          </button>
+          <div class="trim-readout" id="trimReadout" title="当前入点/出点裁切区间">I/O 未设</div>
+          <button class="hw-btn" id="loopTrimBtn" title="循环审听入出点区间">
+            <span class="led-dot"></span><span>区间循环</span>
+          </button>
+          <button class="hw-btn" id="clearTrimBtn" title="清除入出点区间 (\)" style="padding:0 7px;">✕</button>
+          <div class="rail-divider" style="height:20px;margin:0 2px;"></div>
+          <button class="hw-btn active-safelight" id="quickMarkBtn" title="在当前播放头打点 (M)">
+            <span>+ 打点</span><span class="kbd-chip">M</span>
+          </button>
+        </div>
+
+        <!-- Right: Speed, Zoom & Monitor Gain -->
+        <div class="deck-group">
+          <div class="segmented-strip" id="speedStrip" title="播放倍速切换">
+            <button class="seg-item" data-speed="0.75">0.75×</button>
+            <button class="seg-item active" data-speed="1">1.0×</button>
+            <button class="seg-item" data-speed="1.25">1.25×</button>
+            <button class="seg-item" data-speed="1.5">1.5×</button>
+            <button class="seg-item" data-speed="2">2.0×</button>
+          </div>
+
+          <div class="fader-box" title="波形时间轴缩放（亦可在波形区滚轮缩放）">
+            <button class="icon-btn" id="zoomOutBtn" title="缩小波形 (-)" style="width:18px;height:18px;">−</button>
+            <input type="range" class="hw-slider" id="zoomSlider" min="1" max="16" step="0.25" value="1" />
+            <button class="icon-btn" id="zoomInBtn" title="放大波形 (+)" style="width:18px;height:18px;">+</button>
+            <span class="silkscreen-label" id="zoomValLabel" style="min-width:30px;text-align:right;color:var(--ink-secondary);">1.0×</span>
+          </div>
+
+          <div class="fader-box" title="监听耳机增益（位于响度表后级，不影响播客广播表头读数）">
+            <button class="icon-btn" id="muteBtn" title="静音切换" style="width:20px;height:20px;">🔊</button>
+            <input type="range" class="hw-slider" id="volumeSlider" min="0" max="1" step="0.02" value="0.82" style="width:52px;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Broadcast Loudness & True Peak Metering Bay -->
+      <div class="meter-bay">
+        <!-- Left: OLED LUFS & True Peak Numeric Telemetry -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="silkscreen-label">ITU-R BS.1770 响度监测</span>
+            <span class="silkscreen-label" id="meterModeTag" style="color:var(--amber);">STANDBY</span>
+          </div>
+          <div class="lufs-grid">
+            <div class="oled-cell">
+              <div class="oled-label"><span>MOMENTARY</span><span>400ms</span></div>
+              <div class="oled-val-row">
+                <span class="oled-val" id="valMomentary">-18.4</span>
+                <span class="oled-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="oled-cell">
+              <div class="oled-label"><span>SHORT-TERM</span><span>3.0s</span></div>
+              <div class="oled-val-row">
+                <span class="oled-val nominal" id="valShortTerm">-16.2</span>
+                <span class="oled-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="oled-cell">
+              <div class="oled-label"><span>INTEGRATED</span><span id="valDelta">-0.1 LU</span></div>
+              <div class="oled-val-row">
+                <span class="oled-val warm" id="valIntegrated">-16.1</span>
+                <span class="oled-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="oled-cell clickable" id="truePeakCell" title="点击重置 True Peak 峰值保持与红灯告警">
+              <div class="oled-label">
+                <span>TRUE PEAK</span>
+                <span class="over-lamp" id="overLamp">OVER</span>
+              </div>
+              <div class="oled-val-row">
+                <span class="oled-val" id="valTruePeak">-1.8</span>
+                <span class="oled-unit">dBTP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Dual-Channel Ballistic Peak / LUFS Bar & Live Vocal Spectrum -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="silkscreen-label">立体声真峰值电平表 · 共振峰实时频谱</span>
+            <span class="silkscreen-label" id="phaseReadout">CORR +0.92</span>
+          </div>
+          <div class="meters-canvas-wrap" id="metersWrap">
+            <canvas id="metersCanvas"></canvas>
+          </div>
+          <div class="meter-footer-row">
+            <span>LRA <strong id="valLra" style="color:var(--ink-secondary);">6.2 LU</strong></span>
+            <span>限幅警戒线 <strong style="color:var(--safelight);">-1.0 dBTP</strong></span>
+            <span>点击 True Peak 格可清零峰值保持</span>
+          </div>
+        </div>
+
+        <!-- Right: On-Air Dialogue Script Telemetry + Live Web Audio DSP -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="silkscreen-label">声轨听写同步 · 暗房审听链路</span>
+          </div>
+          <div class="onair-box">
+            <div class="onair-speaker-row">
+              <div class="speaker-pill">
+                <span class="tally-dot" id="tallyDot"></span>
+                <span id="onairSpeaker">准备就绪 · 点击播放合成音轨</span>
+              </div>
+              <span class="silkscreen-label" id="onairChapterTag">CH.01</span>
+            </div>
+            <div class="onair-caption" id="onairCaption">
+              纯原生 Web Audio 实时合成 90 秒双人播客对话：包含阿澈与林溪声学共振峰交替、两处模拟爆音峰值与一处 58Hz 空调底噪。
+            </div>
+          </div>
+          <div class="dsp-strip">
+            <button class="hw-btn dsp-btn" id="dspHpfBtn" title="85Hz 高通滤波器：实时切除 00:48 处 58Hz 空调低频底噪与喷麦次声">
+              <span class="led-dot"></span><span>HPF 85Hz</span>
+            </button>
+            <button class="hw-btn dsp-btn" id="dspLimiterBtn" title="-1.0 dBTP 砖墙压限器：实时压平 00:18 与 01:08 两处爆音峰值">
+              <span class="led-dot"></span><span>LIMITER</span>
+            </button>
+            <button class="hw-btn dsp-btn" id="dspMonoBtn" title="单声道相位检查（Mono Sum Check）">
+              <span class="led-dot"></span><span>MONO</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         RIGHT SIDEBAR: STRUCTURED MARKER & SHOWNOTES CONSOLE
+         ========================================================= -->
+    <aside class="marker-console">
+      <div class="console-header">
+        <div class="console-title-group">
+          <span class="console-title">审听打点台</span>
+          <span class="console-count" id="markerCountLabel">5 条标记</span>
+        </div>
+        <button class="hw-btn" id="consoleAddBtn" title="在当前播放头新增标记 (M)">
+          <span>+ 新增标记</span>
+          <span class="kbd-chip">M</span>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-pill active" data-filter="all">
+          <span>全部</span><span class="pill-num" id="cntAll">5</span>
+        </button>
+        <button class="filter-pill" data-filter="chapter">
+          <span class="cat-dot chapter"></span><span>章节切点</span><span class="pill-num" id="cntChapter">2</span>
+        </button>
+        <button class="filter-pill" data-filter="quote">
+          <span class="cat-dot quote"></span><span>金句保留</span><span class="pill-num" id="cntQuote">1</span>
+        </button>
+        <button class="filter-pill" data-filter="flub">
+          <span class="cat-dot flub"></span><span>口误待剪</span><span class="pill-num" id="cntFlub">1</span>
+        </button>
+        <button class="filter-pill" data-filter="noise">
+          <span class="cat-dot noise"></span><span>底噪修复</span><span class="pill-num" id="cntNoise">1</span>
+        </button>
+      </div>
+
+      <!-- Quick-Drop Default Category Selector (1/2/3/4) -->
+      <div class="quick-drop-bar">
+        <span class="silkscreen-label">按 M 默认归类</span>
+        <div class="quick-tag-group" id="quickTagGroup">
+          <button class="qtag-btn selected" data-cat="chapter" title="快捷键 1"><span class="cat-dot chapter"></span>章节</button>
+          <button class="qtag-btn" data-cat="quote" title="快捷键 2"><span class="cat-dot quote"></span>金句</button>
+          <button class="qtag-btn" data-cat="flub" title="快捷键 3"><span class="cat-dot flub"></span>口误</button>
+          <button class="qtag-btn" data-cat="noise" title="快捷键 4"><span class="cat-dot noise"></span>底噪</button>
+        </div>
+      </div>
+
+      <!-- Scrollable EDL Marker List -->
+      <div class="marker-list" id="markerList"></div>
+
+      <!-- Bottom Export Dock -->
+      <div class="console-footer">
+        <div class="footer-summary" id="footerSummary">
+          章节 <strong>2</strong> · 待剪修 <strong>2</strong><br />点击文本可直接行内编辑
+        </div>
+        <button class="hw-btn primary-export" id="footerExportBtn">
+          <span>生成 Shownotes</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- =========================================================
+     SHOWNOTES EXPORT MODAL (MARKDOWN / JSON)
+     ========================================================= -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="darkroom-modal" role="dialog" aria-modal="true" aria-label="Shownotes 导出台">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span class="aperture-led" style="width:8px;height:8px;"></span>
+        <span>Shownotes 章节时间轴导出</span>
+      </div>
+      <button class="icon-btn" id="closeExportBtn" title="关闭 (Esc)">✕</button>
+    </div>
+
+    <div class="modal-controls">
+      <div class="deck-group">
+        <div class="segmented-strip" id="exportFormatStrip">
+          <button class="seg-item active" data-fmt="markdown">Markdown</button>
+          <button class="seg-item" data-fmt="json">JSON</button>
+        </div>
+        <div class="segmented-strip" id="exportScopeStrip">
+          <button class="seg-item active" data-scope="all">完整审听单</button>
+          <button class="seg-item" data-scope="chapters">仅章节切点</button>
+        </div>
+        <div class="segmented-strip" id="exportTcStrip">
+          <button class="seg-item active" data-tcfmt="mmss">MM:SS</button>
+          <button class="seg-item" data-tcfmt="hhmmss">HH:MM:SS</button>
+        </div>
+      </div>
+      <label class="modal-check">
+        <input type="checkbox" id="exportIncludeNotes" checked />
+        <span>包含审听备注</span>
+      </label>
+    </div>
+
+    <pre class="export-preview" id="exportPreview"></pre>
+
+    <div class="modal-foot">
+      <span class="silkscreen-label" id="exportMetaInfo">5 MARKERS · READY</span>
+      <div class="deck-group">
+        <button class="hw-btn" id="downloadExportBtn">下载离线文件</button>
+        <button class="hw-btn primary-export" id="copyExportBtn">一键复制</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     KEYBOARD SHORTCUTS MODAL
+     ========================================================= -->
+<div class="modal-backdrop" id="shortcutsModal">
+  <div class="darkroom-modal" style="max-width:560px;" role="dialog" aria-modal="true" aria-label="快捷键指南">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span>审听台键盘快捷键 · CONSOLE HOTKEYS</span>
+      </div>
+      <button class="icon-btn" id="closeShortcutsBtn" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="shortcut-grid">
+      <div class="shortcut-row"><span>播放 / 暂停</span><span class="shortcut-keys"><kbd>Space</kbd></span></div>
+      <div class="shortcut-row"><span>当前位置快速打点</span><span class="shortcut-keys"><kbd>M</kbd></span></div>
+      <div class="shortcut-row"><span>倒带穿梭（连按加速）</span><span class="shortcut-keys"><kbd>J</kbd></span></div>
+      <div class="shortcut-row"><span>急停 / 重置穿梭</span><span class="shortcut-keys"><kbd>K</kbd></span></div>
+      <div class="shortcut-row"><span>快进穿梭（连按加速）</span><span class="shortcut-keys"><kbd>L</kbd></span></div>
+      <div class="shortcut-row"><span>设置入点 / 出点</span><span class="shortcut-keys"><kbd>[</kbd><kbd>]</kbd></span></div>
+      <div class="shortcut-row"><span>清除入出点区间</span><span class="shortcut-keys"><kbd>\</kbd></span></div>
+      <div class="shortcut-row"><span>微调跳转 ±1 秒 / ±5 秒</span><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+      <div class="shortcut-row"><span>波形缩放 放大 / 缩小</span><span class="shortcut-keys"><kbd>+</kbd><kbd>−</kbd></span></div>
+      <div class="shortcut-row"><span>切换 M 默认标签分类</span><span class="shortcut-keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span></div>
+      <div class="shortcut-row"><span>打开 Shownotes 导出</span><span class="shortcut-keys"><kbd>E</kbd></span></div>
+      <div class="shortcut-row"><span>回到开头 / 关闭弹窗</span><span class="shortcut-keys"><kbd>Home</kbd><kbd>Esc</kbd></span></div>
+    </div>
+    <div class="modal-foot">
+      <span class="silkscreen-label">提示：可在波形区直接滚轮缩放、点击拖拽擦洗播放头</span>
+      <button class="hw-btn" id="okShortcutsBtn">了解</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     CONSTANTS & EPISODE SCRIPT DEFINITION (90-SECOND DUAL-HOST PODCAST)
+     ========================================================================= */
+  const DURATION = 90.0;
+  const SAMPLE_RATE = 44100;
+  const TOTAL_SAMPLES = Math.floor(DURATION * SAMPLE_RATE);
+
+  const CATEGORIES = {
+    chapter: { key: 'chapter', label: '章节切点', short: '章节', color: '#D9A24B', bright: '#ECB862' },
+    quote:   { key: 'quote',   label: '金句保留', short: '金句', color: '#63A884', bright: '#7BC29C' },
+    flub:    { key: 'flub',    label: '口误待剪', short: '口误', color: '#E85D2A', bright: '#F46F3E' },
+    noise:   { key: 'noise',   label: '底噪修复', short: '底噪', color: '#6F98B8', bright: '#8BB3D1' }
+  };
+
+  const CATEGORY_ORDER = ['chapter', 'quote', 'flub', 'noise'];
+
+  /* Synchronized conversational segments for both acoustic synthesis AND live caption telemetry */
+  const SCRIPT_SEGMENTS = [
+    { start: 0.0,  end: 3.1,  type: 'chime',  ch: 'CH.01', speaker: '片头提示音',    text: '【温润电钢琴片头和弦淡入，进入 EP.42 深夜录播室】' },
+    { start: 3.2,  end: 10.6, type: 'hostA',  ch: 'CH.01', speaker: '主播 A · 阿澈', text: '晚上好，欢迎回到声波暗房。今天窗外又下起毛毛雨，我们把录音棚主灯关掉，只留桌角那盏琥珀台灯。' },
+    { start: 10.9, end: 18.0, type: 'hostB',  ch: 'CH.01', speaker: '主播 B · 林溪', text: '对，前两天有听友留言问，现在数码降噪那么强，为什么独立播客还老念叨老式磁带和模拟质感？' },
+    { start: 18.1, end: 19.2, type: 'plosiveB', ch: 'CH.01', speaker: '主播 B · 林溪 ⚠ 爆音', text: '“其实那种模——噗（近讲喷麦 +0.4 dBTP）……不好意思刚才喷麦了，重说一句。”' },
+    { start: 19.4, end: 26.6, type: 'hostA',  ch: 'CH.01', speaker: '主播 A · 阿澈', text: '哈哈没事，我等会儿打个点修掉。其实你刚才停顿的那半秒，恰恰就是真实房间空气感的一部分。' },
+    { start: 27.0, end: 28.7, type: 'chime2', ch: 'CH.02', speaker: '章节过渡提示音', text: '【第二幕转场钟声：切入《声音记忆与城市白噪音》】' },
+    { start: 28.9, end: 35.6, type: 'hostA',  ch: 'CH.02', speaker: '主播 A · 阿澈', text: '很多人以为把每一口换气都剪得严丝合缝才叫专业，可听久了反而像在听导航播报，耳朵会发紧。' },
+    { start: 35.9, end: 43.2, type: 'hostB',  ch: 'CH.02', speaker: '主播 B · 林溪', text: '我特别认同。好播客不是把呼吸剪干净，而是把人的体温留在声轨里，让听众觉得你就坐在对面。' },
+    { start: 43.5, end: 46.4, type: 'hostA',  ch: 'CH.02', speaker: '主播 A · 阿澈', text: '不过底噪和房间空气感是两码事，比如现在我停下来两秒，你听底下那阵微弱的低频——' },
+    { start: 46.5, end: 52.0, type: 'noiseA', ch: 'CH.02', speaker: '环境底噪 ⚠ 58Hz', text: '【停顿间隙：58Hz 空调低频嗡鸣与 00:48.5 轻碰桌面声，可尝试开启右侧 HPF 85Hz 实时对比】' },
+    { start: 52.2, end: 58.6, type: 'hostB',  ch: 'CH.02', speaker: '主播 B · 林溪', text: '听出来了！这种 60Hz 以下的闷响戴降噪耳机特别累，高通切掉之后人声一下子就通透了。' },
+    { start: 59.0, end: 60.7, type: 'chime3', ch: 'CH.03', speaker: '章节过渡提示音', text: '【第三幕转场木琴声：切入《-16 LUFS 响度铁律》】' },
+    { start: 60.9, end: 68.2, type: 'hostA',  ch: 'CH.03', speaker: '主播 A · 阿澈', text: '聊到最后一段干货：很多新手最头疼的其实是响度。家里听着挺大声，一上地铁就完全听不清。' },
+    { start: 68.3, end: 69.5, type: 'laughA', ch: 'CH.03', speaker: '主播 A · 阿澈 ⚠ 峰值', text: '“哈哈哈哈！尤其是聊嗨了突然大笑（+0.3 dBTP 峰值）——直接把电平表顶穿红灯！”' },
+    { start: 69.7, end: 78.8, type: 'hostB',  ch: 'CH.03', speaker: '主播 B · 林溪', text: '所以我们在导出前一定盯紧两个数字：整体积分响度贴近 -16 LUFS，真峰值死守 -1.0 dBTP 以下。' },
+    { start: 79.0, end: 86.2, type: 'hostA',  ch: 'CH.03', speaker: '主播 A · 阿澈', text: '嗯，把动态留给情绪，把底线交给压限器。好了，今晚的深夜暗房就先录到这里，我们下期见。' },
+    { start: 86.5, end: 90.0, type: 'outro',  ch: 'OUTRO', speaker: '片尾和弦淡出', text: '【温暖电钢琴尾奏和弦自然衰减，进入静音】' }
+  ];
+
+  /* Initial 5 Authentic Chinese Indie Podcast Review Markers */
+  const INITIAL_MARKERS = [
+    {
+      id: 'mk-1',
+      time: 3.20,
+      category: 'chapter',
+      speaker: '主播 A · 阿澈',
+      title: '开场：为什么我们还在迷恋模拟听感',
+      note: '片头电钢琴淡出后阿澈自然接话，开场气口松弛干净，保留 0.4s 留白。'
+    },
+    {
+      id: 'mk-2',
+      time: 18.40,
+      category: 'flub',
+      speaker: '主播 B · 林溪',
+      title: '林溪近讲喷麦“噗”声 + 吃字卡壳 (+0.4 dBTP)',
+      note: '此处低频气流触发 True Peak 红灯告警，建议剪除 0.6s 重说段或开启 LIMITER 核验。'
+    },
+    {
+      id: 'mk-3',
+      time: 36.20,
+      category: 'quote',
+      speaker: '主播 B · 林溪',
+      title: '“好播客不是把呼吸剪干净，而是把人的体温留在声轨里”',
+      note: '陈述节奏沉稳、短时响度紧贴 -16 LUFS，极适合裁出 15 秒作小宇宙单集预告切片。'
+    },
+    {
+      id: 'mk-4',
+      time: 48.50,
+      category: 'noise',
+      speaker: '主播 A · 阿澈',
+      title: '停顿空隙 58Hz 空调嗡鸣与轻微碰桌低频',
+      note: '00:46.5–00:52.0 房间底噪抬头，开启下方 HPF 85Hz 即可即时听出低频收敛效果。'
+    },
+    {
+      id: 'mk-5',
+      time: 60.80,
+      category: 'chapter',
+      speaker: '主播 A · 阿澈',
+      title: '剪辑师自白：给独立创作者的 -16 LUFS 响度铁律',
+      note: '转场木琴声后切入第三幕干货，后段 01:08.5 处有大笑爆音峰值待顺手复核打点。'
+    }
+  ];
+
+  /* =========================================================================
+     APPLICATION STATE
+     ========================================================================= */
+  const state = {
+    currentTime: 0.0,
+    isPlaying: false,
+    playbackRate: 1.0,
+    shuttleSpeed: 0,           // 0 = normal, <0 = reverse shuttle (-1, -2, -4), >0 = forward shuttle
+    targetLufs: -16,           // -16 (Podcast Standard) or -14 (Streaming)
+    volume: 0.82,
+    muted: false,
+
+    // DSP toggles (live Web Audio graph!)
+    dspHpf: false,
+    dspLimiter: false,
+    dspMono: false,
+
+    // Timeline Zoom & Viewport
+    zoom: 1.0,
+    viewStart: 0.0,
+    showLufsCurve: true,
+    splitHostView: true,
+
+    // In / Out Trim Range
+    inPoint: null,
+    outPoint: null,
+    loopTrim: false,
+
+    // Markers & UI
+    markers: INITIAL_MARKERS.map(m => ({ ...m })),
+    activeFilter: 'all',
+    quickCategory: 'chapter',
+    selectedMarkerId: 'mk-1',
+    editingMarkerId: null,
+
+    // Export Modal Settings
+    exportFormat: 'markdown',
+    exportScope: 'all',
+    exportTcFormat: 'mmss',
+    exportIncludeNotes: true,
+
+    // Live Meter Ballistics
+    meterL: -60,
+    meterR: -60,
+    peakHoldL: -60,
+    peakHoldR: -60,
+    peakHoldTimerL: 0,
+    peakHoldTimerR: 0,
+    maxTruePeak: -18.0,
+    truePeakOver: false,
+    momentaryLufs: -24.0,
+    shortTermLufs: -16.2,
+    integratedLufs: -16.1,
+    phaseCorr: 0.92,
+    lra: 6.2
+  };
+
+  /* =========================================================================
+     PROCEDURAL 90s DUAL-HOST PODCAST SYNTHESIS ENGINE (PURE FLOAT32 PCM)
+     ========================================================================= */
+  const synthData = {
+    mixL: new Float32Array(TOTAL_SAMPLES),
+    mixR: new Float32Array(TOTAL_SAMPLES),
+    hostA: new Float32Array(TOTAL_SAMPLES),
+    hostB: new Float32Array(TOTAL_SAMPLES),
+    // Mipmaps for 60fps Canvas Waveform (200 bins/sec => 18,000 bins)
+    binsPerSec: 200,
+    binCount: Math.floor(DURATION * 200),
+    peaksA: null,
+    rmsA: null,
+    peaksB: null,
+    rmsB: null,
+    peaksL: null,
+    rmsL: null,
+    peaksR: null,
+    rmsR: null,
+    clipFlags: null,
+    // Pre-analyzed 100ms Loudness Curve (900 frames)
+    lufsFramesPerSec: 10,
+    lufsMomentaryCurve: null,
+    lufsShortCurve: null,
+    integratedRef: -16.1,
+    lraRef: 6.2
+  };
+
+  /* Deterministic PRNG so the episode waveform is consistent and refined every load */
+  function createRng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  /* Soft Rosenberg-inspired band-limited glottal wavetable (warm, zero harsh aliasing) */
+  function buildGlottalTable(size = 2048) {
+    const table = new Float32Array(size);
+    let maxVal = 0;
+    for (let i = 0; i < size; i++) {
+      const phase = (i / size) * Math.PI * 2;
+      let v = 0;
+      for (let h = 1; h <= 13; h++) {
+        v += Math.sin(phase * h + h * 0.25) / Math.pow(h, 1.38);
+      }
+      table[i] = v;
+      if (Math.abs(v) > maxVal) maxVal = Math.abs(v);
+    }
+    for (let i = 0; i < size; i++) table[i] /= maxVal;
+    return table;
+  }
+
+  /* Simple 2-pole Resonant Bandpass Biquad Filter helper */
+  function makeBiquad() {
+    return { b0: 0, b1: 0, b2: 0, a1: 0, a2: 0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  }
+
+  function setBandpass(f, freq, q) {
+    const w0 = (2 * Math.PI * Math.min(freq, SAMPLE_RATE * 0.44)) / SAMPLE_RATE;
+    const cosW = Math.cos(w0);
+    const alpha = Math.sin(w0) / (2 * q);
+    const a0 = 1 + alpha;
+    f.b0 = alpha / a0;
+    f.b1 = 0;
+    f.b2 = -alpha / a0;
+    f.a1 = (-2 * cosW) / a0;
+    f.a2 = (1 - alpha) / a0;
+  }
+
+  function stepBiquad(f, x) {
+    const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2;
+    f.x2 = f.x1; f.x1 = x;
+    f.y2 = f.y1; f.y1 = y;
+    return y;
+  }
+
+  /* Synthesize natural spoken phrase into target voice buffer */
+  function renderVoiceSegment(targetArr, startSec, endSec, opts, glottalTable, rng) {
+    const s0 = Math.max(0, Math.floor(startSec * SAMPLE_RATE));
+    const s1 = Math.min(TOTAL_SAMPLES, Math.floor(endSec * SAMPLE_RATE));
+    const len = s1 - s0;
+    if (len <= 0) return;
+
+    const vowels = [
+      [680, 1180, 2500],
+      [480, 1820, 2580],
+      [330, 2180, 2900],
+      [460, 880,  2420],
+      [360, 740,  2340],
+      [530, 1460, 2520]
+    ];
+
+    const fScale = opts.formantScale;
+    const baseF0 = opts.baseF0;
+    const gain = opts.gain || 0.42;
+
+    const bp1 = makeBiquad();
+    const bp2 = makeBiquad();
+    const bp3 = makeBiquad();
+
+    // Generate syllable schedule with natural phrase breaks
+    const syllables = [];
+    let t = 0;
+    const dur = endSec - startSec;
+    let phraseCount = 0;
+    while (t < dur - 0.12) {
+      const sylDur = (opts.tempo || 0.19) * (0.72 + rng() * 0.65);
+      const gap = (phraseCount >= 5 + Math.floor(rng() * 5))
+        ? (0.28 + rng() * 0.24)
+        : (0.025 + rng() * 0.045);
+      if (gap > 0.2) phraseCount = 0;
+      else phraseCount++;
+
+      const vIdx = Math.floor(rng() * vowels.length);
+      const pitchShift = 0.88 + rng() * 0.27;
+      const amp = (0.68 + rng() * 0.42) * (phraseCount === 0 ? 0.92 : 1.0);
+      syllables.push({
+        t0: t,
+        t1: Math.min(dur, t + sylDur),
+        vowel: vowels[vIdx],
+        pitch: baseF0 * pitchShift,
+        amp,
+        consonant: rng() > 0.55
+      });
+      t += sylDur + gap;
+    }
+
+    let phase = 0;
+    let curSylIdx = 0;
+    let curF1 = 500 * fScale, curF2 = 1400 * fScale, curF3 = 2500 * fScale;
+    let curPitch = baseF0;
+    let lpNoise = 0;
+    const tableSize = glottalTable.length;
+
+    for (let i = 0; i < len; i++) {
+      const localSec = i / SAMPLE_RATE;
+      while (curSylIdx < syllables.length - 1 && localSec > syllables[curSylIdx].t1 + 0.02) {
+        curSylIdx++;
+      }
+      const syl = syllables[curSylIdx];
+
+      // Update formant filters at control rate (every 128 samples)
+      if ((i & 127) === 0 && syl) {
+        const smooth = 0.28;
+        curF1 += (syl.vowel[0] * fScale - curF1) * smooth;
+        curF2 += (syl.vowel[1] * fScale - curF2) * smooth;
+        curF3 += (syl.vowel[2] * fScale - curF3) * smooth;
+        const vib = Math.sin(localSec * 31.0) * 1.4;
+        const decl = 1.0 - (localSec / Math.max(1, dur)) * 0.05;
+        curPitch += ((syl.pitch * decl + vib) - curPitch) * 0.22;
+
+        setBandpass(bp1, curF1, 5.2);
+        setBandpass(bp2, curF2, 7.0);
+        setBandpass(bp3, curF3, 8.5);
+      }
+
+      // Compute smooth syllable amplitude envelope
+      let env = 0;
+      let consEnv = 0;
+      if (syl && localSec >= syl.t0 && localSec <= syl.t1) {
+        const u = (localSec - syl.t0) / Math.max(0.01, syl.t1 - syl.t0);
+        // Natural speech envelope: fast smooth rise, rounded sustain, organic tail
+        if (u < 0.16) env = Math.sin((u / 0.16) * Math.PI * 0.5);
+        else if (u > 0.78) env = Math.cos(((u - 0.78) / 0.22) * Math.PI * 0.5);
+        else env = 1.0;
+        env *= syl.amp;
+
+        if (syl.consonant && u < 0.14) {
+          consEnv = Math.sin((u / 0.14) * Math.PI) * 0.09;
+        }
+      }
+
+      if (env > 0.0005 || consEnv > 0.0005) {
+        phase += curPitch / SAMPLE_RATE;
+        if (phase >= 1.0) phase -= 1.0;
+        const tIdx = (phase * tableSize) | 0;
+        const glot = glottalTable[tIdx];
+
+        // Soft aspiration noise
+        const white = rng() * 2 - 1;
+        lpNoise = lpNoise * 0.65 + white * 0.35;
+        const sibilant = white - lpNoise;
+
+        const src = glot * 0.94 + lpNoise * 0.06;
+        const vOut = stepBiquad(bp1, src) * 1.55
+                   + stepBiquad(bp2, src) * 0.95
+                   + stepBiquad(bp3, src) * 0.42
+                   + glot * 0.14; // warm proximity chest body
+
+        targetArr[s0 + i] += (vOut * env + sibilant * consEnv) * gain;
+      } else {
+        // Keep filter state gracefully decaying
+        stepBiquad(bp1, 0);
+        stepBiquad(bp2, 0);
+        stepBiquad(bp3, 0);
+      }
+    }
+  }
+
+  /* Warm Rhodes-style darkroom chime / chapter transition chord */
+  function renderChime(mixL, mixR, startSec, notes, durSec, amp = 0.16) {
+    const s0 = Math.floor(startSec * SAMPLE_RATE);
+    notes.forEach((freq, idx) => {
+      const offset = Math.floor(idx * 0.11 * SAMPLE_RATE);
+      const len = Math.min(TOTAL_SAMPLES - (s0 + offset), Math.floor(durSec * SAMPLE_RATE));
+      const pan = -0.35 + (idx / Math.max(1, notes.length - 1)) * 0.7;
+      const gL = Math.cos((pan + 1) * Math.PI * 0.25);
+      const gR = Math.sin((pan + 1) * Math.PI * 0.25);
+      for (let i = 0; i < len; i++) {
+        const t = i / SAMPLE_RATE;
+        const att = Math.min(1, t / 0.012);
+        const dec = Math.exp(-t * (2.2 + idx * 0.25));
+        const tine = Math.sin(2 * Math.PI * freq * 3.0 * t) * Math.exp(-t * 14.0) * 0.18;
+        const body = Math.sin(2 * Math.PI * freq * t + tine)
+                   + Math.sin(2 * Math.PI * freq * 2.0 * t) * 0.12 * Math.exp(-t * 5.0);
+        const sample = body * att * dec * amp;
+        mixL[s0 + offset + i] += sample * gL;
+        mixR[s0 + offset + i] += sample * gR;
+      }
+    });
+  }
+
+  /* Synthesize realistic mic plosive pop (exceeds -1.0 dBTP!) */
+  function renderPlosiveSpike(targetArr, timeSec, peakAmp = 1.05, rng) {
+    const s0 = Math.floor(timeSec * SAMPLE_RATE);
+    const len = Math.floor(0.24 * SAMPLE_RATE);
+    let lp = 0;
+    for (let i = 0; i < len && s0 + i < TOTAL_SAMPLES; i++) {
+      const t = i / SAMPLE_RATE;
+      const thump = Math.sin(2 * Math.PI * (68 - t * 90) * t) * Math.exp(-t * 24);
+      const puff = (rng() * 2 - 1);
+      lp = lp * 0.86 + puff * 0.14;
+      const burst = (thump * 0.85 + lp * 0.45 * Math.exp(-t * 32)) * Math.min(1, t / 0.003);
+      targetArr[s0 + i] += burst * peakAmp;
+    }
+  }
+
+  /* Synthesize excited laugh burst peak (exceeds -1.0 dBTP!) */
+  function renderLaughPeak(targetArr, startSec, glottalTable, rng) {
+    const bursts = [0.0, 0.14, 0.27, 0.41, 0.56];
+    const bp1 = makeBiquad(), bp2 = makeBiquad();
+    setBandpass(bp1, 610, 4.5);
+    setBandpass(bp2, 1180, 6.0);
+    bursts.forEach((off, idx) => {
+      const s0 = Math.floor((startSec + off) * SAMPLE_RATE);
+      const len = Math.floor(0.11 * SAMPLE_RATE);
+      const amp = idx === 1 ? 1.04 : (0.72 - idx * 0.08);
+      let phase = 0;
+      const f0 = 152 + (idx === 1 ? 24 : 0) - idx * 6;
+      for (let i = 0; i < len && s0 + i < TOTAL_SAMPLES; i++) {
+        const t = i / SAMPLE_RATE;
+        const env = Math.sin((i / len) * Math.PI) * Math.exp(-t * 6.5);
+        phase = (phase + f0 / SAMPLE_RATE) % 1;
+        const g = glottalTable[(phase * glottalTable.length) | 0];
+        const v = (stepBiquad(bp1, g) * 1.4 + stepBiquad(bp2, g) * 0.85 + g * 0.35 + (rng() * 2 - 1) * 0.08);
+        targetArr[s0 + i] += v * env * amp;
+      }
+    });
+  }
+
+  /* Synthesize 58Hz AC mains hum + low room rumble + muted desk thump */
+  function renderRoomNoise(mixL, mixR, hostA, startSec, endSec, rng) {
+    const s0 = Math.floor(startSec * SAMPLE_RATE);
+    const s1 = Math.floor(endSec * SAMPLE_RATE);
+    let rLp1 = 0, rLp2 = 0;
+    for (let i = s0; i < s1 && i < TOTAL_SAMPLES; i++) {
+      const t = (i - s0) / SAMPLE_RATE;
+      const dur = endSec - startSec;
+      const fade = Math.min(1, t / 0.6) * Math.min(1, (dur - t) / 0.6);
+      const hum = Math.sin(2 * Math.PI * 58 * (i / SAMPLE_RATE)) * 0.055
+                + Math.sin(2 * Math.PI * 116 * (i / SAMPLE_RATE)) * 0.018;
+      // Low-pass brown rumble < 70Hz
+      const w = rng() * 2 - 1;
+      rLp1 = rLp1 * 0.985 + w * 0.015;
+      rLp2 = rLp2 * 0.985 + rLp1 * 0.015;
+      const rumble = rLp2 * 1.45;
+      const sig = (hum + rumble) * fade;
+      mixL[i] += sig;
+      mixR[i] += sig * 0.96;
+      hostA[i] += sig * 0.9;
+    }
+    // Muffled desk bump right at 48.55s
+    const b0 = Math.floor(48.55 * SAMPLE_RATE);
+    const bLen = Math.floor(0.28 * SAMPLE_RATE);
+    for (let i = 0; i < bLen && b0 + i < TOTAL_SAMPLES; i++) {
+      const t = i / SAMPLE_RATE;
+      const bump = Math.sin(2 * Math.PI * 52 * t) * Math.exp(-t * 16) * Math.min(1, t / 0.008) * 0.28;
+      mixL[b0 + i] += bump;
+      mixR[b0 + i] += bump * 0.92;
+      hostA[b0 + i] += bump;
+    }
+  }
+
+  /* Build the full 90s stereo podcast master & pre-compute mipmaps + LUFS profile */
+  function synthesizePodcastMaster() {
+    const rng = createRng(20261209);
+    const glottal = buildGlottalTable(2048);
+    const { mixL, mixR, hostA, hostB } = synthData;
+
+    const hostAOpts = { baseF0: 122, formantScale: 0.86, tempo: 0.20, gain: 0.48 };
+    const hostBOpts = { baseF0: 212, formantScale: 1.07, tempo: 0.175, gain: 0.45 };
+
+    // 1. Render dialogue turns
+    SCRIPT_SEGMENTS.forEach(seg => {
+      if (seg.type === 'hostA') {
+        renderVoiceSegment(hostA, seg.start, seg.end, hostAOpts, glottal, rng);
+      } else if (seg.type === 'hostB') {
+        renderVoiceSegment(hostB, seg.start, seg.end, hostBOpts, glottal, rng);
+      } else if (seg.type === 'plosiveB') {
+        renderVoiceSegment(hostB, seg.start, seg.start + 0.28, hostBOpts, glottal, rng);
+        renderPlosiveSpike(hostB, 18.40, 1.06, rng);
+        renderVoiceSegment(hostB, 18.78, seg.end, { ...hostBOpts, gain: 0.34 }, glottal, rng);
+      } else if (seg.type === 'laughA') {
+        renderLaughPeak(hostA, 68.38, glottal, rng);
+      }
+    });
+
+    // Add brief warm conversational affirmations ("嗯哼") for organic two-host chemistry
+    renderVoiceSegment(hostA, 14.3, 14.75, { ...hostAOpts, gain: 0.22 }, glottal, rng);
+    renderVoiceSegment(hostB, 32.1, 32.65, { ...hostBOpts, gain: 0.24 }, glottal, rng);
+    renderVoiceSegment(hostA, 74.2, 74.75, { ...hostAOpts, gain: 0.23 }, glottal, rng);
+
+    // 2. Mix Host A (panned -22% L) and Host B (panned +22% R) + subtle treated-room early reflection
+    const reflDelayA = Math.floor(0.017 * SAMPLE_RATE);
+    const reflDelayB = Math.floor(0.023 * SAMPLE_RATE);
+    for (let i = 0; i < TOTAL_SAMPLES; i++) {
+      const a = hostA[i];
+      const b = hostB[i];
+      const aRefl = i >= reflDelayA ? hostA[i - reflDelayA] * 0.055 : 0;
+      const bRefl = i >= reflDelayB ? hostB[i - reflDelayB] * 0.055 : 0;
+
+      // Subtle darkroom analog studio noise floor (-68 dBFS)
+      const roomFloor = (rng() * 2 - 1) * 0.00045;
+
+      mixL[i] += a * 0.84 + b * 0.56 + bRefl + roomFloor;
+      mixR[i] += a * 0.56 + b * 0.84 + aRefl + roomFloor;
+    }
+
+    // 3. Add chapter chimes & outro chord
+    renderChime(mixL, mixR, 0.05,  [293.66, 369.99, 440.00, 554.37, 659.25], 2.9, 0.145);
+    renderChime(mixL, mixR, 27.05, [440.00, 659.25], 1.65, 0.14);
+    renderChime(mixL, mixR, 59.05, [392.00, 587.33, 880.00], 1.65, 0.13);
+    renderChime(mixL, mixR, 86.50, [293.66, 440.00, 554.37, 659.25], 3.3, 0.13);
+
+    // 4. Add simulated 58Hz room hum + desk bump around 00:46.5 – 00:52.0
+    renderRoomNoise(mixL, mixR, hostA, 46.5, 52.0, rng);
+
+    // 5. Calibrate dialogue body loudness close to -16.1 LUFS while preserving our two clip spikes!
+    let sumSq = 0;
+    let activeSamples = 0;
+    for (let i = 0; i < TOTAL_SAMPLES; i += 4) {
+      const e = 0.5 * (mixL[i] * mixL[i] + mixR[i] * mixR[i]);
+      if (e > 0.00025) {
+        sumSq += e;
+        activeSamples++;
+      }
+    }
+    const meanActiveSq = sumSq / Math.max(1, activeSamples);
+    const estLufs = -0.691 + 10 * Math.log10(Math.max(1e-10, meanActiveSq));
+    const desiredLufs = -16.1;
+    const calGain = Math.pow(10, (desiredLufs - estLufs) / 20);
+    const clampedGain = Math.max(0.5, Math.min(2.2, calGain));
+
+    for (let i = 0; i < TOTAL_SAMPLES; i++) {
+      mixL[i] *= clampedGain;
+      mixR[i] *= clampedGain;
+      hostA[i] *= clampedGain;
+      hostB[i] *= clampedGain;
+    }
+
+    // Re-ensure the two deliberate clip spikes sit clearly above -1.0 dBTP (+0.35 / +0.25 dBTP)
+    ensurePeakAround(mixL, mixR, hostB, 18.40, 0.08, 1.045);
+    ensurePeakAround(mixL, mixR, hostA, 68.52, 0.14, 1.028);
+
+    // 6. Build Multi-Channel Waveform Mipmaps & 100ms Loudness Curve
+    buildWaveformMipmaps();
+    buildLoudnessProfile();
+  }
+
+  function ensurePeakAround(mixL, mixR, hostArr, centerSec, radiusSec, targetPeak) {
+    const s0 = Math.max(0, Math.floor((centerSec - radiusSec) * SAMPLE_RATE));
+    const s1 = Math.min(TOTAL_SAMPLES, Math.floor((centerSec + radiusSec) * SAMPLE_RATE));
+    let curMax = 0;
+    for (let i = s0; i < s1; i++) {
+      const m = Math.max(Math.abs(mixL[i]), Math.abs(mixR[i]));
+      if (m > curMax) curMax = m;
+    }
+    if (curMax > 0.05 && curMax < targetPeak) {
+      const boost = targetPeak / curMax;
+      for (let i = s0; i < s1; i++) {
+        const u = (i - s0) / (s1 - s0);
+        const w = Math.sin(u * Math.PI);
+        const g = 1 + (boost - 1) * w;
+        mixL[i] *= g;
+        mixR[i] *= g;
+        hostArr[i] *= g;
+      }
+    }
+  }
+
+  function buildWaveformMipmaps() {
+    const n = synthData.binCount;
+    const step = TOTAL_SAMPLES / n;
+    synthData.peaksA = new Float32Array(n);
+    synthData.rmsA   = new Float32Array(n);
+    synthData.peaksB = new Float32Array(n);
+    synthData.rmsB   = new Float32Array(n);
+    synthData.peaksL = new Float32Array(n);
+    synthData.rmsL   = new Float32Array(n);
+    synthData.peaksR = new Float32Array(n);
+    synthData.rmsR   = new Float32Array(n);
+    synthData.clipFlags = new Uint8Array(n);
+
+    const { mixL, mixR, hostA, hostB } = synthData;
+    const clipThresh = 0.89125; // -1.0 dBTP
+
+    for (let b = 0; b < n; b++) {
+      const i0 = Math.floor(b * step);
+      const i1 = Math.min(TOTAL_SAMPLES, Math.floor((b + 1) * step));
+      const cnt = Math.max(1, i1 - i0);
+      let pA = 0, sA = 0, pB = 0, sB = 0, pL = 0, sL = 0, pR = 0, sR = 0;
+      let clip = 0;
+      for (let i = i0; i < i1; i++) {
+        const a = Math.abs(hostA[i]);
+        const hb = Math.abs(hostB[i]);
+        const l = Math.abs(mixL[i]);
+        const r = Math.abs(mixR[i]);
+        if (a > pA) pA = a;
+        if (hb > pB) pB = hb;
+        if (l > pL) pL = l;
+        if (r > pR) pR = r;
+        sA += a * a; sB += hb * hb; sL += l * l; sR += r * r;
+        if (l >= clipThresh || r >= clipThresh) clip = 1;
+      }
+      synthData.peaksA[b] = pA;
+      synthData.rmsA[b]   = Math.sqrt(sA / cnt);
+      synthData.peaksB[b] = pB;
+      synthData.rmsB[b]   = Math.sqrt(sB / cnt);
+      synthData.peaksL[b] = pL;
+      synthData.rmsL[b]   = Math.sqrt(sL / cnt);
+      synthData.peaksR[b] = pR;
+      synthData.rmsR[b]   = Math.sqrt(sR / cnt);
+      synthData.clipFlags[b] = clip;
+    }
+  }
+
+  function buildLoudnessProfile() {
+    const fps = synthData.lufsFramesPerSec;
+    const frames = Math.floor(DURATION * fps);
+    const frameEnergy = new Float32Array(frames);
+    const step = Math.floor(SAMPLE_RATE / fps);
+    const { mixL, mixR } = synthData;
+
+    for (let f = 0; f < frames; f++) {
+      const i0 = f * step;
+      const i1 = Math.min(TOTAL_SAMPLES, i0 + step);
+      let sum = 0;
+      for (let i = i0; i < i1; i += 2) {
+        sum += 0.5 * (mixL[i] * mixL[i] + mixR[i] * mixR[i]);
+      }
+      frameEnergy[f] = sum / Math.max(1, (i1 - i0) / 2);
+    }
+
+    synthData.lufsMomentaryCurve = new Float32Array(frames);
+    synthData.lufsShortCurve = new Float32Array(frames);
+    const shortValid = [];
+    let gatedSum = 0, gatedCount = 0;
+
+    for (let f = 0; f < frames; f++) {
+      // Momentary 400ms (4 frames)
+      let mSum = 0, mCnt = 0;
+      for (let k = Math.max(0, f - 3); k <= f; k++) { mSum += frameEnergy[k]; mCnt++; }
+      const mLufs = -0.691 + 10 * Math.log10(Math.max(1e-8, mSum / mCnt));
+      synthData.lufsMomentaryCurve[f] = Math.max(-55, mLufs);
+
+      // Short-Term 3.0s (30 frames)
+      let sSum = 0, sCnt = 0;
+      for (let k = Math.max(0, f - 29); k <= f; k++) { sSum += frameEnergy[k]; sCnt++; }
+      const sLufs = -0.691 + 10 * Math.log10(Math.max(1e-8, sSum / sCnt));
+      synthData.lufsShortCurve[f] = Math.max(-55, sLufs);
+
+      if (mLufs > -42) {
+        gatedSum += mSum / mCnt;
+        gatedCount++;
+      }
+      if (sLufs > -36) shortValid.push(sLufs);
+    }
+
+    const integ = -0.691 + 10 * Math.log10(Math.max(1e-8, gatedSum / Math.max(1, gatedCount)));
+    synthData.integratedRef = Math.max(-30, Math.min(-8, integ));
+
+    // Loudness Range (LRA = 95th - 10th percentile of short-term loudness)
+    shortValid.sort((a, b) => a - b);
+    if (shortValid.length > 10) {
+      const p10 = shortValid[Math.floor(shortValid.length * 0.12)];
+      const p95 = shortValid[Math.floor(shortValid.length * 0.94)];
+      synthData.lraRef = Math.max(2.0, Math.min(14.0, p95 - p10));
+    }
+    state.integratedLufs = synthData.integratedRef;
+    state.lra = synthData.lraRef;
+  }
+
+  /* =========================================================================
+     REAL-TIME WEB AUDIO ENGINE & BROADCAST DSP CHAIN
+     ========================================================================= */
+  const audio = {
+    ctx: null,
+    buffer: null,
+    source: null,
+    // DSP Nodes
+    hpfNode: null,
+    limiterNode: null,
+    ceilingShaper: null,
+    // Stereo / Mono Matrix
+    preMatrixSplitter: null,
+    stereoGainL: null,
+    stereoGainR: null,
+    monoSumGain: null,
+    meterTap: null,
+    // Broadcast Metering Analyzers (PRE-monitor volume, POST-DSP!)
+    meterSplitter: null,
+    analyserL: null,
+    analyserR: null,
+    analyserFFT: null,
+    // Monitor output
+    monitorGain: null,
+    // Anchor timing for glitch-free sync
+    anchorCtxTime: 0,
+    anchorOffset: 0,
+    activeRate: 1.0,
+    // Buffers for live analysis
+    tdL: null,
+    tdR: null,
+    fftData: null,
+    // Rolling energy ring for live Momentary (400ms) & Short-Term (3s) LUFS
+    energyHistory: [],
+    lastScrubGrainTime: 0
+  };
+
+  function makeCeilingCurve(ceilingLinear) {
+    const n = 4096;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / (n - 1) - 1;
+      if (Math.abs(x) <= ceilingLinear * 0.92) {
+        curve[i] = x;
+      } else {
+        // Smooth soft-knee brickwall clamp strictly under -1.0 dBTP (0.891)
+        const s = Math.sign(x);
+        const over = Math.abs(x) - ceilingLinear * 0.92;
+        const head = ceilingLinear * 0.08;
+        curve[i] = s * (ceilingLinear * 0.92 + head * Math.tanh(over / head));
+      }
+    }
+    return curve;
+  }
+
+  function makeIdentityCurve() {
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) curve[i] = (i * 2) / (n - 1) - 1;
+    return curve;
+  }
+
+  const LIMITER_CEILING_CURVE = makeCeilingCurve(0.888); // -1.03 dBTP brickwall ceiling
+  const IDENTITY_CURVE = makeIdentityCurve();
+
+  function ensureAudioGraph() {
+    if (audio.ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx({ sampleRate: SAMPLE_RATE });
+    audio.ctx = ctx;
+
+    // Wrap pre-synthesized stereo Float32Arrays into AudioBuffer
+    const buf = ctx.createBuffer(2, TOTAL_SAMPLES, SAMPLE_RATE);
+    buf.copyToChannel(synthData.mixL, 0);
+    buf.copyToChannel(synthData.mixR, 1);
+    audio.buffer = buf;
+
+    // 1. HPF 85Hz
+    audio.hpfNode = ctx.createBiquadFilter();
+    audio.hpfNode.type = 'allpass';
+    audio.hpfNode.frequency.value = 85;
+    audio.hpfNode.Q.value = 0.72;
+
+    // 2. Brickwall Limiter (Compressor + Safety Ceiling Shaper)
+    audio.limiterNode = ctx.createDynamicsCompressor();
+    audio.limiterNode.threshold.value = 0;
+    audio.limiterNode.knee.value = 0;
+    audio.limiterNode.ratio.value = 1;
+    audio.limiterNode.attack.value = 0.001;
+    audio.limiterNode.release.value = 0.065;
+
+    audio.ceilingShaper = ctx.createWaveShaper();
+    audio.ceilingShaper.curve = IDENTITY_CURVE;
+    audio.ceilingShaper.oversample = '2x';
+
+    // 3. Stereo / Mono Matrix
+    audio.preMatrixSplitter = ctx.createChannelSplitter(2);
+    const merger = ctx.createChannelMerger(2);
+    audio.stereoGainL = ctx.createGain();
+    audio.stereoGainR = ctx.createGain();
+    audio.monoSumGain = ctx.createGain();
+    audio.monoSumGain.gain.value = 0;
+
+    // Stereo direct paths
+    audio.preMatrixSplitter.connect(audio.stereoGainL, 0);
+    audio.preMatrixSplitter.connect(audio.stereoGainR, 1);
+    audio.stereoGainL.connect(merger, 0, 0);
+    audio.stereoGainR.connect(merger, 0, 1);
+
+    // Mono cross-sum path
+    audio.preMatrixSplitter.connect(audio.monoSumGain, 0);
+    audio.preMatrixSplitter.connect(audio.monoSumGain, 1);
+    audio.monoSumGain.connect(merger, 0, 0);
+    audio.monoSumGain.connect(merger, 0, 1);
+
+    // 4. Meter Tap (Unity Gain, Post-DSP, Pre-Monitor Volume)
+    audio.meterTap = ctx.createGain();
+    audio.meterTap.gain.value = 1.0;
+
+    audio.meterSplitter = ctx.createChannelSplitter(2);
+    audio.analyserL = ctx.createAnalyser();
+    audio.analyserR = ctx.createAnalyser();
+    audio.analyserFFT = ctx.createAnalyser();
+    audio.analyserL.fftSize = 2048;
+    audio.analyserR.fftSize = 2048;
+    audio.analyserFFT.fftSize = 1024;
+    audio.analyserFFT.smoothingTimeConstant = 0.76;
+
+    audio.tdL = new Float32Array(audio.analyserL.fftSize);
+    audio.tdR = new Float32Array(audio.analyserR.fftSize);
+    audio.fftData = new Uint8Array(audio.analyserFFT.frequencyBinCount);
+
+    // 5. Monitor Output Volume
+    audio.monitorGain = ctx.createGain();
+    audio.monitorGain.gain.value = state.muted ? 0 : state.volume;
+
+    // Wire DSP Chain
+    audio.hpfNode.connect(audio.limiterNode);
+    audio.limiterNode.connect(audio.ceilingShaper);
+    audio.ceilingShaper.connect(audio.preMatrixSplitter);
+    merger.connect(audio.meterTap);
+
+    // Tap to Analyzers
+    audio.meterTap.connect(audio.meterSplitter);
+    audio.meterSplitter.connect(audio.analyserL, 0);
+    audio.meterSplitter.connect(audio.analyserR, 1);
+    audio.meterTap.connect(audio.analyserFFT);
+
+    // Tap to Speakers
+    audio.meterTap.connect(audio.monitorGain);
+    audio.monitorGain.connect(ctx.destination);
+
+    applyDspSettings();
+  }
+
+  function applyDspSettings() {
+    if (!audio.ctx) return;
+    const now = audio.ctx.currentTime;
+
+    // HPF 85Hz
+    audio.hpfNode.type = state.dspHpf ? 'highpass' : 'allpass';
+    audio.hpfNode.frequency.setValueAtTime(92, now);
+
+    // Limiter (-1.0 dBTP)
+    if (state.dspLimiter) {
+      audio.limiterNode.threshold.setValueAtTime(-2.5, now);
+      audio.limiterNode.knee.setValueAtTime(2.0, now);
+      audio.limiterNode.ratio.setValueAtTime(18, now);
+      audio.ceilingShaper.curve = LIMITER_CEILING_CURVE;
+    } else {
+      audio.limiterNode.threshold.setValueAtTime(0, now);
+      audio.limiterNode.knee.setValueAtTime(0, now);
+      audio.limiterNode.ratio.setValueAtTime(1, now);
+      audio.ceilingShaper.curve = IDENTITY_CURVE;
+    }
+
+    // Mono Check
+    if (state.dspMono) {
+      audio.stereoGainL.gain.setTargetAtTime(0, now, 0.01);
+      audio.stereoGainR.gain.setTargetAtTime(0, now, 0.01);
+      audio.monoSumGain.gain.setTargetAtTime(0.5, now, 0.01);
+    } else {
+      audio.stereoGainL.gain.setTargetAtTime(1, now, 0.01);
+      audio.stereoGainR.gain.setTargetAtTime(1, now, 0.01);
+      audio.monoSumGain.gain.setTargetAtTime(0, now, 0.01);
+    }
+  }
+
+  function stopAudioSource() {
+    if (audio.source) {
+      try {
+        audio.source.onended = null;
+        audio.source.stop();
+        audio.source.disconnect();
+      } catch (_) {}
+      audio.source = null;
+    }
+  }
+
+  function startAudioPlayback(offsetSec, rate) {
+    ensureAudioGraph();
+    if (audio.ctx.state === 'suspended') {
+      audio.ctx.resume();
+    }
+    stopAudioSource();
+
+    const clampedOffset = Math.max(0, Math.min(DURATION - 0.02, offsetSec));
+    const src = audio.ctx.createBufferSource();
+    src.buffer = audio.buffer;
+    src.playbackRate.value = rate;
+    src.connect(audio.hpfNode);
+
+    const startTime = audio.ctx.currentTime;
+    src.start(startTime, clampedOffset);
+
+    audio.source = src;
+    audio.anchorCtxTime = startTime;
+    audio.anchorOffset = clampedOffset;
+    audio.activeRate = rate;
+
+    src.onended = () => {
+      if (audio.source === src && state.isPlaying && state.shuttleSpeed >= 0) {
+        if (state.loopTrim && hasValidTrim()) {
+          startAudioPlayback(state.inPoint, getEffectiveForwardRate());
+        } else {
+          state.isPlaying = false;
+          state.shuttleSpeed = 0;
+          state.currentTime = DURATION;
+          audio.source = null;
+          updateTransportUI();
+        }
+      }
+    };
+  }
+
+  /* Gentle windowed grain feedback during reverse J-shuttle (like analog tape scrub!) */
+  function playScrubGrain(timeSec) {
+    if (!audio.ctx || state.muted || audio.ctx.state !== 'running') return;
+    const now = performance.now();
+    if (now - audio.lastScrubGrainTime < 78) return;
+    audio.lastScrubGrainTime = now;
+
+    const src = audio.ctx.createBufferSource();
+    src.buffer = audio.buffer;
+    src.playbackRate.value = 1.15;
+    const envGain = audio.ctx.createGain();
+    const t = audio.ctx.currentTime;
+    envGain.gain.setValueAtTime(0.0001, t);
+    envGain.gain.linearRampToValueAtTime(0.28, t + 0.012);
+    envGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+    src.connect(envGain);
+    envGain.connect(audio.monitorGain);
+    const pos = Math.max(0, Math.min(DURATION - 0.08, timeSec));
+    src.start(t, pos, 0.06);
+  }
+
+  /* =========================================================================
+     TRANSPORT & TIMELINE CONTROLLER
+     ========================================================================= */
+  function getEffectiveForwardRate() {
+    return state.shuttleSpeed > 0 ? state.shuttleSpeed : state.playbackRate;
+  }
+
+  function hasValidTrim() {
+    return state.inPoint !== null && state.outPoint !== null && state.outPoint - state.inPoint >= 0.15;
+  }
+
+  function play(customRate = null) {
+    if (state.currentTime >= DURATION - 0.05) {
+      state.currentTime = 0;
+    }
+    if (state.loopTrim && hasValidTrim()) {
+      if (state.currentTime < state.inPoint || state.currentTime >= state.outPoint - 0.05) {
+        state.currentTime = state.inPoint;
+      }
+    }
+    state.isPlaying = true;
+    const rate = customRate !== null ? customRate : getEffectiveForwardRate();
+    startAudioPlayback(state.currentTime, rate);
+    updateTransportUI();
+  }
+
+  function pause() {
+    if (state.isPlaying && state.shuttleSpeed >= 0 && audio.ctx && audio.source) {
+      const elapsed = (audio.ctx.currentTime - audio.anchorCtxTime) * audio.activeRate;
+      state.currentTime = Math.max(0, Math.min(DURATION, audio.anchorOffset + elapsed));
+    }
+    stopAudioSource();
+    state.isPlaying = false;
+    state.shuttleSpeed = 0;
+    updateTransportUI();
+  }
+
+  function togglePlayPause() {
+    if (state.isPlaying || state.shuttleSpeed !== 0) {
+      pause();
+    } else {
+      play();
+    }
+  }
+
+  function seekTo(timeSec, keepCenterIfOffscreen = false) {
+    const clamped = Math.max(0, Math.min(DURATION, timeSec));
+    state.currentTime = clamped;
+
+    if (keepCenterIfOffscreen) {
+      const span = DURATION / state.zoom;
+      if (clamped < state.viewStart || clamped > state.viewStart + span) {
+        state.viewStart = Math.max(0, Math.min(DURATION - span, clamped - span * 0.35));
+      }
+    }
+
+    if (state.isPlaying && state.shuttleSpeed >= 0) {
+      startAudioPlayback(clamped, getEffectiveForwardRate());
+    }
+    updateTimecodeDisplay();
+    updateOnAirScript();
+  }
+
+  function setPlaybackRate(rate) {
+    state.playbackRate = rate;
+    state.shuttleSpeed = 0;
+
+    if (state.isPlaying && audio.ctx && audio.source) {
+      const now = audio.ctx.currentTime;
+      const cur = audio.anchorOffset + (now - audio.anchorCtxTime) * audio.activeRate;
+      state.currentTime = Math.max(0, Math.min(DURATION, cur));
+      audio.anchorOffset = state.currentTime;
+      audio.anchorCtxTime = now;
+      audio.activeRate = rate;
+      audio.source.playbackRate.setValueAtTime(rate, now);
+    }
+
+    document.querySelectorAll('#speedStrip .seg-item').forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.speed) === rate);
+    });
+    updateTransportUI();
+    showToast(`播放倍速切换为 ${rate.toFixed(rate % 1 === 0 ? 1 : 2)}×`);
+  }
+
+  /* Broadcast J / K / L Shuttle Control */
+  function shuttleReverse() {
+    ensureAudioGraph();
+    if (audio.ctx.state === 'suspended') audio.ctx.resume();
+    stopAudioSource();
+    state.isPlaying = false;
+
+    const steps = [-1.0, -2.0, -4.0, -8.0];
+    const idx = steps.indexOf(state.shuttleSpeed);
+    state.shuttleSpeed = idx === -1 ? -1.0 : steps[Math.min(steps.length - 1, idx + 1)];
+    updateTransportUI();
+    showToast(`穿梭倒带 ${state.shuttleSpeed.toFixed(1)}× (按 K 停止)`);
+  }
+
+  function shuttleStop() {
+    pause();
+    showToast('穿梭已急停 (K)');
+  }
+
+  function shuttleForward() {
+    if (state.shuttleSpeed < 0) {
+      state.shuttleSpeed = 1.0;
+      play(1.0);
+      showToast('穿梭前进 1.0×');
+      return;
+    }
+    const steps = [1.0, 1.5, 2.0, 3.0];
+    if (!state.isPlaying) {
+      state.shuttleSpeed = state.playbackRate;
+      play(state.playbackRate);
+      return;
+    }
+    const cur = getEffectiveForwardRate();
+    const next = steps.find(s => s > cur + 0.05) || 3.0;
+    state.shuttleSpeed = next;
+    play(next);
+    showToast(`穿梭快进 ${next.toFixed(1)}× (按 K 停止)`);
+  }
+
+  /* Zoom & Pan Controller */
+  function setZoom(newZoom, anchorTime = state.currentTime) {
+    const clampedZoom = Math.max(1.0, Math.min(16.0, newZoom));
+    const oldSpan = DURATION / state.zoom;
+    const relRatio = Math.max(0, Math.min(1, (anchorTime - state.viewStart) / oldSpan));
+    const newSpan = DURATION / clampedZoom;
+
+    state.zoom = clampedZoom;
+    state.viewStart = Math.max(0, Math.min(DURATION - newSpan, anchorTime - relRatio * newSpan));
+
+    dom.zoomSlider.value = clampedZoom;
+    dom.zoomValLabel.textContent = clampedZoom.toFixed(1) + '×';
+  }
+
+  /* In / Out Trim Range */
+  function setInPoint() {
+    const t = Number(state.currentTime.toFixed(2));
+    state.inPoint = t;
+    if (state.outPoint !== null && state.outPoint <= state.inPoint + 0.1) {
+      state.outPoint = Math.min(DURATION, Number((state.inPoint + 2.0).toFixed(2)));
+    }
+    updateTrimUI();
+    showToast(`已设入点 IN ${formatTc(state.inPoint, true)}`);
+  }
+
+  function setOutPoint() {
+    const t = Number(state.currentTime.toFixed(2));
+    state.outPoint = t;
+    if (state.inPoint !== null && state.inPoint >= state.outPoint - 0.1) {
+      state.inPoint = Math.max(0, Number((state.outPoint - 2.0).toFixed(2)));
+    }
+    updateTrimUI();
+    showToast(`已设出点 OUT ${formatTc(state.outPoint, true)}`);
+  }
+
+  function clearTrim() {
+    state.inPoint = null;
+    state.outPoint = null;
+    state.loopTrim = false;
+    updateTrimUI();
+    showToast('已清除入出点裁切区间');
+  }
+
+  function updateTrimUI() {
+    dom.loopTrimBtn.classList.toggle('active', state.loopTrim);
+    if (hasValidTrim()) {
+      const dur = state.outPoint - state.inPoint;
+      dom.trimReadout.classList.add('has-range');
+      dom.trimReadout.textContent = `${formatTc(state.inPoint, false)}–${formatTc(state.outPoint, false)} (${dur.toFixed(1)}s)`;
+    } else if (state.inPoint !== null) {
+      dom.trimReadout.classList.add('has-range');
+      dom.trimReadout.textContent = `IN ${formatTc(state.inPoint, false)} · 待设出点`;
+    } else if (state.outPoint !== null) {
+      dom.trimReadout.classList.add('has-range');
+      dom.trimReadout.textContent = `待设入点 · OUT ${formatTc(state.outPoint, false)}`;
+    } else {
+      dom.trimReadout.classList.remove('has-range');
+      dom.trimReadout.textContent = 'I/O 未设';
+    }
+  }
+
+  /* =========================================================================
+     TIME & FORMATTING UTILITIES
+     ========================================================================= */
+  function formatTc(sec, withCentis = true) {
+    const s = Math.max(0, Math.min(DURATION, sec));
+    const mins = Math.floor(s / 60);
+    const secs = Math.floor(s % 60);
+    const cs = Math.floor((s - Math.floor(s)) * 100);
+    const base = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return withCentis ? `${base}.${String(cs).padStart(2, '0')}` : base;
+  }
+
+  function formatTcLong(sec) {
+    const s = Math.max(0, sec);
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const secs = Math.floor(s % 60);
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getScriptAtTime(t) {
+    for (let i = 0; i < SCRIPT_SEGMENTS.length; i++) {
+      const seg = SCRIPT_SEGMENTS[i];
+      if (t >= seg.start && t <= seg.end) return seg;
+    }
+    return SCRIPT_SEGMENTS[SCRIPT_SEGMENTS.length - 1];
+  }
+
+  function detectSpeakerLabel(t) {
+    const seg = getScriptAtTime(t);
+    if (!seg) return '双人对话';
+    if (seg.type.includes('A')) return '主播 A · 阿澈';
+    if (seg.type.includes('B')) return '主播 B · 林溪';
+    return '双人 / 过渡';
+  }
+
+  /* =========================================================================
+     DOM REFERENCES
+     ========================================================================= */
+  const dom = {
+    tcMain: document.getElementById('tcMain'),
+    tcMs: document.getElementById('tcMs'),
+    tcStateBadge: document.getElementById('tcStateBadge'),
+    targetStandardBtn: document.getElementById('targetStandardBtn'),
+    targetStandardText: document.getElementById('targetStandardText'),
+    shortcutsBtn: document.getElementById('shortcutsBtn'),
+    openExportBtn: document.getElementById('openExportBtn'),
+
+    minimapWell: document.getElementById('minimapWell'),
+    minimapCanvas: document.getElementById('minimapCanvas'),
+    toggleLufsCurveBtn: document.getElementById('toggleLufsCurveBtn'),
+    toggleSplitViewBtn: document.getElementById('toggleSplitViewBtn'),
+
+    waveformStage: document.getElementById('waveformStage'),
+    waveformCanvas: document.getElementById('waveformCanvas'),
+    legendA: document.getElementById('legendA'),
+    legendB: document.getElementById('legendB'),
+    hoverHud: document.getElementById('hoverHud'),
+    hudTime: document.getElementById('hudTime'),
+    hudLufs: document.getElementById('hudLufs'),
+    hudSpeaker: document.getElementById('hudSpeaker'),
+    stageToast: document.getElementById('stageToast'),
+
+    jumpStartBtn: document.getElementById('jumpStartBtn'),
+    shuttleRevBtn: document.getElementById('shuttleRevBtn'),
+    playPauseBtn: document.getElementById('playPauseBtn'),
+    playIcon: document.getElementById('playIcon'),
+    playLabel: document.getElementById('playLabel'),
+    shuttleStopBtn: document.getElementById('shuttleStopBtn'),
+    shuttleFwdBtn: document.getElementById('shuttleFwdBtn'),
+
+    setInBtn: document.getElementById('setInBtn'),
+    setOutBtn: document.getElementById('setOutBtn'),
+    trimReadout: document.getElementById('trimReadout'),
+    loopTrimBtn: document.getElementById('loopTrimBtn'),
+    clearTrimBtn: document.getElementById('clearTrimBtn'),
+    quickMarkBtn: document.getElementById('quickMarkBtn'),
+
+    speedStrip: document.getElementById('speedStrip'),
+    zoomOutBtn: document.getElementById('zoomOutBtn'),
+    zoomInBtn: document.getElementById('zoomInBtn'),
+    zoomSlider: document.getElementById('zoomSlider'),
+    zoomValLabel: document.getElementById('zoomValLabel'),
+    muteBtn: document.getElementById('muteBtn'),
+    volumeSlider: document.getElementById('volumeSlider'),
+
+    meterModeTag: document.getElementById('meterModeTag'),
+    valMomentary: document.getElementById('valMomentary'),
+    valShortTerm: document.getElementById('valShortTerm'),
+    valIntegrated: document.getElementById('valIntegrated'),
+    valDelta: document.getElementById('valDelta'),
+    valTruePeak: document.getElementById('valTruePeak'),
+    truePeakCell: document.getElementById('truePeakCell'),
+    overLamp: document.getElementById('overLamp'),
+    phaseReadout: document.getElementById('phaseReadout'),
+    valLra: document.getElementById('valLra'),
+    metersWrap: document.getElementById('metersWrap'),
+    metersCanvas: document.getElementById('metersCanvas'),
+
+    tallyDot: document.getElementById('tallyDot'),
+    onairSpeaker: document.getElementById('onairSpeaker'),
+    onairChapterTag: document.getElementById('onairChapterTag'),
+    onairCaption: document.getElementById('onairCaption'),
+    dspHpfBtn: document.getElementById('dspHpfBtn'),
+    dspLimiterBtn: document.getElementById('dspLimiterBtn'),
+    dspMonoBtn: document.getElementById('dspMonoBtn'),
+
+    markerCountLabel: document.getElementById('markerCountLabel'),
+    consoleAddBtn: document.getElementById('consoleAddBtn'),
+    filterBar: document.getElementById('filterBar'),
+    quickTagGroup: document.getElementById('quickTagGroup'),
+    markerList: document.getElementById('markerList'),
+    footerSummary: document.getElementById('footerSummary'),
+    footerExportBtn: document.getElementById('footerExportBtn'),
+
+    exportModal: document.getElementById('exportModal'),
+    closeExportBtn: document.getElementById('closeExportBtn'),
+    exportFormatStrip: document.getElementById('exportFormatStrip'),
+    exportScopeStrip: document.getElementById('exportScopeStrip'),
+    exportTcStrip: document.getElementById('exportTcStrip'),
+    exportIncludeNotes: document.getElementById('exportIncludeNotes'),
+    exportPreview: document.getElementById('exportPreview'),
+    exportMetaInfo: document.getElementById('exportMetaInfo'),
+    copyExportBtn: document.getElementById('copyExportBtn'),
+    downloadExportBtn: document.getElementById('downloadExportBtn'),
+
+    shortcutsModal: document.getElementById('shortcutsModal'),
+    closeShortcutsBtn: document.getElementById('closeShortcutsBtn'),
+    okShortcutsBtn: document.getElementById('okShortcutsBtn')
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    dom.stageToast.textContent = msg;
+    dom.stageToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => dom.stageToast.classList.remove('show'), 2100);
+  }
+
+  /* =========================================================================
+     MARKER CONSOLE MANAGEMENT & INLINE EDITING
+     ========================================================================= */
+  let markerIdSeq = 6;
+
+  function sortMarkers() {
+    state.markers.sort((a, b) => a.time - b.time);
+  }
+
+  function addMarkerAtPlayhead(catOverride = null) {
+    const t = Number(state.currentTime.toFixed(2));
+    const cat = catOverride || state.quickCategory;
+    const speaker = detectSpeakerLabel(t);
+    const defaultTitles = {
+      chapter: `新章节切点 @ ${formatTc(t, false)}`,
+      quote:   `金句摘录 · ${speaker}`,
+      flub:    `待修剪气口 / 口误`,
+      noise:   `局部底噪 / 环境异响`
+    };
+    const defaultNotes = {
+      chapter: hasValidTrim() ? `关联区间 ${formatTc(state.inPoint, false)}–${formatTc(state.outPoint, false)}，点击编辑章节概要。` : '点击此处补充章节主题摘要。',
+      quote:   '响度平稳，可整理为播客单集精选引述。',
+      flub:    '建议预卷 2 秒复听，确认是否切除或微调气口。',
+      noise:   '建议针对低频嗡鸣或突发声响做局部频谱修复。'
+    };
+
+    const mk = {
+      id: `mk-${markerIdSeq++}`,
+      time: t,
+      category: cat,
+      speaker,
+      title: defaultTitles[cat],
+      note: defaultNotes[cat]
+    };
+
+    state.markers.push(mk);
+    sortMarkers();
+
+    // If current filter hides the new category, switch back to All so the editor sees it immediately
+    if (state.activeFilter !== 'all' && state.activeFilter !== cat) {
+      state.activeFilter = 'all';
+      updateFilterPillsUI();
+    }
+
+    state.selectedMarkerId = mk.id;
+    state.editingMarkerId = mk.id;
+    renderMarkerList(true);
+    showToast(`已在 ${formatTc(t, true)} 添加「${CATEGORIES[cat].label}」`);
+  }
+
+  function deleteMarker(id) {
+    const idx = state.markers.findIndex(m => m.id === id);
+    if (idx === -1) return;
+    const removed = state.markers[idx];
+    state.markers.splice(idx, 1);
+    if (state.selectedMarkerId === id) state.selectedMarkerId = null;
+    if (state.editingMarkerId === id) state.editingMarkerId = null;
+    renderMarkerList();
+    showToast(`已删除标记 (${formatTc(removed.time, false)})`);
+  }
+
+  function cycleMarkerCategory(id) {
+    const mk = state.markers.find(m => m.id === id);
+    if (!mk) return;
+    const nextIdx = (CATEGORY_ORDER.indexOf(mk.category) + 1) % CATEGORY_ORDER.length;
+    mk.category = CATEGORY_ORDER[nextIdx];
+    renderMarkerList();
+    showToast(`标签切换为「${CATEGORIES[mk.category].label}」`);
+  }
+
+  function auditionMarkerPreRoll(mk) {
+    state.selectedMarkerId = mk.id;
+    const preRollTime = Math.max(0, mk.time - 2.0);
+    seekTo(preRollTime, true);
+    state.shuttleSpeed = 0;
+    play(state.playbackRate);
+    renderMarkerList();
+    showToast(`预卷 2 秒试听：${formatTc(preRollTime, true)} → ${formatTc(mk.time, true)}`);
+  }
+
+  function updateFilterPillsUI() {
+    dom.filterBar.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.filter === state.activeFilter);
+    });
+  }
+
+  function updateQuickTagUI() {
+    dom.quickTagGroup.querySelectorAll('.qtag-btn').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.cat === state.quickCategory);
+    });
+  }
+
+  function renderMarkerList(focusNewEditor = false) {
+    sortMarkers();
+
+    // Update counts
+    const counts = { all: state.markers.length, chapter: 0, quote: 0, flub: 0, noise: 0 };
+    state.markers.forEach(m => { if (counts[m.category] !== undefined) counts[m.category]++; });
+    document.getElementById('cntAll').textContent = counts.all;
+    document.getElementById('cntChapter').textContent = counts.chapter;
+    document.getElementById('cntQuote').textContent = counts.quote;
+    document.getElementById('cntFlub').textContent = counts.flub;
+    document.getElementById('cntNoise').textContent = counts.noise;
+
+    dom.markerCountLabel.textContent = `${counts.all} 条标记`;
+    dom.footerSummary.innerHTML = `章节 <strong>${counts.chapter}</strong> · 待剪修 <strong>${counts.flub + counts.noise}</strong><br />点击标题或备注即可行内编辑`;
+
+    const visible = state.activeFilter === 'all'
+      ? state.markers
+      : state.markers.filter(m => m.category === state.activeFilter);
+
+    if (visible.length === 0) {
+      dom.markerList.innerHTML = `<div class="marker-empty">当前分类暂无审听标记<br /><span style="font-size:11px;color:var(--ink-etched);">按 M 键可在播放头位置快速打点</span></div>`;
+      return;
+    }
+
+    dom.markerList.innerHTML = visible.map(mk => {
+      const cat = CATEGORIES[mk.category];
+      const isSelected = mk.id === state.selectedMarkerId;
+      const isEditing = mk.id === state.editingMarkerId;
+      const isPassing = Math.abs(state.currentTime - mk.time) < 0.75;
+
+      const bodyHtml = isEditing
+        ? `
+          <input type="text" class="inline-input" data-edit-title="${mk.id}" value="${escapeHtml(mk.title)}" placeholder="输入标记标题..." />
+          <textarea class="inline-textarea" data-edit-note="${mk.id}" placeholder="输入剪辑或响度备注...">${escapeHtml(mk.note)}</textarea>
+          <div style="display:flex;justify-content:flex-end;gap:5px;margin-top:4px;">
+            <button class="hw-btn" data-action="snap-time" data-id="${mk.id}" style="height:22px;padding:0 7px;font-size:10.5px;">对齐播放头</button>
+            <button class="hw-btn active" data-action="save-edit" data-id="${mk.id}" style="height:22px;padding:0 8px;font-size:10.5px;">完成</button>
+          </div>
+        `
+        : `
+          <div class="marker-title-text" data-action="start-edit" data-id="${mk.id}" title="点击行内编辑标题与备注">${escapeHtml(mk.title)}</div>
+          <div class="marker-note-text" data-action="start-edit" data-id="${mk.id}" title="点击行内编辑备注">${escapeHtml(mk.note)}</div>
+        `;
+
+      return `
+        <div class="marker-row ${isSelected ? 'selected' : ''} ${isPassing ? 'passing' : ''}" data-id="${mk.id}" data-cat="${mk.category}">
+          <div class="marker-top">
+            <div class="marker-top-left">
+              <button class="tc-jump-btn" data-action="jump" data-id="${mk.id}" title="点击跳转至 ${formatTc(mk.time, true)}">${formatTc(mk.time, true)}</button>
+              <span class="cat-badge ${mk.category}" data-action="cycle-cat" data-id="${mk.id}" title="点击切换标签分类">${cat.label}</span>
+              <span class="speaker-micro">${escapeHtml(mk.speaker)}</span>
+            </div>
+            <div class="marker-actions">
+              <button class="icon-btn" data-action="preroll" data-id="${mk.id}" title="预卷前 2 秒试听上下文">↺</button>
+              <button class="icon-btn" data-action="start-edit" data-id="${mk.id}" title="行内编辑">✎</button>
+              <button class="icon-btn danger" data-action="delete" data-id="${mk.id}" title="删除此条标记">✕</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }).join('');
+
+    if (focusNewEditor && state.editingMarkerId) {
+      const inp = dom.markerList.querySelector(`[data-edit-title="${state.editingMarkerId}"]`);
+      if (inp) {
+        inp.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        inp.focus();
+        inp.select();
+      }
+    }
+  }
+
+  function commitInlineEdit(id) {
+    const mk = state.markers.find(m => m.id === id);
+    if (!mk) return;
+    const titleEl = dom.markerList.querySelector(`[data-edit-title="${id}"]`);
+    const noteEl  = dom.markerList.querySelector(`[data-edit-note="${id}"]`);
+    if (titleEl) mk.title = titleEl.value.trim() || mk.title;
+    if (noteEl)  mk.note  = noteEl.value.trim();
+    state.editingMarkerId = null;
+    renderMarkerList();
+  }
+
+  /* =========================================================================
+     SHOWNOTES EXPORT GENERATOR (MARKDOWN & JSON)
+     ========================================================================= */
+  function generateExportContent() {
+    sortMarkers();
+    const list = state.exportScope === 'chapters'
+      ? state.markers.filter(m => m.category === 'chapter')
+      : state.markers;
+
+    const fmtTime = (sec) => state.exportTcFormat === 'hhmmss' ? formatTcLong(sec) : formatTc(sec, false);
+    const chapters = state.markers.filter(m => m.category === 'chapter');
+    const quotes   = state.markers.filter(m => m.category === 'quote');
+    const fixes    = state.markers.filter(m => m.category === 'flub' || m.category === 'noise');
+
+    dom.exportMetaInfo.textContent = `${list.length} MARKERS · TARGET ${state.targetLufs} LUFS · ${state.exportFormat.toUpperCase()}`;
+
+    if (state.exportFormat === 'json') {
+      const payload = {
+        studio: '声波暗房 · Sonic Darkroom',
+        episode: {
+          number: 'EP.42',
+          title: '深夜录播室的磁带回声',
+          durationSeconds: DURATION,
+          durationFormatted: fmtTime(DURATION)
+        },
+        loudnessReport: {
+          targetLUFS: state.targetLufs,
+          integratedLUFS: Number(state.integratedLufs.toFixed(1)),
+          loudnessRangeLU: Number(state.lra.toFixed(1)),
+          truePeakMaxDBTP: Number(state.maxTruePeak.toFixed(1)),
+          dspChain: {
+            hpf85Hz: state.dspHpf,
+            limiterMinus1dBTP: state.dspLimiter,
+            monoCheck: state.dspMono
+          }
+        },
+        trimSelection: hasValidTrim() ? {
+          inTime: state.inPoint,
+          outTime: state.outPoint,
+          inTimecode: formatTc(state.inPoint, true),
+          outTimecode: formatTc(state.outPoint, true),
+          durationSeconds: Number((state.outPoint - state.inPoint).toFixed(2))
+        } : null,
+        markers: list.map(m => {
+          const item = {
+            id: m.id,
+            timeSeconds: m.time,
+            timecode: fmtTime(m.time),
+            category: m.category,
+            categoryLabel: CATEGORIES[m.category].label,
+            speaker: m.speaker,
+            title: m.title
+          };
+          if (state.exportIncludeNotes) item.note = m.note;
+          return item;
+        })
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    // Markdown Shownotes output
+    const lines = [];
+    lines.push(`# EP.42《深夜录播室的磁带回声》— Shownotes`);
+    lines.push('');
+    lines.push(`> 审听质检：目标 ${state.targetLufs} LUFS · 积分响度 ${state.integratedLufs.toFixed(1)} LUFS · LRA ${state.lra.toFixed(1)} LU · 时长 ${fmtTime(DURATION)}`);
+    if (hasValidTrim()) {
+      lines.push(`> 裁切选区：\`${formatTc(state.inPoint, true)}\` – \`${formatTc(state.outPoint, true)}\` (${(state.outPoint - state.inPoint).toFixed(1)}s)`);
+    }
+    lines.push('');
+
+    if (state.exportScope === 'chapters') {
+      lines.push(`## 章节时间轴`);
+      if (chapters.length === 0) {
+        lines.push(`- 暂无「章节切点」标记`);
+      } else {
+        chapters.forEach(m => {
+          lines.push(`- ${fmtTime(m.time)} ${m.title}`);
+          if (state.exportIncludeNotes && m.note) lines.push(`  - ${m.note}`);
+        });
+      }
+    } else {
+      lines.push(`## 章节时间轴`);
+      chapters.forEach(m => {
+        lines.push(`- ${fmtTime(m.time)} ${m.title}`);
+        if (state.exportIncludeNotes && m.note) lines.push(`  - ${m.note}`);
+      });
+
+      if (quotes.length > 0) {
+        lines.push('');
+        lines.push(`## 金句保留`);
+        quotes.forEach(m => {
+          lines.push(`- ${fmtTime(m.time)} ${m.title}（${m.speaker}）`);
+          if (state.exportIncludeNotes && m.note) lines.push(`  - ${m.note}`);
+        });
+      }
+
+      if (fixes.length > 0) {
+        lines.push('');
+        lines.push(`## 后期修剪与降噪清单 (EDL)`);
+        fixes.forEach(m => {
+          lines.push(`- [ ] ${fmtTime(m.time)} **[${CATEGORIES[m.category].label}]** ${m.title}`);
+          if (state.exportIncludeNotes && m.note) lines.push(`  - 备注：${m.note}`);
+        });
+      }
+    }
+
+    lines.push('');
+    lines.push(`---`);
+    lines.push(`*Generated by 声波暗房 · Sonic Darkroom*`);
+    return lines.join('\n');
+  }
+
+  function openExportModal() {
+    dom.exportPreview.textContent = generateExportContent();
+    dom.exportModal.classList.add('open');
+  }
+
+  function closeModals() {
+    dom.exportModal.classList.remove('open');
+    dom.shortcutsModal.classList.remove('open');
+  }
+
+  /* =========================================================================
+     HIGH-DPI CANVAS RENDERERS (MINIMAP, MAIN WAVEFORM, METERS + SPECTRUM)
+     ========================================================================= */
+  const canvasCtx = {
+    minimap: dom.minimapCanvas.getContext('2d'),
+    wave: dom.waveformCanvas.getContext('2d'),
+    meters: dom.metersCanvas.getContext('2d')
+  };
+
+  function resizeCanvasToParent(canvas) {
+    const parent = canvas.parentElement;
+    const rect = parent.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
+
+  const ro = new ResizeObserver(() => {
+    resizeCanvasToParent(dom.minimapCanvas);
+    resizeCanvasToParent(dom.waveformCanvas);
+    resizeCanvasToParent(dom.metersCanvas);
+    drawAllCanvases();
+  });
+  ro.observe(dom.minimapWell);
+  ro.observe(dom.waveformStage);
+  ro.observe(dom.metersWrap);
+
+  /* Pointer interaction state on waveform & minimap */
+  const pointer = {
+    hoverX: -1,
+    hoverTime: -1,
+    isScrubbing: false,
+    wasPlayingBeforeScrub: false,
+    isMinimapDragging: false,
+    minimapDragAnchorOffset: 0
+  };
+
+  /* 1. Draw Overview Minimap */
+  function drawMinimap() {
+    const ctx = canvasCtx.minimap;
+    const rect = dom.minimapWell.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 4 || h < 4) return;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#090A09';
+    ctx.fillRect(0, 0, w, h);
+
+    // Center zero hairline
+    ctx.fillStyle = '#1B1E1B';
+    ctx.fillRect(0, h * 0.5, w, 1);
+
+    // Waveform silhouette across full 90s
+    const bins = synthData.binCount;
+    const pxStep = 2;
+    for (let x = 0; x < w; x += pxStep) {
+      const b0 = Math.floor((x / w) * bins);
+      const b1 = Math.max(b0 + 1, Math.floor(((x + pxStep) / w) * bins));
+      let pA = 0, pB = 0, clip = 0;
+      for (let b = b0; b < b1 && b < bins; b++) {
+        if (synthData.peaksA[b] > pA) pA = synthData.peaksA[b];
+        if (synthData.peaksB[b] > pB) pB = synthData.peaksB[b];
+        if (synthData.clipFlags[b]) clip = 1;
+      }
+      const hA = Math.min(h * 0.46, pA * h * 0.44);
+      const hB = Math.min(h * 0.46, pB * h * 0.44);
+
+      if (hA > 0.5) {
+        ctx.fillStyle = clip ? 'rgba(240, 72, 56, 0.85)' : 'rgba(217, 162, 75, 0.55)';
+        ctx.fillRect(x, h * 0.5 - hA, pxStep - 0.5, hA);
+      }
+      if (hB > 0.5) {
+        ctx.fillStyle = clip ? 'rgba(240, 72, 56, 0.85)' : 'rgba(99, 168, 132, 0.55)';
+        ctx.fillRect(x, h * 0.5 + 1, pxStep - 0.5, hB);
+      }
+    }
+
+    // In/Out Trim Shaded Region
+    if (hasValidTrim()) {
+      const xIn = (state.inPoint / DURATION) * w;
+      const xOut = (state.outPoint / DURATION) * w;
+      ctx.fillStyle = 'rgba(217, 162, 75, 0.22)';
+      ctx.fillRect(xIn, 0, Math.max(2, xOut - xIn), h);
+      ctx.fillStyle = '#ECB862';
+      ctx.fillRect(xIn, 0, 1.5, h);
+      ctx.fillRect(xOut - 1.5, 0, 1.5, h);
+    }
+
+    // Marker micro ticks
+    state.markers.forEach(mk => {
+      const mx = (mk.time / DURATION) * w;
+      ctx.fillStyle = CATEGORIES[mk.category].color;
+      ctx.fillRect(mx - 1, 0, 2, 5);
+    });
+
+    // Zoom Viewport Window Bracket
+    const viewSpan = DURATION / state.zoom;
+    const vx0 = (state.viewStart / DURATION) * w;
+    const vw = Math.max(14, (viewSpan / DURATION) * w);
+
+    // Dim outside current viewport when zoomed
+    if (state.zoom > 1.01) {
+      ctx.fillStyle = 'rgba(5, 6, 5, 0.58)';
+      ctx.fillRect(0, 0, vx0, h);
+      ctx.fillRect(vx0 + vw, 0, w - (vx0 + vw), h);
+
+      ctx.strokeStyle = 'rgba(236, 232, 224, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(vx0 + 0.5, 0.5, vw - 1, h - 1);
+    }
+
+    // Playhead needle
+    const px = (state.currentTime / DURATION) * w;
+    ctx.fillStyle = '#F46F3E';
+    ctx.fillRect(px - 0.75, 0, 1.5, h);
+  }
+
+  /* 2. Draw Main High-DPI Waveform Timeline */
+  function drawWaveform() {
+    const ctx = canvasCtx.wave;
+    const rect = dom.waveformStage.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 10 || h < 10) return;
+
+    const rulerH = 26;
+    const bodyTop = rulerH;
+    const bodyH = h - rulerH;
+    const viewSpan = DURATION / state.zoom;
+    const viewEnd = state.viewStart + viewSpan;
+    const timeToX = (t) => ((t - state.viewStart) / viewSpan) * w;
+
+    // Background well
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0A0B0A';
+    ctx.fillRect(0, 0, w, h);
+
+    // Top Ruler Band
+    ctx.fillStyle = '#131513';
+    ctx.fillRect(0, 0, w, rulerH);
+    ctx.fillStyle = '#252825';
+    ctx.fillRect(0, rulerH - 1, w, 1);
+
+    // Dynamic Grid Step according to Zoom
+    let majorStep = 10;
+    if (viewSpan <= 7) majorStep = 1;
+    else if (viewSpan <= 18) majorStep = 2;
+    else if (viewSpan <= 45) majorStep = 5;
+    const minorStep = majorStep / 5;
+
+    // Draw vertical gridlines & ruler ticks
+    const firstMinor = Math.ceil(state.viewStart / minorStep) * minorStep;
+    ctx.font = '10px "SF Mono", "JetBrains Mono", ui-monospace, monospace';
+    ctx.textBaseline = 'middle';
+
+    for (let t = firstMinor; t <= viewEnd + 0.001; t += minorStep) {
+      const x = Math.round(timeToX(t)) + 0.5;
+      const isMajor = Math.abs(t / majorStep - Math.round(t / majorStep)) < 0.01;
+      if (isMajor) {
+        // Subtle vertical darkroom gridline
+        ctx.strokeStyle = '#171A17';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, bodyTop);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+
+        // Ruler major tick
+        ctx.strokeStyle = '#4A4E4A';
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH - 9);
+        ctx.lineTo(x, rulerH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8E897F';
+        ctx.fillText(formatTc(t, false), x + 4, rulerH * 0.45);
+      } else {
+        ctx.strokeStyle = '#2B2F2B';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, rulerH - 4);
+        ctx.lineTo(x, rulerH);
+        ctx.stroke();
+      }
+    }
+
+    // Highlight subtle 58Hz room noise hazard band (46.5s - 52.0s)
+    if (52.0 >= state.viewStart && 46.5 <= viewEnd) {
+      const nx0 = Math.max(0, timeToX(46.5));
+      const nx1 = Math.min(w, timeToX(52.0));
+      ctx.fillStyle = state.dspHpf ? 'rgba(111, 152, 184, 0.04)' : 'rgba(111, 152, 184, 0.09)';
+      ctx.fillRect(nx0, bodyTop, nx1 - nx0, bodyH);
+      if (nx1 - nx0 > 64) {
+        ctx.fillStyle = state.dspHpf ? 'rgba(139, 179, 209, 0.45)' : 'rgba(139, 179, 209, 0.8)';
+        ctx.font = '10px "SF Mono", ui-monospace, monospace';
+        ctx.fillText(state.dspHpf ? 'HPF 85Hz 已抑噪' : '58Hz 底噪段', nx0 + 6, h - 12);
+      }
+    }
+
+    // In/Out Trim Selection Shading
+    if (hasValidTrim()) {
+      const tx0 = timeToX(state.inPoint);
+      const tx1 = timeToX(state.outPoint);
+      if (tx1 >= 0 && tx0 <= w) {
+        const cx0 = Math.max(0, tx0);
+        const cx1 = Math.min(w, tx1);
+        ctx.fillStyle = state.loopTrim ? 'rgba(217, 162, 75, 0.14)' : 'rgba(217, 162, 75, 0.09)';
+        ctx.fillRect(cx0, bodyTop, cx1 - cx0, bodyH);
+
+        // Top selection bracket ribbon inside ruler
+        ctx.fillStyle = 'rgba(217, 162, 75, 0.35)';
+        ctx.fillRect(cx0, rulerH - 4, cx1 - cx0, 4);
+      }
+    }
+
+    // Draw In/Out Flag Poles even if only one is set
+    if (state.inPoint !== null && state.inPoint >= state.viewStart && state.inPoint <= viewEnd) {
+      const ix = Math.round(timeToX(state.inPoint)) + 0.5;
+      ctx.strokeStyle = '#ECB862';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ix, 0); ctx.lineTo(ix, h); ctx.stroke();
+      ctx.fillStyle = '#ECB862';
+      ctx.fillRect(ix, 2, 16, 13);
+      ctx.fillStyle = '#111210';
+      ctx.font = 'bold 9px "SF Mono", monospace';
+      ctx.fillText('IN', ix + 3, 9);
+    }
+    if (state.outPoint !== null && state.outPoint >= state.viewStart && state.outPoint <= viewEnd) {
+      const ox = Math.round(timeToX(state.outPoint)) + 0.5;
+      ctx.strokeStyle = '#ECB862';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+      ctx.fillStyle = '#ECB862';
+      ctx.fillRect(ox - 22, 2, 22, 13);
+      ctx.fillStyle = '#111210';
+      ctx.font = 'bold 9px "SF Mono", monospace';
+      ctx.fillText('OUT', ox - 20, 9);
+    }
+
+    // Horizontal Lane Guides
+    const laneH = bodyH * 0.5;
+    const centerA = bodyTop + laneH * 0.5;
+    const centerB = bodyTop + laneH * 1.5;
+
+    // Lane divider seam
+    ctx.fillStyle = '#1C201C';
+    ctx.fillRect(0, bodyTop + laneH, w, 1);
+
+    // Center zero hairlines & -6dB reference lines
+    ctx.fillStyle = '#191C19';
+    ctx.fillRect(0, centerA, w, 1);
+    ctx.fillRect(0, centerB, w, 1);
+
+    // If Limiter is active, draw subtle -1.0 dBTP ceiling reference hairlines
+    if (state.dspLimiter) {
+      const ceilOffset = laneH * 0.44 * 0.891;
+      ctx.strokeStyle = 'rgba(217, 162, 75, 0.28)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      [centerA - ceilOffset, centerA + ceilOffset, centerB - ceilOffset, centerB + ceilOffset].forEach(y => {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+
+    // Render Dual-Host (or Stereo L/R) Peak + RMS Precision Waveforms
+    const bins = synthData.binCount;
+    const peaksTop = state.splitHostView ? synthData.peaksA : synthData.peaksL;
+    const rmsTop   = state.splitHostView ? synthData.rmsA   : synthData.rmsL;
+    const peaksBot = state.splitHostView ? synthData.peaksB : synthData.peaksR;
+    const rmsBot   = state.splitHostView ? synthData.rmsB   : synthData.rmsR;
+
+    const maxAmpH = laneH * 0.44;
+    const barW = 2;
+    const gap = 0.5;
+    const limitCeil = state.dspLimiter ? 0.885 : 1.08;
+
+    for (let x = 0; x < w; x += barW) {
+      const t0 = state.viewStart + (x / w) * viewSpan;
+      const t1 = state.viewStart + ((x + barW) / w) * viewSpan;
+      const b0 = Math.max(0, Math.floor((t0 / DURATION) * bins));
+      const b1 = Math.min(bins, Math.max(b0 + 1, Math.ceil((t1 / DURATION) * bins)));
+
+      let p1 = 0, r1 = 0, p2 = 0, r2 = 0, clip = 0;
+      for (let b = b0; b < b1; b++) {
+        if (peaksTop[b] > p1) p1 = peaksTop[b];
+        if (rmsTop[b]   > r1) r1 = rmsTop[b];
+        if (peaksBot[b] > p2) p2 = peaksBot[b];
+        if (rmsBot[b]   > r2) r2 = rmsBot[b];
+        if (synthData.clipFlags[b]) clip = 1;
+      }
+
+      const played = t0 <= state.currentTime;
+      const clampedP1 = Math.min(limitCeil, p1);
+      const clampedP2 = Math.min(limitCeil, p2);
+      const hP1 = clampedP1 * maxAmpH;
+      const hR1 = Math.min(clampedP1, r1 * 1.35) * maxAmpH;
+      const hP2 = clampedP2 * maxAmpH;
+      const hR2 = Math.min(clampedP2, r2 * 1.35) * maxAmpH;
+
+      // Top Lane (Host A — Warm Tungsten Amber)
+      if (hP1 > 0.6) {
+        const isClipTop = clip && p1 > 0.88 && !state.dspLimiter;
+        ctx.fillStyle = isClipTop
+          ? 'rgba(240, 72, 56, 0.92)'
+          : (played ? 'rgba(217, 162, 75, 0.36)' : 'rgba(217, 162, 75, 0.24)');
+        ctx.fillRect(x, centerA - hP1, barW - gap, hP1 * 2);
+
+        ctx.fillStyle = isClipTop
+          ? '#FF6B5B'
+          : (played ? 'rgba(236, 184, 98, 0.88)' : 'rgba(217, 162, 75, 0.68)');
+        ctx.fillRect(x, centerA - hR1, barW - gap, Math.max(1, hR1 * 2));
+      }
+
+      // Bottom Lane (Host B — Darkroom Celadon Sage)
+      if (hP2 > 0.6) {
+        const isClipBot = clip && p2 > 0.88 && !state.dspLimiter;
+        ctx.fillStyle = isClipBot
+          ? 'rgba(240, 72, 56, 0.92)'
+          : (played ? 'rgba(99, 168, 132, 0.36)' : 'rgba(99, 168, 132, 0.24)');
+        ctx.fillRect(x, centerB - hP2, barW - gap, hP2 * 2);
+
+        ctx.fillStyle = isClipBot
+          ? '#FF6B5B'
+          : (played ? 'rgba(123, 194, 156, 0.88)' : 'rgba(99, 168, 132, 0.68)');
+        ctx.fillRect(x, centerB - hR2, barW - gap, Math.max(1, hR2 * 2));
+      }
+    }
+
+    // Draw Clip Hazard Callout Triangles on our two known spike locations when visible
+    if (!state.dspLimiter) {
+      [
+        { t: 18.40, laneY: centerB - maxAmpH - 3, label: '+0.4 dBTP' },
+        { t: 68.52, laneY: centerA - maxAmpH - 3, label: '+0.3 dBTP' }
+      ].forEach(pk => {
+        if (pk.t >= state.viewStart && pk.t <= viewEnd) {
+          const px = timeToX(pk.t);
+          ctx.fillStyle = '#F04838';
+          ctx.beginPath();
+          ctx.moveTo(px, pk.laneY + 5);
+          ctx.lineTo(px - 4, pk.laneY - 1);
+          ctx.lineTo(px + 4, pk.laneY - 1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = '600 9px "SF Mono", monospace';
+          ctx.fillText(pk.label, px + 7, pk.laneY + 2);
+        }
+      });
+    }
+
+    // Optional Short-Term LUFS Contour Overlay Curve
+    if (state.showLufsCurve) {
+      const targetY = bodyTop + bodyH * (1 - (state.targetLufs - (-34)) / (-6 - (-34)));
+      // Target Loudness Dashed Reference Line
+      ctx.strokeStyle = 'rgba(217, 162, 75, 0.32)';
+      ctx.setLineDash([3, 5]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, targetY);
+      ctx.lineTo(w, targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(217, 162, 75, 0.65)';
+      ctx.font = '9px "SF Mono", monospace';
+      ctx.fillText(`${state.targetLufs} LUFS REF`, w - 76, targetY - 6);
+
+      // Smooth Short-Term LUFS Curve
+      const curve = synthData.lufsShortCurve;
+      const fps = synthData.lufsFramesPerSec;
+      ctx.strokeStyle = 'rgba(236, 232, 224, 0.52)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let started = false;
+      const fStart = Math.max(0, Math.floor(state.viewStart * fps));
+      const fEnd = Math.min(curve.length - 1, Math.ceil(viewEnd * fps));
+      for (let f = fStart; f <= fEnd; f++) {
+        const t = f / fps;
+        const x = timeToX(t);
+        const lufs = Math.max(-34, Math.min(-6, curve[f]));
+        const y = bodyTop + bodyH * (1 - (lufs - (-34)) / (-6 - (-34)));
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Render Structured Marker Needles & Flag Caps
+    state.markers.forEach(mk => {
+      if (mk.time < state.viewStart || mk.time > viewEnd) return;
+      const mx = Math.round(timeToX(mk.time)) + 0.5;
+      const cat = CATEGORIES[mk.category];
+      const dimmed = state.activeFilter !== 'all' && state.activeFilter !== mk.category;
+      const selected = mk.id === state.selectedMarkerId;
+
+      ctx.save();
+      ctx.globalAlpha = dimmed ? 0.22 : (selected ? 1.0 : 0.85);
+
+      // Vertical marker needle
+      ctx.strokeStyle = cat.color;
+      ctx.lineWidth = selected ? 1.6 : 1;
+      ctx.setLineDash(selected ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(mx, rulerH);
+      ctx.lineTo(mx, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Top Flag Cap on Ruler
+      const tagText = cat.short;
+      ctx.font = '600 9.5px -apple-system, "PingFang SC", sans-serif';
+      const tw = ctx.measureText(tagText).width + 10;
+      ctx.fillStyle = selected ? cat.bright : cat.color;
+      ctx.beginPath();
+      ctx.roundRect(mx, 4, tw, 15, 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0E0F0E';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagText, mx + 5, 11.5);
+      ctx.restore();
+    });
+
+    // Hover Vernier Hairline
+    if (pointer.hoverX >= 0 && pointer.hoverX <= w) {
+      const hx = Math.round(pointer.hoverX) + 0.5;
+      ctx.strokeStyle = 'rgba(236, 232, 224, 0.26)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, 0);
+      ctx.lineTo(hx, h);
+      ctx.stroke();
+    }
+
+    // Safelight Vermilion Playhead Needle & Cap
+    if (state.currentTime >= state.viewStart && state.currentTime <= viewEnd) {
+      const px = Math.round(timeToX(state.currentTime)) + 0.5;
+
+      // Subtle optical glow behind needle
+      ctx.fillStyle = 'rgba(232, 93, 42, 0.16)';
+      ctx.fillRect(px - 3, rulerH, 6, bodyH);
+
+      ctx.strokeStyle = '#F46F3E';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+
+      // Sculpted Playhead Triangle Cap
+      ctx.fillStyle = '#F46F3E';
+      ctx.beginPath();
+      ctx.moveTo(px - 6, 0);
+      ctx.lineTo(px + 6, 0);
+      ctx.lineTo(px + 6, 7);
+      ctx.lineTo(px, 14);
+      ctx.lineTo(px - 6, 7);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  /* 3. Draw Broadcast Stereo Ballistic Peak Bars + LUFS Deviation + Live Vocal Formant Spectrum */
+  function drawMetersCanvas() {
+    const ctx = canvasCtx.meters;
+    const rect = dom.metersWrap.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 20 || h < 20) return;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#090A09';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 22;
+    const padR = 10;
+    const barW = Math.max(40, w - padL - padR);
+    const dbToFrac = (db) => Math.max(0, Math.min(1, (db - (-60)) / 60));
+
+    // Helper for segmented LED broadcast horizontal bar
+    function drawStereoBar(y, barH, label, curDb, holdDb) {
+      ctx.font = '600 9.5px "SF Mono", monospace';
+      ctx.fillStyle = '#7E7970';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, 7, y + barH * 0.5);
+
+      const segCount = Math.floor(barW / 5);
+      const segW = (barW / segCount) - 1.5;
+      const litFrac = dbToFrac(curDb);
+
+      for (let i = 0; i < segCount; i++) {
+        const f = i / segCount;
+        const db = -60 + f * 60;
+        const x = padL + i * (barW / segCount);
+        const lit = f < litFrac;
+
+        let colorOn = '#499870';
+        if (db >= -1.0) colorOn = '#F04838';
+        else if (db >= -4.0) colorOn = '#E87030';
+        else if (db >= -14.0) colorOn = '#DFA244';
+        else if (db >= -24.0) colorOn = '#63B289';
+        else colorOn = '#31624B';
+
+        ctx.fillStyle = lit ? colorOn : '#161A16';
+        ctx.fillRect(x, y, Math.max(1.5, segW), barH);
+      }
+
+      // Floating Peak-Hold Tick
+      if (holdDb > -58) {
+        const hx = padL + dbToFrac(holdDb) * barW;
+        ctx.fillStyle = holdDb >= -1.0 ? '#FF6B5B' : '#F3EDE2';
+        ctx.fillRect(Math.min(padL + barW - 2, hx), y - 1, 2, barH + 2);
+      }
+    }
+
+    drawStereoBar(8, 12, 'L', state.meterL, state.peakHoldL);
+    drawStereoBar(34, 12, 'R', state.meterR, state.peakHoldR);
+
+    // Calibrated dB Scale between L and R bars
+    const ticks = [-54, -42, -30, -24, -18, -12, -6, -3, -1, 0];
+    ctx.font = '8.5px "SF Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ticks.forEach(db => {
+      const tx = padL + dbToFrac(db) * barW;
+      ctx.fillStyle = db >= -1 ? '#E85D2A' : '#65615A';
+      ctx.fillText(db === 0 ? '0' : String(db), tx, 27);
+    });
+    ctx.textAlign = 'left';
+
+    // LUFS Target Deviation Bar (-32 to -6 LUFS)
+    const lufsY = 53;
+    const lufsH = 10;
+    ctx.font = '600 8.5px "SF Mono", monospace';
+    ctx.fillStyle = '#7E7970';
+    ctx.fillText('LU', 6, lufsY + 5);
+
+    ctx.fillStyle = '#141714';
+    ctx.fillRect(padL, lufsY, barW, lufsH);
+
+    const lufsToFrac = (lu) => Math.max(0, Math.min(1, (lu - (-32)) / 26));
+    const targetX = padL + lufsToFrac(state.targetLufs) * barW;
+
+    // Ideal ±2 LU comfort band around target
+    const bandX0 = padL + lufsToFrac(state.targetLufs - 2) * barW;
+    const bandX1 = padL + lufsToFrac(state.targetLufs + 2) * barW;
+    ctx.fillStyle = 'rgba(99, 168, 132, 0.14)';
+    ctx.fillRect(bandX0, lufsY, bandX1 - bandX0, lufsH);
+
+    // Live Momentary Fill
+    const momX = padL + lufsToFrac(state.momentaryLufs) * barW;
+    ctx.fillStyle = state.momentaryLufs > state.targetLufs + 3
+      ? 'rgba(232, 93, 42, 0.78)'
+      : 'rgba(217, 162, 75, 0.72)';
+    ctx.fillRect(padL, lufsY + 2, Math.max(0, momX - padL), lufsH - 4);
+
+    // Short-Term Needle
+    const stX = padL + lufsToFrac(state.shortTermLufs) * barW;
+    ctx.fillStyle = '#ECE8E0';
+    ctx.fillRect(stX - 1, lufsY - 1, 2, lufsH + 2);
+
+    // Target Broadcast Bracket
+    ctx.fillStyle = '#ECB862';
+    ctx.fillRect(targetX - 0.75, lufsY - 2, 1.5, lufsH + 4);
+
+    // Lower Half: Real-Time 36-Band Vocal Formant Spectrum Analyzer (60Hz – 8kHz)
+    const specTop = 70;
+    const specH = Math.max(18, h - specTop - 6);
+    ctx.fillStyle = '#151815';
+    ctx.fillRect(padL, specTop, barW, 1);
+
+    const bands = 36;
+    const bw = (barW / bands) - 1.5;
+
+    if (audio.analyserFFT && state.isPlaying && state.shuttleSpeed >= 0) {
+      audio.analyserFFT.getByteFrequencyData(audio.fftData);
+      for (let i = 0; i < bands; i++) {
+        // Logarithmic mapping emphasizing vocal formants (60Hz to 8500Hz)
+        const fNorm = i / (bands - 1);
+        const freq = 55 * Math.pow(8500 / 55, fNorm);
+        const binIdx = Math.min(
+          audio.fftData.length - 1,
+          Math.max(1, Math.round(freq / (SAMPLE_RATE / audio.analyserFFT.fftSize)))
+        );
+        const val = audio.fftData[binIdx] / 255;
+        const bh = Math.max(1.5, val * specH);
+        const bx = padL + i * (barW / bands);
+
+        // Color subtly shifts across low-rumble (<90Hz slate), vocal warmth (amber), presence (sage)
+        if (freq < 95) {
+          ctx.fillStyle = state.dspHpf ? 'rgba(111, 152, 184, 0.25)' : 'rgba(111, 152, 184, 0.75)';
+        } else if (freq < 1200) {
+          ctx.fillStyle = `rgba(217, 162, 75, ${0.32 + val * 0.65})`;
+        } else {
+          ctx.fillStyle = `rgba(99, 168, 132, ${0.32 + val * 0.65})`;
+        }
+        ctx.fillRect(bx, specTop + specH - bh, Math.max(1.5, bw), bh);
+      }
+    } else {
+      // Quiet standby spectrum floor
+      for (let i = 0; i < bands; i++) {
+        const bx = padL + i * (barW / bands);
+        ctx.fillStyle = '#1A1E1A';
+        ctx.fillRect(bx, specTop + specH - 2, Math.max(1.5, bw), 2);
+      }
+    }
+  }
+
+  function drawAllCanvases() {
+    drawMinimap();
+    drawWaveform();
+    drawMetersCanvas();
+  }
+
+  /* =========================================================================
+     LIVE METERING COMPUTATION & 60FPS ANIMATION LOOP
+     ========================================================================= */
+  let lastRafTime = performance.now();
+  let lastPassingMarkerId = null;
+  let lastCaptionSegment = null;
+
+  function sampleLiveMeters(dt) {
+    if (state.isPlaying && state.shuttleSpeed >= 0 && audio.analyserL && audio.analyserR) {
+      audio.analyserL.getFloatTimeDomainData(audio.tdL);
+      audio.analyserR.getFloatTimeDomainData(audio.tdR);
+
+      let pkL = 0, pkR = 0, sqL = 0, sqR = 0, dot = 0;
+      const n = audio.tdL.length;
+
+      for (let i = 0; i < n; i++) {
+        const l = audio.tdL[i];
+        const r = audio.tdR[i];
+        const al = Math.abs(l);
+        const ar = Math.abs(r);
+        if (al > pkL) pkL = al;
+        if (ar > pkR) pkR = ar;
+        // 2x simple inter-sample true peak estimate
+        if (i > 0) {
+          const midL = Math.abs((l + audio.tdL[i - 1]) * 0.52);
+          const midR = Math.abs((r + audio.tdR[i - 1]) * 0.52);
+          if (midL > pkL) pkL = midL;
+          if (midR > pkR) pkR = midR;
+        }
+        sqL += l * l;
+        sqR += r * r;
+        dot += l * r;
+      }
+
+      const dbL = 20 * Math.log10(Math.max(1e-5, pkL));
+      const dbR = 20 * Math.log10(Math.max(1e-5, pkR));
+      const frameTp = Math.max(dbL, dbR);
+
+      // Smooth IEC-like ballistics: instant attack, 24 dB/s release
+      state.meterL = dbL > state.meterL ? dbL : Math.max(-60, state.meterL - dt * 28);
+      state.meterR = dbR > state.meterR ? dbR : Math.max(-60, state.meterR - dt * 28);
+
+      // Peak hold bars (1.6s hold, then glide down)
+      if (dbL >= state.peakHoldL) { state.peakHoldL = dbL; state.peakHoldTimerL = 1.6; }
+      else if (state.peakHoldTimerL > 0) state.peakHoldTimerL -= dt;
+      else state.peakHoldL = Math.max(state.meterL, state.peakHoldL - dt * 18);
+
+      if (dbR >= state.peakHoldR) { state.peakHoldR = dbR; state.peakHoldTimerR = 1.6; }
+      else if (state.peakHoldTimerR > 0) state.peakHoldTimerR -= dt;
+      else state.peakHoldR = Math.max(state.meterR, state.peakHoldR - dt * 18);
+
+      // Max True Peak Latch & -1.0 dBTP Overload Alarm
+      if (frameTp > state.maxTruePeak) state.maxTruePeak = frameTp;
+      if (frameTp >= -1.0) state.truePeakOver = true;
+
+      // Phase Correlation
+      const denom = Math.sqrt(sqL * sqR);
+      if (denom > 1e-6) {
+        const corr = Math.max(-1, Math.min(1, dot / denom));
+        state.phaseCorr += (corr - state.phaseCorr) * 0.25;
+      }
+
+      // Rolling Momentary (400ms) & Short-Term (3s) Loudness from live post-DSP signal
+      const energy = 0.5 * (sqL + sqR) / n;
+      const nowMs = performance.now();
+      audio.energyHistory.push({ t: nowMs, e: energy });
+      while (audio.energyHistory.length > 0 && nowMs - audio.energyHistory[0].t > 3000) {
+        audio.energyHistory.shift();
+      }
+
+      let mSum = 0, mCnt = 0, sSum = 0, sCnt = 0;
+      for (let i = audio.energyHistory.length - 1; i >= 0; i--) {
+        const item = audio.energyHistory[i];
+        sSum += item.e; sCnt++;
+        if (nowMs - item.t <= 400) { mSum += item.e; mCnt++; }
+      }
+      const mLufs = -0.691 + 10 * Math.log10(Math.max(1e-7, mSum / Math.max(1, mCnt)));
+      const sLufs = -0.691 + 10 * Math.log10(Math.max(1e-7, sSum / Math.max(1, sCnt)));
+
+      state.momentaryLufs += (Math.max(-50, mLufs) - state.momentaryLufs) * 0.35;
+      state.shortTermLufs += (Math.max(-50, sLufs) - state.shortTermLufs) * 0.16;
+
+      dom.meterModeTag.textContent = 'LIVE POST-DSP';
+      dom.meterModeTag.style.color = 'var(--sage-bright)';
+    } else {
+      // Standby / Scrubbing Preview: smoothly decay peak bars & reflect pre-analyzed loudness at playhead
+      state.meterL = Math.max(-60, state.meterL - dt * 36);
+      state.meterR = Math.max(-60, state.meterR - dt * 36);
+      state.peakHoldL = Math.max(-60, state.peakHoldL - dt * 24);
+      state.peakHoldR = Math.max(-60, state.peakHoldR - dt * 24);
+
+      const fIdx = Math.max(
+        0,
+        Math.min(synthData.lufsMomentaryCurve.length - 1, Math.floor(state.currentTime * synthData.lufsFramesPerSec))
+      );
+      const refM = synthData.lufsMomentaryCurve[fIdx];
+      const refS = synthData.lufsShortCurve[fIdx];
+      state.momentaryLufs += (refM - state.momentaryLufs) * 0.25;
+      state.shortTermLufs += (refS - state.shortTermLufs) * 0.25;
+
+      dom.meterModeTag.textContent = state.shuttleSpeed < 0 ? 'SHUTTLE REV' : 'STANDBY';
+      dom.meterModeTag.style.color = state.shuttleSpeed < 0 ? 'var(--amber-bright)' : 'var(--ink-muted)';
+    }
+
+    // Update OLED numeric telemetry cleanly
+    dom.valMomentary.textContent = state.momentaryLufs <= -48 ? '-∞' : state.momentaryLufs.toFixed(1);
+    dom.valShortTerm.textContent = state.shortTermLufs <= -48 ? '-∞' : state.shortTermLufs.toFixed(1);
+    dom.valIntegrated.textContent = state.integratedLufs.toFixed(1);
+
+    const delta = state.integratedLufs - state.targetLufs;
+    dom.valDelta.textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} LU`;
+    dom.valDelta.style.color = Math.abs(delta) <= 1.0 ? 'var(--sage-bright)' : 'var(--amber-bright)';
+
+    dom.valTruePeak.textContent = state.maxTruePeak <= -50 ? '-∞' : (state.maxTruePeak > 0 ? '+' : '') + state.maxTruePeak.toFixed(1);
+    dom.valTruePeak.className = 'oled-val ' + (state.truePeakOver ? 'over' : (state.maxTruePeak > -2.0 ? 'warm' : 'nominal'));
+    dom.overLamp.classList.toggle('lit', state.truePeakOver);
+
+    dom.phaseReadout.textContent = `CORR ${state.phaseCorr >= 0 ? '+' : ''}${state.phaseCorr.toFixed(2)}`;
+    dom.valLra.textContent = `${state.lra.toFixed(1)} LU`;
+  }
+
+  function updateTimecodeDisplay() {
+    const tc = formatTc(state.currentTime, true);
+    dom.tcMain.textContent = tc.slice(0, 5);
+    dom.tcMs.textContent = tc.slice(5);
+  }
+
+  function updateTransportUI() {
+    const active = state.isPlaying;
+    dom.playPauseBtn.classList.toggle('is-playing', active);
+    dom.playIcon.textContent = active ? '❚❚' : '▶';
+    dom.playLabel.textContent = active ? '暂停审听' : '审听播放';
+
+    dom.shuttleRevBtn.classList.toggle('active', state.shuttleSpeed < 0);
+    dom.shuttleFwdBtn.classList.toggle('active', state.shuttleSpeed > 0);
+
+    if (state.shuttleSpeed < 0) {
+      dom.tcStateBadge.textContent = `◀ ${state.shuttleSpeed.toFixed(0)}×`;
+      dom.tcStateBadge.className = 'tc-badge shuttle';
+    } else if (state.isPlaying) {
+      const r = getEffectiveForwardRate();
+      dom.tcStateBadge.textContent = state.shuttleSpeed > 0 ? `▶▶ ${r.toFixed(1)}×` : `PLAY ${r.toFixed(r % 1 === 0 ? 1 : 2)}×`;
+      dom.tcStateBadge.className = 'tc-badge ' + (state.shuttleSpeed > 0 ? 'shuttle' : 'playing');
+    } else {
+      dom.tcStateBadge.textContent = 'STOP';
+      dom.tcStateBadge.className = 'tc-badge';
+    }
+  }
+
+  function updateOnAirScript() {
+    const seg = getScriptAtTime(state.currentTime);
+    if (!seg || seg === lastCaptionSegment) return;
+    lastCaptionSegment = seg;
+
+    dom.onairSpeaker.textContent = seg.speaker;
+    dom.onairChapterTag.textContent = seg.ch;
+    dom.onairCaption.textContent = seg.text;
+
+    dom.tallyDot.className = 'tally-dot';
+    if (seg.type === 'plosiveB' || seg.type === 'laughA') dom.tallyDot.classList.add('clip');
+    else if (seg.type.includes('A') && seg.type !== 'noiseA') dom.tallyDot.classList.add('host-a');
+    else if (seg.type.includes('B')) dom.tallyDot.classList.add('host-b');
+    else dom.tallyDot.classList.add('chime');
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastRafTime) / 1000);
+    lastRafTime = now;
+
+    // 1. Advance playhead accurately
+    if (state.shuttleSpeed < 0) {
+      state.currentTime += dt * state.shuttleSpeed;
+      if (state.currentTime <= 0) {
+        state.currentTime = 0;
+        state.shuttleSpeed = 0;
+        updateTransportUI();
+      } else {
+        playScrubGrain(state.currentTime);
+      }
+    } else if (state.isPlaying && audio.ctx && audio.source) {
+      const elapsed = (audio.ctx.currentTime - audio.anchorCtxTime) * audio.activeRate;
+      state.currentTime = Math.max(0, Math.min(DURATION, audio.anchorOffset + elapsed));
+
+      // Loop inside In/Out selection seamlessly
+      if (state.loopTrim && hasValidTrim() && state.currentTime >= state.outPoint) {
+        state.currentTime = state.inPoint;
+        startAudioPlayback(state.inPoint, getEffectiveForwardRate());
+      }
+    }
+
+    // Auto-scroll zoomed viewport smoothly to keep playhead visible during playback/shuttle
+    if ((state.isPlaying || state.shuttleSpeed !== 0) && state.zoom > 1.01 && !pointer.isScrubbing) {
+      const span = DURATION / state.zoom;
+      if (state.currentTime > state.viewStart + span * 0.92) {
+        state.viewStart = Math.min(DURATION - span, state.currentTime - span * 0.15);
+      } else if (state.currentTime < state.viewStart + span * 0.05) {
+        state.viewStart = Math.max(0, state.currentTime - span * 0.85);
+      }
+    }
+
+    updateTimecodeDisplay();
+    updateOnAirScript();
+    sampleLiveMeters(dt);
+    drawAllCanvases();
+
+    // Gently highlight passing marker row without trashing active inline edits
+    if (!state.editingMarkerId) {
+      const passing = state.markers.find(m => Math.abs(state.currentTime - m.time) < 0.65);
+      const pid = passing ? passing.id : null;
+      if (pid !== lastPassingMarkerId) {
+        lastPassingMarkerId = pid;
+        dom.markerList.querySelectorAll('.marker-row').forEach(row => {
+          row.classList.toggle('passing', row.dataset.id === pid);
+        });
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================================
+     INTERACTIVE EVENT WIRING
+     ========================================================================= */
+  function clientXToWaveTime(clientX) {
+    const rect = dom.waveformStage.getBoundingClientRect();
+    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const span = DURATION / state.zoom;
+    return { x, time: state.viewStart + (x / rect.width) * span };
+  }
+
+  // Waveform Click / Drag Scrubbing
+  dom.waveformStage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dom.waveformStage.setPointerCapture(e.pointerId);
+    const { time } = clientXToWaveTime(e.clientX);
+
+    // Check if clicking near an existing marker flag cap in the top ruler
+    const rect = dom.waveformStage.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    if (y <= 24) {
+      const span = DURATION / state.zoom;
+      const hitThreshold = span * 0.025;
+      const hit = state.markers.find(m => Math.abs(m.time - time) < hitThreshold);
+      if (hit) {
+        state.selectedMarkerId = hit.id;
+        seekTo(hit.time);
+        renderMarkerList();
+        return;
+      }
+    }
+
+    pointer.isScrubbing = true;
+    pointer.wasPlayingBeforeScrub = state.isPlaying;
+    dom.waveformStage.classList.add('scrubbing');
+
+    if (state.shuttleSpeed < 0) state.shuttleSpeed = 0;
+    if (state.isPlaying) {
+      stopAudioSource();
+    }
+    state.currentTime = Math.max(0, Math.min(DURATION, time));
+    updateTimecodeDisplay();
+    updateOnAirScript();
+  });
+
+  dom.waveformStage.addEventListener('pointermove', (e) => {
+    const { x, time } = clientXToWaveTime(e.clientX);
+    pointer.hoverX = x;
+    pointer.hoverTime = time;
+
+    // Update Hover Acoustic HUD
+    dom.hoverHud.classList.add('visible');
+    dom.hudTime.textContent = formatTc(time, true);
+    const fIdx = Math.max(0, Math.min(synthData.lufsShortCurve.length - 1, Math.floor(time * synthData.lufsFramesPerSec)));
+    dom.hudLufs.textContent = `${synthData.lufsShortCurve[fIdx].toFixed(1)} LUFS`;
+    dom.hudSpeaker.textContent = detectSpeakerLabel(time);
+
+    if (pointer.isScrubbing) {
+      state.currentTime = Math.max(0, Math.min(DURATION, time));
+      updateTimecodeDisplay();
+      updateOnAirScript();
+    }
+  });
+
+  dom.waveformStage.addEventListener('pointerup', (e) => {
+    if (!pointer.isScrubbing) return;
+    pointer.isScrubbing = false;
+    dom.waveformStage.classList.remove('scrubbing');
+    try { dom.waveformStage.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (pointer.wasPlayingBeforeScrub) {
+      play(getEffectiveForwardRate());
+    }
+  });
+
+  dom.waveformStage.addEventListener('pointerleave', () => {
+    if (!pointer.isScrubbing) {
+      pointer.hoverX = -1;
+      dom.hoverHud.classList.remove('visible');
+    }
+  });
+
+  // Mouse Wheel Zoom (or Horizontal Pan with Shift / trackpad deltaX) on Waveform Stage
+  dom.waveformStage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const { time } = clientXToWaveTime(e.clientX);
+    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const span = DURATION / state.zoom;
+      const panDelta = ((e.deltaX || e.deltaY) / 400) * span;
+      state.viewStart = Math.max(0, Math.min(DURATION - span, state.viewStart + panDelta));
+    } else {
+      const factor = e.deltaY < 0 ? 1.24 : 0.80;
+      setZoom(state.zoom * factor, time);
+    }
+  }, { passive: false });
+
+  // Overview Minimap Click & Drag Pan
+  function handleMinimapPointer(clientX) {
+    const rect = dom.minimapWell.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const targetTime = ratio * DURATION;
+    if (state.zoom > 1.01) {
+      const span = DURATION / state.zoom;
+      state.viewStart = Math.max(0, Math.min(DURATION - span, targetTime - span * 0.5));
+    } else {
+      seekTo(targetTime);
+    }
+  }
+
+  dom.minimapWell.addEventListener('pointerdown', (e) => {
+    dom.minimapWell.setPointerCapture(e.pointerId);
+    pointer.isMinimapDragging = true;
+    handleMinimapPointer(e.clientX);
+  });
+  dom.minimapWell.addEventListener('pointermove', (e) => {
+    if (pointer.isMinimapDragging) handleMinimapPointer(e.clientX);
+  });
+  dom.minimapWell.addEventListener('pointerup', (e) => {
+    pointer.isMinimapDragging = false;
+    try { dom.minimapWell.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  // Transport Buttons
+  dom.playPauseBtn.addEventListener('click', togglePlayPause);
+  dom.jumpStartBtn.addEventListener('click', () => { seekTo(0, true); showToast('播放头回到起点 00:00.00'); });
+  dom.shuttleRevBtn.addEventListener('click', shuttleReverse);
+  dom.shuttleStopBtn.addEventListener('click', shuttleStop);
+  dom.shuttleFwdBtn.addEventListener('click', shuttleForward);
+
+  // Trim & Quick Mark Buttons
+  dom.setInBtn.addEventListener('click', setInPoint);
+  dom.setOutBtn.addEventListener('click', setOutPoint);
+  dom.clearTrimBtn.addEventListener('click', clearTrim);
+  dom.loopTrimBtn.addEventListener('click', () => {
+    if (!hasValidTrim()) {
+      // Helpful default: set a 6-second review loop around current playhead!
+      state.inPoint = Number(Math.max(0, state.currentTime - 1.5).toFixed(2));
+      state.outPoint = Number(Math.min(DURATION, state.inPoint + 6.0).toFixed(2));
+      state.loopTrim = true;
+      updateTrimUI();
+      showToast(`已自动框选 ${formatTc(state.inPoint, false)}–${formatTc(state.outPoint, false)} 并开启循环`);
+      return;
+    }
+    state.loopTrim = !state.loopTrim;
+    updateTrimUI();
+    showToast(state.loopTrim ? '已开启 I/O 区间循环审听' : '已关闭区间循环');
+  });
+
+  dom.quickMarkBtn.addEventListener('click', () => addMarkerAtPlayhead());
+  dom.consoleAddBtn.addEventListener('click', () => addMarkerAtPlayhead());
+
+  // Playback Speed Strip
+  dom.speedStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-item');
+    if (!btn) return;
+    setPlaybackRate(parseFloat(btn.dataset.speed));
+  });
+
+  // Zoom Controls
+  dom.zoomSlider.addEventListener('input', (e) => setZoom(parseFloat(e.target.value)));
+  dom.zoomInBtn.addEventListener('click', () => setZoom(state.zoom * 1.45));
+  dom.zoomOutBtn.addEventListener('click', () => setZoom(state.zoom / 1.45));
+
+  // Volume & Mute Controls
+  dom.volumeSlider.addEventListener('input', (e) => {
+    state.volume = parseFloat(e.target.value);
+    state.muted = state.volume === 0;
+    dom.muteBtn.textContent = state.muted ? '🔇' : '🔊';
+    if (audio.monitorGain) {
+      audio.monitorGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audio.ctx.currentTime, 0.015);
+    }
+  });
+
+  dom.muteBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    dom.muteBtn.textContent = state.muted ? '🔇' : '🔊';
+    if (audio.monitorGain) {
+      audio.monitorGain.gain.setTargetAtTime(state.muted ? 0 : state.volume, audio.ctx.currentTime, 0.015);
+    }
+    showToast(state.muted ? '监听已静音（响度表仍实时工作）' : '已恢复监听声音');
+  });
+
+  // View Toggles
+  dom.toggleLufsCurveBtn.addEventListener('click', () => {
+    state.showLufsCurve = !state.showLufsCurve;
+    dom.toggleLufsCurveBtn.classList.toggle('on', state.showLufsCurve);
+  });
+
+  dom.toggleSplitViewBtn.addEventListener('click', () => {
+    state.splitHostView = !state.splitHostView;
+    dom.toggleSplitViewBtn.classList.toggle('on', state.splitHostView);
+    dom.legendA.querySelector('.legend-name').textContent = state.splitHostView ? 'CH1 · 主播 A 阿澈' : 'MASTER L · 左声道';
+    dom.legendA.querySelector('.legend-sub').textContent  = state.splitHostView ? 'L-22% · 温润男声' : '立体声混合总轨';
+    dom.legendB.querySelector('.legend-name').textContent = state.splitHostView ? 'CH2 · 主播 B 林溪' : 'MASTER R · 右声道';
+    dom.legendB.querySelector('.legend-sub').textContent  = state.splitHostView ? 'R+22% · 清亮女声' : '立体声混合总轨';
+  });
+
+  // Target Loudness Calibration Switch (-16 vs -14 LUFS)
+  dom.targetStandardBtn.addEventListener('click', () => {
+    state.targetLufs = state.targetLufs === -16 ? -14 : -16;
+    dom.targetStandardText.textContent = `目标 ${state.targetLufs} LUFS`;
+    dom.targetStandardBtn.classList.toggle('active', state.targetLufs === -14);
+    showToast(state.targetLufs === -16 ? '切换至播客广播标准 (-16 LUFS)' : '切换至流媒体响度标准 (-14 LUFS)');
+  });
+
+  // Reset True Peak Hold on Click
+  dom.truePeakCell.addEventListener('click', () => {
+    state.maxTruePeak = -36.0;
+    state.truePeakOver = false;
+    state.peakHoldL = -60;
+    state.peakHoldR = -60;
+    showToast('已清零 True Peak 峰值保持与红灯告警');
+  });
+
+  // Real-Time Web Audio DSP Chain Switches
+  dom.dspHpfBtn.addEventListener('click', () => {
+    state.dspHpf = !state.dspHpf;
+    dom.dspHpfBtn.classList.toggle('active-sage', state.dspHpf);
+    applyDspSettings();
+    showToast(state.dspHpf ? 'HPF 85Hz 已接入：切除 58Hz 空调底噪与喷麦次声' : 'HPF 85Hz 已旁通');
+  });
+
+  dom.dspLimiterBtn.addEventListener('click', () => {
+    state.dspLimiter = !state.dspLimiter;
+    dom.dspLimiterBtn.classList.toggle('active', state.dspLimiter);
+    applyDspSettings();
+    if (state.dspLimiter) {
+      state.maxTruePeak = Math.min(state.maxTruePeak, -1.0);
+      state.truePeakOver = false;
+    }
+    showToast(state.dspLimiter ? '砖墙压限器已接入：True Peak 严守 -1.0 dBTP 以内' : '砖墙压限器已旁通（可复现原始爆音告警）');
+  });
+
+  dom.dspMonoBtn.addEventListener('click', () => {
+    state.dspMono = !state.dspMono;
+    dom.dspMonoBtn.classList.toggle('active', state.dspMono);
+    applyDspSettings();
+    showToast(state.dspMono ? 'MONO 单声道相位校验已开启' : '恢复立体声监听');
+  });
+
+  // Marker Filter Bar
+  dom.filterBar.addEventListener('click', (e) => {
+    const pill = e.target.closest('.filter-pill');
+    if (!pill) return;
+    state.activeFilter = pill.dataset.filter;
+    updateFilterPillsUI();
+    renderMarkerList();
+  });
+
+  // Quick-Drop Category Selector
+  dom.quickTagGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qtag-btn');
+    if (!btn) return;
+    state.quickCategory = btn.dataset.cat;
+    updateQuickTagUI();
+    showToast(`按 M 快速打点默认分类：「${CATEGORIES[state.quickCategory].label}」`);
+  });
+
+  // Marker List Event Delegation (Jump, Cycle Tag, Pre-roll Audition, Inline Edit, Delete)
+  dom.markerList.addEventListener('click', (e) => {
+    const actionEl = e.target.closest('[data-action]');
+    const row = e.target.closest('.marker-row');
+    if (!row) return;
+    const id = row.dataset.id;
+    const mk = state.markers.find(m => m.id === id);
+    if (!mk) return;
+
+    if (actionEl) {
+      e.stopPropagation();
+      const act = actionEl.dataset.action;
+      if (act === 'jump') {
+        state.selectedMarkerId = id;
+        seekTo(mk.time, true);
+        renderMarkerList();
+      } else if (act === 'cycle-cat') {
+        cycleMarkerCategory(id);
+      } else if (act === 'preroll') {
+        auditionMarkerPreRoll(mk);
+      } else if (act === 'start-edit') {
+        if (state.editingMarkerId && state.editingMarkerId !== id) {
+          commitInlineEdit(state.editingMarkerId);
+        }
+        state.selectedMarkerId = id;
+        state.editingMarkerId = id;
+        renderMarkerList(true);
+      } else if (act === 'save-edit') {
+        commitInlineEdit(id);
+      } else if (act === 'snap-time') {
+        mk.time = Number(state.currentTime.toFixed(2));
+        commitInlineEdit(id);
+        showToast(`标记时间已对齐播放头 ${formatTc(mk.time, true)}`);
+      } else if (act === 'delete') {
+        deleteMarker(id);
+      }
+      return;
+    }
+
+    // Clicking empty area of a row selects & seeks (unless currently typing inside input/textarea)
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (state.editingMarkerId && state.editingMarkerId !== id) {
+      commitInlineEdit(state.editingMarkerId);
+    }
+    state.selectedMarkerId = id;
+    seekTo(mk.time, true);
+    renderMarkerList();
+  });
+
+  // Inline Edit Keyboard Handling (Enter saves title, Cmd/Ctrl+Enter saves note, Esc cancels)
+  dom.markerList.addEventListener('keydown', (e) => {
+    if (!state.editingMarkerId) return;
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      state.editingMarkerId = null;
+      renderMarkerList();
+    } else if (e.key === 'Enter' && (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      e.stopPropagation();
+      commitInlineEdit(state.editingMarkerId);
+    }
+  });
+
+  // Export Modal Wiring
+  dom.openExportBtn.addEventListener('click', openExportModal);
+  dom.footerExportBtn.addEventListener('click', openExportModal);
+  dom.closeExportBtn.addEventListener('click', closeModals);
+
+  dom.exportFormatStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-item');
+    if (!btn) return;
+    state.exportFormat = btn.dataset.fmt;
+    dom.exportFormatStrip.querySelectorAll('.seg-item').forEach(b => b.classList.toggle('active', b === btn));
+    dom.exportPreview.textContent = generateExportContent();
+  });
+
+  dom.exportScopeStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-item');
+    if (!btn) return;
+    state.exportScope = btn.dataset.scope;
+    dom.exportScopeStrip.querySelectorAll('.seg-item').forEach(b => b.classList.toggle('active', b === btn));
+    dom.exportPreview.textContent = generateExportContent();
+  });
+
+  dom.exportTcStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-item');
+    if (!btn) return;
+    state.exportTcFormat = btn.dataset.tcfmt;
+    dom.exportTcStrip.querySelectorAll('.seg-item').forEach(b => b.classList.toggle('active', b === btn));
+    dom.exportPreview.textContent = generateExportContent();
+  });
+
+  dom.exportIncludeNotes.addEventListener('change', (e) => {
+    state.exportIncludeNotes = e.target.checked;
+    dom.exportPreview.textContent = generateExportContent();
+  });
+
+  dom.copyExportBtn.addEventListener('click', async () => {
+    const text = dom.exportPreview.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const prev = dom.copyExportBtn.textContent;
+    dom.copyExportBtn.textContent = '✓ 已复制到剪贴板';
+    setTimeout(() => { dom.copyExportBtn.textContent = prev; }, 1600);
+    showToast(`已复制 ${state.exportFormat.toUpperCase()} Shownotes`);
+  });
+
+  dom.downloadExportBtn.addEventListener('click', () => {
+    const text = dom.exportPreview.textContent;
+    const ext = state.exportFormat === 'json' ? 'json' : 'md';
+    const mime = state.exportFormat === 'json' ? 'application/json' : 'text/markdown';
+    const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `EP42-Sonic-Darkroom-Shownotes.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`已生成离线文件 EP42-Sonic-Darkroom-Shownotes.${ext}`);
+  });
+
+  // Shortcuts Modal Wiring
+  dom.shortcutsBtn.addEventListener('click', () => dom.shortcutsModal.classList.add('open'));
+  dom.closeShortcutsBtn.addEventListener('click', closeModals);
+  dom.okShortcutsBtn.addEventListener('click', closeModals);
+
+  [dom.exportModal, dom.shortcutsModal].forEach(modal => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModals();
+    });
+  });
+
+  /* =========================================================================
+     GLOBAL KEYBOARD SHORTCUTS (NLE & AUDIO MASTERING ERGONOMICS)
+     ========================================================================= */
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (e.key === 'Escape') {
+      if (dom.exportModal.classList.contains('open') || dom.shortcutsModal.classList.contains('open')) {
+        closeModals();
+        return;
+      }
+      if (state.editingMarkerId) {
+        state.editingMarkerId = null;
+        renderMarkerList();
+      }
+      return;
+    }
+
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const key = e.key.toLowerCase();
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlayPause();
+    } else if (key === 'm') {
+      e.preventDefault();
+      addMarkerAtPlayhead();
+    } else if (key === 'j') {
+      e.preventDefault();
+      shuttleReverse();
+    } else if (key === 'k') {
+      e.preventDefault();
+      shuttleStop();
+    } else if (key === 'l') {
+      e.preventDefault();
+      shuttleForward();
+    } else if (e.key === '[') {
+      e.preventDefault();
+      setInPoint();
+    } else if (e.key === ']') {
+      e.preventDefault();
+      setOutPoint();
+    } else if (e.key === '\\') {
+      e.preventDefault();
+      clearTrim();
+    } else if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      setZoom(state.zoom * 1.4);
+    } else if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      setZoom(state.zoom / 1.4);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      seekTo(state.currentTime - (e.shiftKey ? 5.0 : 1.0), true);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      seekTo(state.currentTime + (e.shiftKey ? 5.0 : 1.0), true);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      seekTo(0, true);
+    } else if (key === 'e') {
+      e.preventDefault();
+      openExportModal();
+    } else if (e.key === '?') {
+      e.preventDefault();
+      dom.shortcutsModal.classList.toggle('open');
+    } else if (key === '1' || key === '2' || key === '3' || key === '4') {
+      const cat = CATEGORY_ORDER[parseInt(key, 10) - 1];
+      if (cat) {
+        state.quickCategory = cat;
+        updateQuickTagUI();
+        showToast(`按 M 默认分类：「${CATEGORIES[cat].label}」`);
+      }
+    }
+  });
+
+  /* =========================================================================
+     BOOTSTRAP APPLICATION
+     ========================================================================= */
+  synthesizePodcastMaster();
+  resizeCanvasToParent(dom.minimapCanvas);
+  resizeCanvasToParent(dom.waveformCanvas);
+  resizeCanvasToParent(dom.metersCanvas);
+  updateTimecodeDisplay();
+  updateTrimUI();
+  updateTransportUI();
+  updateOnAirScript();
+  renderMarkerList();
+  drawAllCanvases();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

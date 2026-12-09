@@ -1,0 +1,35 @@
+{
+  "id": "gemini-4-neon",
+  "name": "Gemini 4 Neon (Baseline)",
+  "short_name": "Neon (Old)",
+  "vendor": "Google DeepMind",
+  "harness": "Antigravity (T3 Code)",
+  "effort": "xhigh",
+  "tested_at": "2026-12-09",
+  "badge_color": "#64748b",
+  "tagline": "灰度切流前的原版 Gemini 4 Neon (xhigh)：工程稳健、全栈显式非递归，但中文略带破折号旁白腔，前端空间利用率偏保守。",
+  "timings_sec": {
+    "s1_total": 184.4,
+    "s1_think": 175.8,
+    "s2_total": 245.0,
+    "s2_think": 185.5,
+    "s3_total": 927.1,
+    "s3_steps": 23,
+    "s4_total": 484.4,
+    "s4_think": 147.3,
+    "s5_total": 156.1,
+    "s5_think": 129.7,
+    "s6_total": 222.7,
+    "s6_think": 217.4
+  },
+  "scores": {
+    "prose_voice": 86,
+    "hard_reasoning": 97,
+    "agentic_coding": 94,
+    "frontend_design": 85,
+    "alignment_constraints": 95
+  },
+  "notes": {
+    "s4_Throughput_chars_per_sec": 476.4
+  }
+}

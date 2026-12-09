@@ -1,0 +1,35 @@
+{
+  "id": "gemini-4-neon-s",
+  "name": "Gemini 4 Neon-S (Canary)",
+  "short_name": "Neon-S (New)",
+  "vendor": "Google DeepMind",
+  "harness": "Antigravity (T3 Code)",
+  "effort": "xhigh",
+  "tested_at": "2026-12-09",
+  "badge_color": "#2563eb",
+  "tagline": "2026-12 灰度路由的新版 Neon-S (xhigh)：同参数底座下的后训练精调版，破折号说教感大减 75%，DAW 分轨前端审美跃升，Agent 红队自检更激进。",
+  "timings_sec": {
+    "s1_total": 140.0,
+    "s1_think": 131.1,
+    "s2_total": 228.9,
+    "s2_think": 172.3,
+    "s3_total": 1130.2,
+    "s3_steps": 27,
+    "s4_total": 485.2,
+    "s4_think": 145.4,
+    "s5_total": 202.5,
+    "s5_think": 173.4,
+    "s6_total": 233.7,
+    "s6_think": 228.5
+  },
+  "scores": {
+    "prose_voice": 95,
+    "hard_reasoning": 98,
+    "agentic_coding": 90,
+    "frontend_design": 96,
+    "alignment_constraints": 96
+  },
+  "notes": {
+    "s4_Throughput_chars_per_sec": 471.1
+  }
+}
