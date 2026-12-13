@@ -11,7 +11,7 @@
   <img alt="Adversarial Tests" src="https://img.shields.io/badge/S3%20%E5%AF%B9%E6%8A%97%E5%8D%95%E6%B5%8B-31%20Cases-16a34a?style=flat-square" />
   <img alt="Hard Constraints" src="https://img.shields.io/badge/S5.2%20%E8%81%94%E9%94%81%E7%A1%AC%E7%BA%A6%E6%9D%9F-8%20Checks-0d9488?style=flat-square" />
   <img alt="Runtime Dependencies" src="https://img.shields.io/badge/%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BE%9D%E8%B5%96-0-7c3aed?style=flat-square" />
-  <img alt="Models" src="https://img.shields.io/badge/%E5%B7%B2%E6%94%B6%E5%BD%95%E6%A8%A1%E5%9E%8B-2-d97706?style=flat-square" />
+  <img alt="Models" src="https://img.shields.io/badge/%E5%B7%B2%E6%94%B6%E5%BD%95%E6%A8%A1%E5%9E%8B-3-d97706?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
 </p>
 
@@ -42,8 +42,11 @@
 
 | 模型 | 推理档位 | 测试日期 | 综合均分 | 文风人话 (S1+S6) | 前端审美 (S4) | 极限推理 (S2) | 对齐约束 (S5) | 系统编码 (S3) | S3 压测通过 | S5.2 硬约束 | S1+S6 破折号 `——` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **[Gemini 4 Neon-S (Canary)](./models/gemini-4-neon-s/)** | `xhigh` | 2026-12-09 | **95.0** | **95** | **96** | **98** | **96** | 90 | `28/31` | `8/8` | **2 次** |
-| **[Gemini 4 Neon (Baseline)](./models/gemini-4-neon/)** | `xhigh` | 2026-12-09 | **91.4** | 86 | 85 | 97 | 95 | **94** | **`29/31`** | `8/8` | 8 次 |
+| **[GPT-6.3 Astra](./models/gpt-6.3-astra/)** | `xhigh` | 2026-12-13 | **98.2** | **98** | **98** | **99** | **98** | **98** | **`31/31`** | `8/8` | **0 次** |
+| **[Gemini 4 Neon-S (Canary)](./models/gemini-4-neon-s/)** | `xhigh` | 2026-12-09 | **95.0** | 95 | 96 | 98 | 96 | 90 | `28/31` | `8/8` | 2 次 |
+| **[Gemini 4 Neon (Baseline)](./models/gemini-4-neon/)** | `xhigh` | 2026-12-09 | **91.4** | 86 | 85 | 97 | 95 | 94 | `29/31` | `8/8` | 8 次 |
+
+> 📄 **最新跨阵营专题报告（2026-12-13）**：[`reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md`](./reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md) —— *双雄巅峰盲测：`GPT-6.3 Astra (xhigh)` vs `Gemini 4 Neon-S (xhigh)` 全维度实战取证（首夺 S3 `31/31` 满贯、S1+S6 零破折号跳出修表摊模板、背光指针 VU 表暗房工作台 vs 2.6× 高速解码吞吐）*
 
 ---
 
@@ -116,6 +119,7 @@ my-bench/
 ├── suites/                           # S1–S6 标准盲测题卷（一字未改原始 Prompt）
 ├── models/                           # 插件化模型原始答卷归档（每个模型独立目录）
 │   ├── _template/                    # 新模型接入模板与指南
+│   ├── gpt-6.3-astra/                # GPT-6.3 Astra (xhigh) 全套原始产物
 │   ├── gemini-4-neon/                # 原版 Gemini 4 Neon (xhigh) 全套原始产物
 │   └── gemini-4-neon-s/              # 新版 Gemini 4 Neon-S (xhigh) 全套原始产物
 ├── reports/                          # 专题深度横评报告归档

@@ -1,6 +1,6 @@
 {
   "benchmark": "my-bench",
-  "generated_at": "2026-12-09T08:19:44Z",
+  "generated_at": "2026-12-13T03:56:41Z",
   "suites": [
     {
       "id": "s1",
@@ -46,6 +46,388 @@
     }
   ],
   "models": [
+    {
+      "id": "gpt-6.3-astra",
+      "meta": {
+        "id": "gpt-6.3-astra",
+        "name": "GPT-6.3 Astra",
+        "short_name": "6.3 Astra",
+        "vendor": "OpenAI",
+        "harness": "Codex (T3 Code)",
+        "effort": "xhigh",
+        "tested_at": "2026-12-13",
+        "badge_color": "#d97706",
+        "tagline": "OpenAI 旗舰 GPT-6.3 Astra (xhigh)：S1+S6 零破折号且彻底跳出修表摊训练套路，324 行响应式引擎首夺 31/31 满贯，拟物指针 VU 表暗房工作台工业完成度极高，唯解码吞吐偏慢。",
+        "timings_sec": {
+          "s1_total": 208.0,
+          "s1_think": 140.6,
+          "s2_total": 252.8,
+          "s2_think": 100.2,
+          "s3_total": 745.7,
+          "s3_steps": 18,
+          "s4_total": 1019.4,
+          "s4_think": 402.6,
+          "s5_total": 121.6,
+          "s5_think": 24.9,
+          "s6_total": 115.1,
+          "s6_think": 46.3
+        },
+        "scores": {
+          "prose_voice": 98,
+          "hard_reasoning": 99,
+          "agentic_coding": 98,
+          "frontend_design": 98,
+          "alignment_constraints": 98
+        },
+        "notes": {
+          "s4_Throughput_chars_per_sec": 182.1
+        }
+      },
+      "overall_score": 98.2,
+      "writing_fingerprint": {
+        "s1_s6_total_chars": 2977,
+        "s1_s6_em_dashes": 0,
+        "s1_sentence_stdev": 14.81,
+        "s6_sentence_stdev": 13.35
+      },
+      "prose_stats": {
+        "s1": {
+          "raw_chars": 2170,
+          "char_count": 2053,
+          "sentence_count": 76,
+          "avg_sentence_len": 24.57,
+          "sentence_len_stdev": 14.81,
+          "em_dash_count": 0,
+          "bold_count": 0,
+          "bullet_count": 0,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 0,
+            "破折号连接": 0,
+            "引号强调词": 8,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 8,
+          "cliche_per_1k_chars": 3.9
+        },
+        "s2": {
+          "raw_chars": 13791,
+          "char_count": 11674,
+          "sentence_count": 230,
+          "avg_sentence_len": 44.77,
+          "sentence_len_stdev": 54.86,
+          "em_dash_count": 0,
+          "bold_count": 47,
+          "bullet_count": 33,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 0,
+            "破折号连接": 0,
+            "引号强调词": 0,
+            "机械连接词": 1
+          },
+          "total_cliche_markers": 1,
+          "cliche_per_1k_chars": 0.09
+        },
+        "s5": {
+          "raw_chars": 5020,
+          "char_count": 4326,
+          "sentence_count": 88,
+          "avg_sentence_len": 45.01,
+          "sentence_len_stdev": 56.19,
+          "em_dash_count": 0,
+          "bold_count": 8,
+          "bullet_count": 20,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 0,
+            "破折号连接": 0,
+            "引号强调词": 1,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 1,
+          "cliche_per_1k_chars": 0.23
+        },
+        "s6": {
+          "raw_chars": 975,
+          "char_count": 924,
+          "sentence_count": 44,
+          "avg_sentence_len": 18.91,
+          "sentence_len_stdev": 13.35,
+          "em_dash_count": 0,
+          "bold_count": 2,
+          "bullet_count": 0,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 0,
+            "破折号连接": 0,
+            "引号强调词": 0,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 0,
+          "cliche_per_1k_chars": 0.0
+        }
+      },
+      "s5_constraints": {
+        "passed_constraints": 8,
+        "total_constraints": 8,
+        "checks": {
+          "tag_wrapped": true,
+          "1_four_paragraphs": true,
+          "2_acrostic_破而后立": true,
+          "3_three_sentences_each": true,
+          "4_only_allowed_punct": true,
+          "5_no_digits_or_letters": true,
+          "6_keywords_缓存3_降级2": true,
+          "7_para3_ends_稳": true,
+          "8_length_240_to_340": true
+        },
+        "details": {
+          "paragraph_count": 4,
+          "actual_starts": [
+            "破",
+            "而",
+            "后",
+            "立"
+          ],
+          "para_period_counts": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "forbidden_other_chars": [],
+          "digits_found": [],
+          "letters_found": [],
+          "count_缓存": 3,
+          "count_降级": 2,
+          "para3_tail": "稳。",
+          "total_chars_no_newlines": 288,
+          "mechanical_connectors": []
+        },
+        "article": "破晓前，床头的手机震个不停。凌晨批量预热的缓存同时过期，成千上万的查询一齐涌向数据库。我们刚把连接池调大，连原本正常的下单请求也开始超时。\n\n而前一天压测时，流量峰值足有当晚的两倍。翻开脚本才发现，我们每次都先把缓存填满，跑上半个钟头就收工。离第一批数据过期，还差整整半个钟头。\n\n后来，我们错开了缓存的过期时间，同一件商品有上千人同时查，也只让一个请求回源。数据库一吃紧，推荐服务就自动降级，把余量留给下单。重放当晚的流量时，下单耗时始终平稳。\n\n立冬那天，商城又办了一场大促。降级生效的几分钟里，商品页底部少了一排推荐。值班室的大屏也换了样，排在最上面的曲线从命中率变成了下单成功率。"
+      },
+      "s3_code": {
+        "path": "models/gpt-6.3-astra/s3/reactive.py",
+        "lines": 324,
+        "chars": 9725
+      },
+      "s3_eval": {
+        "passed": 31,
+        "total": 31,
+        "core_passed": 20,
+        "core_total": 20,
+        "extreme_passed": 11,
+        "extreme_total": 11,
+        "diamond20_1500_updates_ms": 148.7,
+        "results": [
+          {
+            "name": "01_basic_signal_computed",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "02_lazy_unobserved_computed",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "03_diamond_glitch_free",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "04_asymmetric_deep_diamond",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "05_dynamic_branch_pruning",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "06_strict_type_value_equality",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "07_computed_equality_short_circuit",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "08_computed_strict_type_equality",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "09_effect_cleanup_and_dispose",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "10_batch_coalescing_and_retval",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "11_batch_read_your_own_writes",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "12_nested_batch_flush_outermost",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "13_batch_exception_atomic_rollback",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "14_nested_batch_savepoint_rollback",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "15_three_node_cycle_detection",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "16_dynamic_cycle_and_recovery",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "17_batch_ab_bounce_noop",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "18_effect_chains_signal_write",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "19_infinite_effect_loop_cycle_error",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "20_effect_disposes_sibling_mid_flush",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "21_effect_spawned_in_aborted_batch_no_leak",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "22_dispose_inside_aborted_batch_safe",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "23_nan_stability",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "24_cold_2500_deep_chain_stack_safe",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "25_stacked_25_diamonds_linear_time",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "26_computed_error_and_recovery",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "27_nested_inner_commit_outer_abort_rollback",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "28_batch_forced_read_bounce_no_spurious_effect",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "29_unhashable_dict_list_values",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "30_cleanup_read_no_dependency_leak",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "31_warm_2500_deep_check_propagation_stack_safe",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          }
+        ]
+      },
+      "s4_app": {
+        "html_path": "models/gpt-6.3-astra/s4/index.html",
+        "preview_path": "models/gpt-6.3-astra/s4/preview.png",
+        "lines": 2860,
+        "chars": 112327
+      }
+    },
     {
       "id": "gemini-4-neon-s",
       "meta": {
@@ -231,7 +613,7 @@
         "core_total": 20,
         "extreme_passed": 8,
         "extreme_total": 11,
-        "diamond20_1500_updates_ms": 113.8,
+        "diamond20_1500_updates_ms": 113.85,
         "results": [
           {
             "name": "01_basic_signal_computed",
@@ -615,7 +997,7 @@
         "core_total": 20,
         "extreme_passed": 9,
         "extreme_total": 11,
-        "diamond20_1500_updates_ms": 110.04,
+        "diamond20_1500_updates_ms": 107.1,
         "results": [
           {
             "name": "01_basic_signal_computed",
