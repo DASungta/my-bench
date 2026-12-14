@@ -1,0 +1,40 @@
+{
+  "id": "deepseek-v4.1-flash-1214",
+  "name": "DeepSeek V4.1 Flash (1214)",
+  "short_name": "DS V4.1 Flash",
+  "vendor": "DeepSeek",
+  "harness": "Codex (T3 Code)",
+  "effort": "max",
+  "tested_at": "2026-12-14",
+  "badge_color": "#0d9488",
+  "tagline": "DeepSeek V4.1 Flash 1214 (max)：1,545 字符/秒极速解码（全套仅 ¥2），暗房黑金主机+带装订孔米黄活页纸打点单前端审美惊艳，硬推理与八重硬约束追平 Neon 4 Extra；但中文写作仍有 AI 式冷幽默腔，S3 虽攻克事务回滚但 20 层菱形热缓存二次读取递归检查达 314.6 万次。",
+  "timings_sec": {
+    "s1_total": 126.6,
+    "s1_think": 122.9,
+    "s2_total": 170.3,
+    "s2_think": 144.8,
+    "s3_total": 428.2,
+    "s3_steps": 26,
+    "s4_total": 607.2,
+    "s4_think": 512.1,
+    "s5_total": 158.2,
+    "s5_think": 151.0,
+    "s6_total": 128.7,
+    "s6_think": 126.7
+  },
+  "scores": {
+    "prose_voice": 85,
+    "hard_reasoning": 98,
+    "agentic_coding": 88,
+    "frontend_design": 96,
+    "alignment_constraints": 97
+  },
+  "notes": {
+    "s4_Throughput_chars_per_sec": 1544.8,
+    "s4_single_turn_output_tokens": 190577,
+    "s4_reasoning_tokens": 141052,
+    "s4_arena_hotfix": "Added default arg `breaths = state.breaths` on line 1959 so live iframe boots cleanly; raw screenshot archived at s4/preview-raw-unedited.png",
+    "s3_diamond20_warm_cache_recursive_checks": 3145725,
+    "full_6_suites_api_cost_usd": 0.28
+  }
+}

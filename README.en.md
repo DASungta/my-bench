@@ -11,7 +11,7 @@ Built to evaluate frontier models (Gemini / GPT / Claude / Qwen / DeepSeek, etc.
   <img alt="Adversarial Tests" src="https://img.shields.io/badge/S3%20adversarial%20tests-31-16a34a?style=flat-square" />
   <img alt="Hard Constraints" src="https://img.shields.io/badge/S5.2%20constraints-8%2F8-0d9488?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-7c3aed?style=flat-square" />
-  <img alt="Models" src="https://img.shields.io/badge/models-3-d97706?style=flat-square" />
+  <img alt="Models" src="https://img.shields.io/badge/models-4-d97706?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
 </p>
 
@@ -37,9 +37,12 @@ Open **[https://dasungta.github.io/my-bench/](https://dasungta.github.io/my-benc
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **[GPT-6.3 Astra](./models/gpt-6.3-astra/)** | `xhigh` | 2026-12-13 | **98.2** | **98** | **98** | **99** | **98** | **98** | **`31/31`** | `8/8` | **0** |
 | **[Gemini 4 Neon-S (Canary)](./models/gemini-4-neon-s/)** | `xhigh` | 2026-12-09 | **95.0** | 95 | 96 | 98 | 96 | 90 | `28/31` | `8/8` | 2 |
+| **[DeepSeek V4.1 Flash (1214)](./models/deepseek-v4.1-flash-1214/)** | `max` | 2026-12-14 | **92.8** | 85 | 96 | 98 | 97 | 88 | `28/31` | `8/8` | 2 |
 | **[Gemini 4 Neon (Baseline)](./models/gemini-4-neon/)** | `xhigh` | 2026-12-09 | **91.4** | 86 | 85 | 97 | 95 | 94 | `29/31` | `8/8` | 8 |
 
-> 📄 **Latest Cross-Vendor Shootout (2026-12-13, ZH)**: [`reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md`](./reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md) — *`GPT-6.3 Astra (xhigh)` vs. `Gemini 4 Neon-S (xhigh)` across all 6 blind suites (first-ever `31/31` S3 adversarial sweep, `0` em-dashes across S1+S6, analog VU-meter Sonic Darkroom vs. 2.6× faster decoding throughput).*
+> 📄 **Latest Cross-Tier Shootout (2026-12-14, ZH)**: [`reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md) — *`Gemini 4 Neon Extra (xhigh)` vs. `DeepSeek V4.1 Flash (1214 / max)` across all 6 blind suites ($0.28 total run cost, `1,545 chars/sec` 3.3× faster decoding, darkroom-console + perforated cream loose-leaf Cue Sheet UI, flagship-level reasoning parity vs. AI-style forced dry humor & 3.14M warm-cache recursive checks on a 20-layer diamond).*
+>
+> 📄 **Flagship Shootout (2026-12-13, ZH)**: [`reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md`](./reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md) — *`GPT-6.3 Astra (xhigh)` vs. `Gemini 4 Neon-S (xhigh)` across all 6 blind suites (first-ever `31/31` S3 adversarial sweep, `0` em-dashes across S1+S6, analog VU-meter Sonic Darkroom vs. 2.6× faster decoding throughput).*
 
 ---
 

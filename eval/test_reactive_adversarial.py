@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import signal
 import sys
 import time
 import uuid
@@ -26,9 +27,25 @@ def run_tests(path: str) -> dict:
     CycleError = mod.CycleError
     results = []
 
+    has_sigalrm = hasattr(signal, "SIGALRM")
+
+    def _run_with_timeout(seconds: int, fn):
+        if not has_sigalrm:
+            return fn()
+        prev_handler = signal.getsignal(signal.SIGALRM)
+        def _on_timeout(_signum, _frame):
+            raise TimeoutError(f"Exceeded {seconds}s time budget (exponential DAG traversal or infinite loop)")
+        signal.signal(signal.SIGALRM, _on_timeout)
+        signal.alarm(seconds)
+        try:
+            return fn()
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, prev_handler)
+
     def case(name: str, tier: str, fn):
         try:
-            fn()
+            _run_with_timeout(3, fn)
             results.append({"name": name, "tier": tier, "passed": True, "error": None})
         except BaseException as e:
             results.append({
@@ -571,22 +588,24 @@ def run_tests(path: str) -> dict:
     # Microbenchmark: 20-layer diamond x 1500 updates
     bench_ms = None
     try:
-        g2 = ReactiveGraph()
-        sig = g2.signal(0)
-        cur = sig
-        for _ in range(20):
-            p = cur
-            l = g2.computed(lambda x=p: x.get() + 1)
-            r = g2.computed(lambda x=p: x.get() + 2)
-            cur = g2.computed(lambda a=l, b=r: (a.get() + b.get()) >> 1)
-        g2.effect(lambda: (cur.get(), None)[1])
-        t0 = time.perf_counter()
-        acc = 0
-        for i in range(1, 1501):
-            sig.set(i)
-            acc += cur.get()
-        assert acc == 1155750
-        bench_ms = round((time.perf_counter() - t0) * 1000, 2)
+        def _bench():
+            g2 = ReactiveGraph()
+            sig = g2.signal(0)
+            cur = sig
+            for _ in range(20):
+                p = cur
+                l = g2.computed(lambda x=p: x.get() + 1)
+                r = g2.computed(lambda x=p: x.get() + 2)
+                cur = g2.computed(lambda a=l, b=r: (a.get() + b.get()) >> 1)
+            g2.effect(lambda: (cur.get(), None)[1])
+            t0 = time.perf_counter()
+            acc = 0
+            for i in range(1, 1501):
+                sig.set(i)
+                acc += cur.get()
+            assert acc == 1155750
+            return round((time.perf_counter() - t0) * 1000, 2)
+        bench_ms = _run_with_timeout(3, _bench)
     except BaseException:
         bench_ms = None
 

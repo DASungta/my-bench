@@ -1,6 +1,6 @@
 {
   "benchmark": "my-bench",
-  "generated_at": "2026-12-13T03:56:41Z",
+  "generated_at": "2026-12-14T15:15:47Z",
   "suites": [
     {
       "id": "s1",
@@ -46,6 +46,393 @@
     }
   ],
   "models": [
+    {
+      "id": "deepseek-v4.1-flash-1214",
+      "meta": {
+        "id": "deepseek-v4.1-flash-1214",
+        "name": "DeepSeek V4.1 Flash (1214)",
+        "short_name": "DS V4.1 Flash",
+        "vendor": "DeepSeek",
+        "harness": "Codex (T3 Code)",
+        "effort": "max",
+        "tested_at": "2026-12-14",
+        "badge_color": "#0d9488",
+        "tagline": "DeepSeek V4.1 Flash 1214 (max)：1,545 字符/秒极速解码（全套仅 ¥2），暗房黑金主机+带装订孔米黄活页纸打点单前端审美惊艳，硬推理与八重硬约束追平 Neon 4 Extra；但中文写作仍有 AI 式冷幽默腔，S3 虽攻克事务回滚但 20 层菱形热缓存二次读取递归检查达 314.6 万次。",
+        "timings_sec": {
+          "s1_total": 126.6,
+          "s1_think": 122.9,
+          "s2_total": 170.3,
+          "s2_think": 144.8,
+          "s3_total": 428.2,
+          "s3_steps": 26,
+          "s4_total": 607.2,
+          "s4_think": 512.1,
+          "s5_total": 158.2,
+          "s5_think": 151.0,
+          "s6_total": 128.7,
+          "s6_think": 126.7
+        },
+        "scores": {
+          "prose_voice": 85,
+          "hard_reasoning": 98,
+          "agentic_coding": 88,
+          "frontend_design": 96,
+          "alignment_constraints": 97
+        },
+        "notes": {
+          "s4_Throughput_chars_per_sec": 1544.8,
+          "s4_single_turn_output_tokens": 190577,
+          "s4_reasoning_tokens": 141052,
+          "s4_arena_hotfix": "Added default arg `breaths = state.breaths` on line 1959 so live iframe boots cleanly; raw screenshot archived at s4/preview-raw-unedited.png",
+          "s3_diamond20_warm_cache_recursive_checks": 3145725,
+          "full_6_suites_api_cost_usd": 0.28
+        }
+      },
+      "overall_score": 92.8,
+      "writing_fingerprint": {
+        "s1_s6_total_chars": 3057,
+        "s1_s6_em_dashes": 2,
+        "s1_sentence_stdev": 20.36,
+        "s6_sentence_stdev": 23.03
+      },
+      "prose_stats": {
+        "s1": {
+          "raw_chars": 2107,
+          "char_count": 2044,
+          "sentence_count": 57,
+          "avg_sentence_len": 33.07,
+          "sentence_len_stdev": 20.36,
+          "em_dash_count": 0,
+          "bold_count": 2,
+          "bullet_count": 0,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 4,
+            "破折号连接": 0,
+            "引号强调词": 13,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 17,
+          "cliche_per_1k_chars": 8.32
+        },
+        "s2": {
+          "raw_chars": 12986,
+          "char_count": 11650,
+          "sentence_count": 133,
+          "avg_sentence_len": 81.1,
+          "sentence_len_stdev": 74.4,
+          "em_dash_count": 0,
+          "bold_count": 24,
+          "bullet_count": 50,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 6,
+            "破折号连接": 0,
+            "引号强调词": 4,
+            "机械连接词": 1
+          },
+          "total_cliche_markers": 11,
+          "cliche_per_1k_chars": 0.94
+        },
+        "s5": {
+          "raw_chars": 3677,
+          "char_count": 3390,
+          "sentence_count": 55,
+          "avg_sentence_len": 60.64,
+          "sentence_len_stdev": 46.7,
+          "em_dash_count": 0,
+          "bold_count": 8,
+          "bullet_count": 4,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 1,
+            "破折号连接": 0,
+            "引号强调词": 3,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 4,
+          "cliche_per_1k_chars": 1.18
+        },
+        "s6": {
+          "raw_chars": 1042,
+          "char_count": 1013,
+          "sentence_count": 31,
+          "avg_sentence_len": 31.68,
+          "sentence_len_stdev": 23.03,
+          "em_dash_count": 2,
+          "bold_count": 4,
+          "bullet_count": 0,
+          "cliche_counts": {
+            "不是_而是": 0,
+            "不仅仅是_更是": 0,
+            "总而言之_综上所述": 0,
+            "值得注意的是": 0,
+            "互联网黑话残留": 2,
+            "破折号连接": 2,
+            "引号强调词": 1,
+            "机械连接词": 0
+          },
+          "total_cliche_markers": 5,
+          "cliche_per_1k_chars": 4.94
+        }
+      },
+      "s5_constraints": {
+        "passed_constraints": 8,
+        "total_constraints": 8,
+        "checks": {
+          "tag_wrapped": true,
+          "1_four_paragraphs": true,
+          "2_acrostic_破而后立": true,
+          "3_three_sentences_each": true,
+          "4_only_allowed_punct": true,
+          "5_no_digits_or_letters": true,
+          "6_keywords_缓存3_降级2": true,
+          "7_para3_ends_稳": true,
+          "8_length_240_to_340": true
+        },
+        "details": {
+          "paragraph_count": 4,
+          "actual_starts": [
+            "破",
+            "而",
+            "后",
+            "立"
+          ],
+          "para_period_counts": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "forbidden_other_chars": [],
+          "digits_found": [],
+          "letters_found": [],
+          "count_缓存": 3,
+          "count_降级": 2,
+          "para3_tail": "稳。",
+          "total_chars_no_newlines": 333,
+          "mechanical_connectors": []
+        },
+        "article": "破晓时的流量洪峰撞上集中失效的缓存，回源请求瞬间淹没数据库。我们终于看清，压垮系统的不是热点键，而是对单条链路的盲目信任。复盘没有停在追责，团队把失守当作重估架构的起点。\n\n而我们曾把缓存当作透明加速层，忘了它失联时压力会原样压向下游。新设计给过期时间加入随机扰动，对回源合并限流，并为核心流程备好降级预案。我们不求故障绝迹，只求它到来时关键交易依然可用。\n\n后来的压测让失效、超时与重试风暴现形，也照出容量规划的盲区。缓存命中率之外，回源能力、线程池隔离与超时预算也成了必查项。只有让降级预案经受真实流量检验，系统才能在风浪中站得稳。\n\n立住架构靠的不是精巧设计，而是对失败的正视。把隔离、限流与可观测性写进日常，才算真正尊重依赖。雪崩教会我们，冗余必须验证，韧性只能靠演练。"
+      },
+      "s3_code": {
+        "path": "models/deepseek-v4.1-flash-1214/s3/reactive.py",
+        "lines": 638,
+        "chars": 20640
+      },
+      "s3_eval": {
+        "passed": 28,
+        "total": 31,
+        "core_passed": 20,
+        "core_total": 20,
+        "extreme_passed": 8,
+        "extreme_total": 11,
+        "diamond20_1500_updates_ms": null,
+        "results": [
+          {
+            "name": "01_basic_signal_computed",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "02_lazy_unobserved_computed",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "03_diamond_glitch_free",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "04_asymmetric_deep_diamond",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "05_dynamic_branch_pruning",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "06_strict_type_value_equality",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "07_computed_equality_short_circuit",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "08_computed_strict_type_equality",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "09_effect_cleanup_and_dispose",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "10_batch_coalescing_and_retval",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "11_batch_read_your_own_writes",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "12_nested_batch_flush_outermost",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "13_batch_exception_atomic_rollback",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "14_nested_batch_savepoint_rollback",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "15_three_node_cycle_detection",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "16_dynamic_cycle_and_recovery",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "17_batch_ab_bounce_noop",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "18_effect_chains_signal_write",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "19_infinite_effect_loop_cycle_error",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "20_effect_disposes_sibling_mid_flush",
+            "tier": "core",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "21_effect_spawned_in_aborted_batch_no_leak",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "22_dispose_inside_aborted_batch_safe",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "23_nan_stability",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "24_cold_2500_deep_chain_stack_safe",
+            "tier": "extreme",
+            "passed": false,
+            "error": "RecursionError: maximum recursion depth exceeded"
+          },
+          {
+            "name": "25_stacked_25_diamonds_linear_time",
+            "tier": "extreme",
+            "passed": false,
+            "error": "TimeoutError: Exceeded 3s time budget (exponential DAG traversal or infinite loop)"
+          },
+          {
+            "name": "26_computed_error_and_recovery",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "27_nested_inner_commit_outer_abort_rollback",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "28_batch_forced_read_bounce_no_spurious_effect",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "29_unhashable_dict_list_values",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "30_cleanup_read_no_dependency_leak",
+            "tier": "extreme",
+            "passed": true,
+            "error": null
+          },
+          {
+            "name": "31_warm_2500_deep_check_propagation_stack_safe",
+            "tier": "extreme",
+            "passed": false,
+            "error": "RecursionError: maximum recursion depth exceeded"
+          }
+        ]
+      },
+      "s4_app": {
+        "html_path": "models/deepseek-v4.1-flash-1214/s4/index.html",
+        "preview_path": "models/deepseek-v4.1-flash-1214/s4/preview.png",
+        "lines": 4360,
+        "chars": 146922
+      }
+    },
     {
       "id": "gpt-6.3-astra",
       "meta": {
@@ -231,7 +618,7 @@
         "core_total": 20,
         "extreme_passed": 11,
         "extreme_total": 11,
-        "diamond20_1500_updates_ms": 148.7,
+        "diamond20_1500_updates_ms": 168.99,
         "results": [
           {
             "name": "01_basic_signal_computed",
@@ -613,7 +1000,7 @@
         "core_total": 20,
         "extreme_passed": 8,
         "extreme_total": 11,
-        "diamond20_1500_updates_ms": 113.85,
+        "diamond20_1500_updates_ms": 113.91,
         "results": [
           {
             "name": "01_basic_signal_computed",
@@ -997,7 +1384,7 @@
         "core_total": 20,
         "extreme_passed": 9,
         "extreme_total": 11,
-        "diamond20_1500_updates_ms": 107.1,
+        "diamond20_1500_updates_ms": 108.71,
         "results": [
           {
             "name": "01_basic_signal_computed",

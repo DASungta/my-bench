@@ -1,0 +1,4360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sonic Darkroom — 声波暗房 · 响度审听与章节打点工作台</title>
+<style>
+  :root{
+    --bg:#0b0f0c;
+    --bg-deep:#0d120f;
+    --panel:#131915;
+    --panel-2:#18201a;
+    --ink:#0e1310;
+    --line:#2b352d;
+    --line-soft:rgba(236,227,207,.08);
+    --cream:#ece3d0;
+    --cream-2:#d7d0bf;
+    --muted:#929b8d;
+    --dim:#657066;
+    --amber:#f4a259;
+    --amber-soft:#ffd19a;
+    --sage:#8bc4b3;
+    --red:#ef6d55;
+    --paper:#e9e0cc;
+    --paper-deep:#dfd4bd;
+    --paper-ink:#252820;
+    --paper-muted:#706e60;
+    --paper-line:rgba(37,40,32,.15);
+    --p-chapter:#a84f26;
+    --p-quote:#866415;
+    --p-mistake:#ab3e2e;
+    --p-noise:#276d67;
+    --sans:"Avenir Next","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --mono:"SFMono-Regular","SF Mono","JetBrains Mono","Menlo","Consolas",monospace;
+    --din:"DIN Alternate","Avenir Next Condensed","Roboto Condensed","Arial Narrow",var(--sans);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:
+      radial-gradient(900px 560px at 6% -12%, rgba(244,162,89,.08), transparent 64%),
+      radial-gradient(820px 520px at 96% 108%, rgba(139,196,179,.045), transparent 64%);
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+  [hidden]{display:none !important}
+  ::selection{background:rgba(244,162,89,.28);color:#fff5e5}
+
+  .app{
+    position:relative;
+    z-index:1;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    min-height:620px;
+  }
+
+  /* ───────────── Top bar ───────────── */
+  .topbar{
+    height:68px;
+    flex:none;
+    border-bottom:1px solid var(--line);
+    background:rgba(12,16,13,.86);
+    position:relative;
+    z-index:5;
+  }
+  .topbar::after{
+    content:"";
+    position:absolute;
+    left:0;bottom:-1px;
+    width:190px;height:1px;
+    background:linear-gradient(90deg,var(--amber),transparent);
+    opacity:.82;
+  }
+  .topbar-inner{
+    height:100%;
+    max-width:1920px;
+    margin:0 auto;
+    padding:0 22px;
+    display:flex;
+    align-items:center;
+    gap:26px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;flex:none}
+  .safelight{
+    width:31px;height:31px;
+    border-radius:50%;
+    margin:0 5px;
+    position:relative;
+    flex:none;
+    background:radial-gradient(circle at 35% 30%,#ffd39f 0,#f6a24f 42%,#c35a21 100%);
+    box-shadow:0 0 0 3px #23261d,0 0 0 4px #3c3a2c,0 0 27px rgba(244,162,89,.34);
+  }
+  .safelight::before{
+    content:"";
+    position:absolute;inset:7px;
+    border-radius:50%;
+    border:1.5px solid rgba(29,22,14,.62);
+  }
+  .safelight::after{
+    content:"";
+    position:absolute;left:50%;top:50%;
+    width:12px;height:2px;
+    border-radius:2px;
+    background:#241b12;
+    opacity:.76;
+    transform:translate(-50%,-50%) rotate(-32deg);
+  }
+  .brand-name{
+    font-family:var(--din);
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:.155em;
+    line-height:1;
+    color:var(--cream);
+    white-space:nowrap;
+  }
+  .brand-sub{
+    margin-top:5px;
+    font-size:9px;
+    letter-spacing:.17em;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .session-tab{
+    flex:1;
+    min-width:0;
+    height:30px;
+    padding-left:24px;
+    border-left:1px solid var(--line);
+    display:flex;align-items:center;gap:9px;
+    color:var(--muted);
+    font-size:11.5px;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .session-tag{
+    flex:none;
+    font-family:var(--mono);
+    font-size:8px;font-weight:700;
+    letter-spacing:.14em;
+    color:#1b130b;
+    background:var(--amber);
+    border-radius:2px;
+    padding:3px 6px;
+  }
+  .session-show{color:var(--cream);font-weight:600;flex:none}
+  .session-slash{color:var(--dim);flex:none}
+  .session-no{font-family:var(--mono);font-size:10px;color:var(--amber-soft);flex:none}
+  .session-title{
+    color:var(--muted);
+    overflow:hidden;text-overflow:ellipsis;
+    padding-left:5px;
+  }
+  .top-meta{
+    margin-left:auto;
+    display:flex;align-items:center;gap:14px;
+    flex:none;
+    font-family:var(--mono);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .engine-pill{
+    display:flex;align-items:center;gap:7px;
+    height:29px;
+    padding:0 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:rgba(19,25,20,.72);
+    color:var(--muted);
+    font-family:var(--sans);
+    font-size:10px;
+    letter-spacing:.035em;
+    transition:border-color .25s,color .25s,background .25s;
+  }
+  #engineLed{
+    width:6px;height:6px;border-radius:50%;
+    background:#566257;
+    flex:none;
+    transition:.25s;
+  }
+  .engine-pill.is-preparing #engineLed{
+    background:var(--amber);
+    box-shadow:0 0 8px rgba(244,162,89,.55);
+    animation:pulse 0.8s ease-in-out infinite;
+  }
+  .engine-pill.is-ready #engineLed{
+    background:var(--sage);
+    box-shadow:0 0 8px rgba(139,196,179,.55);
+  }
+  .engine-pill.is-paused #engineLed{
+    background:var(--amber);
+    box-shadow:0 0 8px rgba(244,162,89,.45);
+  }
+  .engine-pill.is-paused{color:var(--cream-2)}
+  .engine-pill.is-live{
+    color:var(--cream);
+    border-color:rgba(239,109,85,.35);
+    background:rgba(239,109,85,.075);
+  }
+  .engine-pill.is-live #engineLed{
+    background:var(--red);
+    box-shadow:0 0 10px rgba(239,109,85,.85);
+    animation:pulse 1.1s ease-in-out infinite;
+  }
+  .engine-pill.is-error{color:#ff9a89;border-color:rgba(239,109,85,.4)}
+  .engine-pill.is-error #engineLed{background:var(--red)}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes barDance{0%{transform:scaleY(.42)}100%{transform:scaleY(1)}}
+  @keyframes glowBreath{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(120,56,17,.25),0 0 0 1px #b7662b,0 5px 19px rgba(244,162,89,.25),0 3px 0 #7f4319}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(120,56,17,.25),0 0 0 1px #b7662b,0 5px 26px rgba(244,162,89,.48),0 3px 0 #7f4319}}
+
+  /* ───────────── Workspace layout ───────────── */
+  .workspace{
+    flex:1;
+    min-height:0;
+    width:100%;
+    max-width:1920px;
+    margin:0 auto;
+    padding:14px 20px 18px;
+    display:grid;
+    grid-template-columns:clamp(220px,16.5vw,240px) minmax(0,1fr) clamp(332px,26vw,382px);
+    gap:14px;
+  }
+  .micro-label{
+    font-family:var(--mono);
+    font-size:8px;
+    letter-spacing:.105em;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+
+  /* ───────────── Left rail ───────────── */
+  .rail{
+    min-width:0;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow-y:auto;
+    scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .session-intro{padding:6px 2px 0;flex:none}
+  .micro-row{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);
+    font-size:8.5px;
+    letter-spacing:.11em;
+    color:var(--dim);
+  }
+  .session-intro h1{
+    margin:13px 0 10px;
+    font-family:var(--serif);
+    font-size:clamp(26px,2.05vw,32px);
+    font-weight:700;
+    line-height:1.34;
+    letter-spacing:.02em;
+    color:var(--cream);
+  }
+  .orange-dot{color:var(--amber)}
+  .session-desc{
+    margin:0 0 13px;
+    max-width:236px;
+    font-size:10.8px;
+    line-height:1.8;
+    letter-spacing:.02em;
+    color:var(--muted);
+  }
+  .host-row{display:flex;align-items:center;gap:15px;font-size:10.5px;color:var(--cream-2)}
+  .host{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .host em{
+    font-style:normal;
+    margin-left:1px;
+    font-family:var(--mono);
+    font-size:7.5px;
+    letter-spacing:.05em;
+    color:var(--dim);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;flex:none}
+  .dot-a{background:var(--amber)}
+  .dot-b{background:var(--sage)}
+
+  .instrument{
+    position:relative;
+    flex:none;
+    padding:16px 15px 12px;
+    border:1px solid #303a31;
+    border-radius:6px;
+    background:#131915;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 30px rgba(0,0,0,.22);
+    overflow:hidden;
+  }
+  .instrument::before{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.012) 2px 3px);
+  }
+  .screw{
+    position:absolute;
+    width:5px;height:5px;
+    border-radius:50%;
+    background:#303a31;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.6);
+    z-index:2;
+  }
+  .screw::after{
+    content:"";
+    position:absolute;left:1px;right:1px;top:2px;height:1px;
+    background:#0d120f;
+    transform:rotate(-35deg);
+  }
+  .s-tl{left:7px;top:7px}.s-tr{right:7px;top:7px}.s-bl{left:7px;bottom:7px}.s-br{right:7px;bottom:7px}
+  .inst-head{
+    position:relative;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:0 3px;
+    font-family:var(--mono);
+    font-size:8.3px;
+    letter-spacing:.105em;
+    color:var(--dim);
+  }
+  .inst-mode{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:var(--sans);
+    font-size:9.5px;
+    letter-spacing:.035em;
+    color:var(--muted);
+  }
+  .inst-mode i{width:4px;height:4px;border-radius:50%;background:var(--sage);box-shadow:0 0 6px rgba(139,196,179,.65)}
+  .lufs-hero{
+    position:relative;
+    display:flex;align-items:flex-end;gap:9px;
+    padding:11px 3px 6px;
+  }
+  .lufs-number{
+    font-family:var(--din);
+    font-size:48px;
+    line-height:.95;
+    font-weight:700;
+    letter-spacing:-.035em;
+    color:var(--cream);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    text-shadow:0 0 26px rgba(244,162,89,.10);
+  }
+  .lufs-meta{display:flex;flex-direction:column;gap:4px;padding-bottom:3px;min-width:0}
+  .lufs-unit{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:var(--amber)}
+  #lufsKind{font-size:8.5px;letter-spacing:.025em;color:var(--dim);white-space:nowrap;line-height:1.35}
+  .lufs-ruler{position:relative;padding:4px 3px 10px}
+  .ruler-track{
+    position:relative;height:3px;
+    border-radius:2px;
+    background:#283129;
+  }
+  .ruler-track::before{
+    content:"";position:absolute;left:62.5%;width:12.5%;top:0;bottom:0;
+    border-radius:2px;background:rgba(139,196,179,.28);
+  }
+  .target-pin{
+    position:absolute;top:-4px;bottom:-4px;left:50%;width:1px;
+    background:var(--cream);opacity:.58;
+  }
+  #lufsPointer{
+    position:absolute;top:50%;left:50%;
+    width:7px;height:11px;
+    border-radius:2px;
+    background:var(--amber);
+    box-shadow:0 0 8px rgba(244,162,89,.58);
+    transform:translate(-50%,-50%);
+    transition:left .15s linear;
+  }
+  .ruler-labels{
+    display:flex;justify-content:space-between;
+    margin-top:6px;
+    font-family:var(--mono);
+    font-size:7.5px;
+    color:var(--dim);
+    letter-spacing:.01em;
+  }
+  .ruler-labels .tgt{color:var(--cream-2)}
+  .meter-cluster{
+    position:relative;
+    display:flex;
+    gap:12px;
+    align-items:stretch;
+    padding:3px 3px 0;
+  }
+  .meter-group{display:flex;gap:9px;flex:none}
+  .meter-bars{display:flex;gap:7px}
+  .ch{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .slot{
+    position:relative;
+    width:16px;height:150px;
+    border-radius:2px;
+    border:1px solid #2d372f;
+    background:#090e0b;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.68);
+    overflow:hidden;
+  }
+  .slot::before{
+    content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+    background:repeating-linear-gradient(to top,transparent 0 9px,rgba(255,255,255,.06) 9px 10px);
+  }
+  .fill{
+    position:absolute;left:0;right:0;bottom:0;height:100%;
+    z-index:1;
+    transform-origin:bottom;
+    transform:scaleY(0);
+    background:linear-gradient(to top,#4f9283 0%,#8bc0a2 43%,#f4a259 77%,#ef6d55 100%);
+    transition:transform .05s linear;
+  }
+  .lufs-mark{
+    position:absolute;left:0;right:0;height:2px;bottom:0;
+    z-index:4;opacity:0;
+    background:#fff1d6;
+    box-shadow:0 0 5px rgba(255,241,214,.55);
+    transition:bottom .08s linear,opacity .2s;
+  }
+  .hold{
+    position:absolute;left:0;right:0;height:2px;bottom:0;
+    z-index:5;opacity:0;
+    background:#fff7e8;
+    transition:bottom .05s linear;
+  }
+  .ch > span{
+    font-family:var(--mono);
+    font-size:8px;font-weight:700;
+    color:var(--muted);
+    letter-spacing:.04em;
+    line-height:1.2;
+  }
+  .db-scale{
+    position:relative;
+    width:23px;height:150px;
+    font-family:var(--mono);
+    font-size:7.3px;
+    color:var(--dim);
+    flex:none;
+  }
+  .db-scale span{position:absolute;left:0;transform:translateY(-50%);line-height:1;white-space:nowrap}
+  .meter-stats{
+    flex:1;min-width:0;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:1px 0 1px 10px;
+    border-left:1px solid var(--line-soft);
+  }
+  .stat{
+    display:flex;justify-content:space-between;align-items:baseline;gap:4px;
+    white-space:nowrap;
+    line-height:1.2;
+  }
+  .stat > span{
+    font-family:var(--mono);
+    font-size:7.3px;
+    letter-spacing:.04em;
+    color:var(--dim);
+  }
+  .stat strong{
+    font-family:var(--mono);
+    font-size:10.5px;font-weight:500;
+    color:var(--cream-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .stat.hot strong{color:var(--amber-soft);font-size:12px}
+  .stat strong small{font-size:6.8px;color:var(--dim);margin-left:2px;letter-spacing:.01em;font-weight:400}
+  .stat.rule-top{margin-top:3px;padding-top:6px;border-top:1px solid var(--line-soft)}
+  .clip-state{
+    display:flex;align-items:center;gap:6px;
+    padding-top:5px;
+    border-top:1px solid var(--line-soft);
+    font-family:var(--mono);
+    font-size:7.1px;
+    letter-spacing:.045em;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .clip-state i{width:6px;height:6px;border-radius:50%;background:#3f4a41;flex:none;transition:.15s}
+  .clip-state.is-ok{color:var(--muted)}
+  .clip-state.is-ok i{background:var(--sage);box-shadow:0 0 6px rgba(139,196,179,.5)}
+  .clip-state.is-clip{color:#ff9784}
+  .clip-state.is-clip i{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .inst-foot{
+    position:relative;
+    display:flex;justify-content:space-between;gap:8px;
+    margin-top:12px;padding:9px 3px 0;
+    border-top:1px solid var(--line-soft);
+    font-size:8.3px;color:var(--dim);white-space:nowrap;
+  }
+  .inst-foot b{font-family:var(--mono);font-weight:500;color:var(--muted);letter-spacing:-.01em}
+
+  .specs{flex:none;padding:3px 3px 0}
+  .specs-title{
+    display:flex;justify-content:space-between;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line-soft);
+    font-family:var(--mono);
+    font-size:7.7px;
+    letter-spacing:.1em;
+    color:var(--dim);
+  }
+  .specs dl{margin:0}
+  .specs dl > div{
+    display:flex;justify-content:space-between;gap:8px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(236,227,207,.052);
+    font-family:var(--mono);
+    font-size:7.5px;
+    letter-spacing:.025em;
+  }
+  .specs dt{color:var(--muted);white-space:nowrap}
+  .specs dd{margin:0;color:var(--dim);text-align:right;white-space:nowrap}
+
+  /* ───────────── Center ───────────── */
+  .center{
+    min-width:0;min-height:0;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .wave-panel{
+    flex:1;min-height:0;
+    display:flex;flex-direction:column;
+    border:1px solid #2c362e;
+    border-radius:6px;
+    background:#121814;
+    overflow:hidden;
+    box-shadow:0 18px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .panel-head{
+    flex:none;height:52px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0 16px;
+    border-bottom:1px solid var(--line);
+    background:rgba(20,26,22,.86);
+  }
+  .panel-title{display:flex;align-items:center;gap:10px;min-width:0}
+  .live-glyph{display:flex;align-items:flex-end;gap:2px;width:22px;height:18px;flex:none}
+  .live-glyph i{
+    display:block;width:2px;border-radius:1px;background:var(--amber);
+    transform-origin:bottom;opacity:.78;
+  }
+  .live-glyph i:nth-child(1){height:7px}
+  .live-glyph i:nth-child(2){height:15px}
+  .live-glyph i:nth-child(3){height:10px}
+  .live-glyph i:nth-child(4){height:17px;background:var(--sage)}
+  .wave-panel.is-playing .live-glyph i{animation:barDance .58s ease-in-out infinite alternate}
+  .wave-panel.is-playing .live-glyph i:nth-child(2){animation-delay:-.22s}
+  .wave-panel.is-playing .live-glyph i:nth-child(3){animation-delay:-.39s}
+  .wave-panel.is-playing .live-glyph i:nth-child(4){animation-delay:-.12s}
+  .panel-title h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--cream)}
+  .panel-title small{
+    display:block;margin-top:2px;
+    font-family:var(--mono);font-weight:400;
+    font-size:7.5px;letter-spacing:.115em;color:var(--dim);
+  }
+  .head-chips{display:flex;align-items:center;gap:6px;flex:none}
+  .ghost-chip{
+    padding:4px 6px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:var(--mono);
+    font-size:7.8px;
+    line-height:1;
+    letter-spacing:.07em;
+    color:var(--dim);
+    white-space:nowrap;
+  }
+  .ghost-chip.accent{
+    color:var(--amber-soft);
+    border-color:rgba(244,162,89,.27);
+    background:rgba(244,162,89,.055);
+  }
+  .canvas-wrap{position:relative;flex:1;min-height:200px;background:#0e1310;overflow:hidden}
+  .canvas-wrap canvas{
+    display:block;width:100%;height:100%;
+    cursor:crosshair;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .canvas-wrap.is-scrubbing canvas{cursor:grabbing}
+
+  .wave-foot{
+    flex:none;
+    padding:9px 14px 10px;
+    display:flex;flex-direction:column;gap:8px;
+    border-top:1px solid var(--line);
+    background:#111713;
+  }
+  .range-row{display:flex;align-items:center;gap:8px;min-width:0;height:27px}
+  .range-row .micro-label{flex:none}
+  .range-pill{
+    flex:none;
+    height:26px;
+    padding:0 8px 0 5px;
+    display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#0b100d;
+    color:var(--dim);
+    font-size:9.5px;
+    transition:border-color .18s,color .18s,background .18s;
+  }
+  .range-pill kbd{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:16px;height:17px;padding:0 3px;
+    border:1px solid #354037;
+    border-radius:2px;
+    background:#151c17;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:9px;line-height:1;
+  }
+  .range-pill b{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:-.025em}
+  .range-pill:hover{border-color:#465348;color:var(--cream-2)}
+  .range-pill.in.is-set{
+    color:var(--amber);
+    border-color:rgba(244,162,89,.4);
+    background:rgba(244,162,89,.07);
+  }
+  .range-pill.in.is-set kbd{color:var(--amber);border-color:rgba(244,162,89,.42);background:rgba(244,162,89,.08)}
+  .range-pill.out.is-set{
+    color:var(--sage);
+    border-color:rgba(139,196,179,.4);
+    background:rgba(139,196,179,.07);
+  }
+  .range-pill.out.is-set kbd{color:var(--sage);border-color:rgba(139,196,179,.42);background:rgba(139,196,179,.08)}
+  .range-length{
+    flex:1;min-width:0;
+    margin-left:3px;
+    font-size:9.5px;
+    color:var(--dim);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .range-clear{
+    flex:none;border:0;background:none;
+    padding:4px 2px;
+    color:var(--muted);
+    font-size:9.5px;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .range-clear:hover{color:var(--cream)}
+  .zoom-row{display:flex;align-items:center;gap:12px;height:24px;min-width:0}
+  .overview-box{
+    flex:none;width:142px;height:24px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:#090e0b;
+    overflow:hidden;
+  }
+  .overview-box canvas{display:block;width:100%;height:100%;cursor:ew-resize;touch-action:none}
+  .zoom-controls{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+  .zoom-btn{
+    flex:none;width:23px;height:23px;padding:0;
+    display:grid;place-items:center;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#111713;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:13px;line-height:1;
+    transition:.16s;
+  }
+  .zoom-btn:hover{border-color:#4b594d;color:var(--cream);background:#1a221c}
+  .zoom-controls input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    flex:1;min-width:54px;
+    height:3px;margin:0 2px;
+    border-radius:3px;
+    background:#2a342c;
+    outline:none;cursor:pointer;
+  }
+  .zoom-controls input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:10px;height:15px;
+    border-radius:2px;
+    border:1px solid #985a2a;
+    background:var(--amber);
+    box-shadow:0 1px 5px rgba(0,0,0,.45);
+    cursor:grab;
+  }
+  .zoom-controls input[type=range]::-moz-range-thumb{
+    width:10px;height:15px;
+    border-radius:2px;
+    border:1px solid #985a2a;
+    background:var(--amber);
+    box-shadow:0 1px 5px rgba(0,0,0,.45);
+    cursor:grab;
+  }
+  .zoom-controls output{
+    flex:none;min-width:34px;
+    text-align:right;
+    font-family:var(--mono);
+    font-size:9.5px;
+    color:var(--cream-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .fit-btn{
+    flex:none;height:23px;padding:0 6px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:transparent;
+    color:var(--dim);
+    font-family:var(--mono);
+    font-size:7.8px;
+    letter-spacing:.06em;
+  }
+  .fit-btn:hover{color:var(--cream-2);border-color:#465348}
+
+  .transport{
+    flex:none;
+    padding:15px 18px 12px;
+    border:1px solid #2c362e;
+    border-radius:6px;
+    background:#131915;
+    box-shadow:0 14px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.032);
+  }
+  .transport-main{
+    display:grid;
+    grid-template-columns:minmax(152px,1fr) auto minmax(182px,1fr);
+    align-items:center;
+    gap:14px;
+  }
+  .timecode{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .time-now{
+    font-family:var(--din);
+    font-size:43px;
+    line-height:.98;
+    font-weight:700;
+    letter-spacing:-.025em;
+    color:var(--cream);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .time-sub{
+    display:flex;align-items:center;gap:7px;min-width:0;
+    font-family:var(--mono);
+    font-size:8.5px;
+    color:var(--dim);
+  }
+  .time-total{flex:none;color:var(--dim)}
+  .chapter-now{
+    min-width:0;
+    padding-left:7px;
+    border-left:1px solid var(--line);
+    font-family:var(--sans);
+    font-size:9.5px;
+    letter-spacing:.015em;
+    color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .controls{display:flex;align-items:center;justify-content:center;gap:8px;justify-self:center}
+  .shuttle{
+    flex:none;width:45px;height:52px;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    border:1px solid #354037;
+    border-radius:5px;
+    background:linear-gradient(#1b231d,#141a16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 0 #080c0a;
+    color:var(--cream-2);
+    transition:transform .12s,border-color .15s,box-shadow .12s;
+  }
+  .shuttle .keycap{font-family:var(--mono);font-size:15px;font-weight:700;line-height:1;color:var(--cream)}
+  .shuttle small{font-family:var(--mono);font-size:7.2px;color:var(--dim);line-height:1}
+  .shuttle:hover{border-color:#526054;transform:translateY(-1px)}
+  .shuttle:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
+  .play-btn{
+    position:relative;flex:none;
+    width:64px;height:64px;padding:0;
+    border:0;border-radius:50%;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 38% 27%,#ffd39b 0,#f7ad69 38%,#e98b40 100%);
+    color:#1b130c;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(120,56,17,.25),0 0 0 1px #b7662b,0 6px 20px rgba(244,162,89,.26),0 3px 0 #7f4319;
+    transition:transform .14s,box-shadow .14s;
+  }
+  .play-btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 5px rgba(120,56,17,.25),0 0 0 1px #b7662b,0 7px 24px rgba(244,162,89,.36),0 4px 0 #7f4319}
+  .play-btn:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(80,35,10,.35),0 0 0 1px #9d5522,0 1px 0 #7f4319}
+  .play-btn.is-playing{animation:glowBreath 2.4s ease-in-out infinite}
+  .play-btn svg{width:24px;height:24px;fill:currentColor;display:block}
+  .play-btn .icon-pause{display:none}
+  .play-btn.is-playing .icon-play{display:none}
+  .play-btn.is-playing .icon-pause{display:block}
+  .loading-ring{
+    display:none;width:24px;height:24px;
+    border:2px solid rgba(27,19,12,.24);
+    border-top-color:#1b130c;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  .play-btn.is-loading svg{display:none}
+  .play-btn.is-loading .loading-ring{display:block}
+  .loop-btn{
+    flex:none;width:35px;height:48px;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#101511;
+    color:var(--dim);
+    transition:.16s;
+  }
+  .loop-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .loop-btn span{font-family:var(--mono);font-size:6.7px;letter-spacing:.07em;line-height:1}
+  .loop-btn:hover{border-color:#435046;color:var(--cream-2)}
+  .loop-btn.is-on{
+    color:var(--sage);
+    border-color:rgba(139,196,179,.38);
+    background:rgba(139,196,179,.075);
+  }
+  .speed-block{
+    display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+    justify-self:end;min-width:0;
+  }
+  .speed-opts{
+    display:flex;height:29px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#0d120f;
+    overflow:hidden;
+  }
+  .speed-opts button{
+    height:100%;padding:0 6.5px;
+    border:0;border-left:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:9.7px;font-weight:500;
+    white-space:nowrap;
+    transition:.15s;
+  }
+  .speed-opts button:first-child{border-left:0}
+  .speed-opts button:hover{color:var(--cream);background:rgba(255,255,255,.04)}
+  .speed-opts button.is-active{background:var(--amber);color:#1b130c;font-weight:700}
+  .shortcut-strip{
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;
+    min-height:31px;
+    margin-top:13px;padding-top:11px;
+    border-top:1px solid var(--line-soft);
+    color:var(--dim);
+    font-size:9.3px;
+    letter-spacing:.012em;
+  }
+  .shortcut-strip span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .shortcut-strip kbd{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:19px;height:18px;padding:0 5px;
+    border:1px solid #39443b;
+    border-bottom:2px solid #242d26;
+    border-radius:3px;
+    background:#1a211c;
+    color:var(--cream-2);
+    font-family:var(--mono);
+    font-size:8.1px;line-height:1;letter-spacing:0;
+  }
+
+  /* ───────────── Paper cue sheet ───────────── */
+  .sheet{
+    position:relative;
+    min-width:0;min-height:0;
+    display:flex;flex-direction:column;
+    color:var(--paper-ink);
+    color-scheme:light;
+    background-color:var(--paper);
+    background-image:
+      repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(37,40,32,.036) 31px,rgba(37,40,32,.036) 32px);
+    border:1px solid #c7bba4;
+    border-radius:5px;
+    box-shadow:0 20px 46px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.58);
+    overflow:hidden;
+  }
+  .sheet::before{
+    content:"";
+    position:absolute;left:6px;top:25px;bottom:25px;width:5px;
+    background-image:radial-gradient(circle at center,#111511 0 1.55px,transparent 1.9px);
+    background-size:5px 24px;
+    opacity:.31;
+    pointer-events:none;
+  }
+  .sheet-head{
+    flex:none;
+    padding:18px 18px 12px 30px;
+    position:relative;
+  }
+  .sheet-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .sheet-kicker{
+    font-family:var(--mono);
+    font-size:8px;
+    font-weight:700;
+    letter-spacing:.115em;
+    color:var(--p-chapter);
+  }
+  .sheet-head h2{
+    margin:5px 0 0;
+    font-family:var(--serif);
+    font-size:26px;
+    font-weight:700;
+    line-height:1.15;
+    letter-spacing:.025em;
+    color:var(--paper-ink);
+  }
+  .sheet-head h2 sup{
+    position:relative;top:-.3em;
+    margin-left:3px;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0;
+    color:var(--p-chapter);
+  }
+  .add-btn{
+    flex:none;
+    height:34px;
+    margin-top:1px;
+    padding:0 8px 0 9px;
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid rgba(37,40,32,.58);
+    border-radius:3px;
+    background:rgba(255,253,245,.22);
+    color:var(--paper-ink);
+    font-size:10.5px;font-weight:600;
+    white-space:nowrap;
+    transition:.16s;
+  }
+  .add-btn .plus{font-family:var(--mono);font-size:15px;font-weight:400;line-height:1;margin-top:-1px;color:var(--p-chapter)}
+  .add-btn kbd{
+    display:inline-flex;align-items:center;justify-content:center;
+    height:18px;min-width:18px;padding:0 4px;
+    border:1px solid rgba(37,40,32,.25);
+    border-radius:2px;
+    font-family:var(--mono);
+    font-size:8px;
+    color:var(--paper-muted);
+    background:rgba(255,255,255,.25);
+  }
+  .add-btn:hover{background:var(--paper-ink);color:var(--paper);border-color:var(--paper-ink)}
+  .add-btn:hover .plus,.add-btn:hover kbd{color:var(--paper);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08)}
+  .add-btn:active{transform:translateY(1px)}
+  .sheet-sub{
+    margin:9px 0 0;
+    font-size:10px;
+    line-height:1.6;
+    letter-spacing:.025em;
+    color:var(--paper-muted);
+  }
+  .filter-bar{
+    flex:none;
+    display:flex;align-items:stretch;
+    padding:0 18px 0 25px;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .filter{
+    flex:1;min-width:0;
+    padding:10px 1px 9px;
+    border:0;border-bottom:2px solid transparent;
+    background:transparent;
+    color:var(--paper-muted);
+    font-size:10.8px;font-weight:600;
+    letter-spacing:.015em;
+    text-align:center;
+    white-space:nowrap;
+    transition:color .16s,border-color .16s,background .16s;
+  }
+  .filter span{
+    margin-left:2px;
+    font-family:var(--mono);
+    font-size:9px;font-weight:500;
+    opacity:.65;
+  }
+  .filter:hover{color:var(--paper-ink);background:rgba(37,40,32,.03)}
+  .filter.is-active{
+    color:var(--paper-ink);
+    border-bottom-color:var(--p-chapter);
+  }
+  .filter.is-active span{color:var(--p-chapter);opacity:.9}
+  .cue-list{
+    flex:1;min-height:0;
+    padding:3px 18px 4px 26px;
+    overflow-y:auto;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(37,40,32,.28) transparent;
+  }
+  .cue-list::-webkit-scrollbar{width:5px}
+  .cue-list::-webkit-scrollbar-track{background:transparent}
+  .cue-list::-webkit-scrollbar-thumb{background:rgba(37,40,32,.25);border-radius:4px}
+  .cue{
+    --type:var(--p-quote);
+    --wash:rgba(134,100,21,.13);
+    position:relative;
+    display:grid;
+    grid-template-columns:62px minmax(0,1fr);
+    gap:8px;
+    padding:14px 0 14px 10px;
+    border-bottom:1px solid var(--paper-line);
+    transition:background .18s;
+  }
+  .cue[data-type="chapter"]{--type:var(--p-chapter);--wash:rgba(168,79,38,.11)}
+  .cue[data-type="quote"]{--type:var(--p-quote);--wash:rgba(150,113,25,.14)}
+  .cue[data-type="mistake"]{--type:var(--p-mistake);--wash:rgba(171,62,46,.11)}
+  .cue[data-type="noise"]{--type:var(--p-noise);--wash:rgba(39,109,103,.11)}
+  .cue::before{
+    content:"";
+    position:absolute;left:0;top:15px;bottom:15px;width:2px;
+    background:var(--type);
+    opacity:.62;
+    transition:opacity .18s,top .18s,bottom .18s;
+  }
+  .cue:hover{background:rgba(37,40,32,.032)}
+  .cue:hover::before,.cue.is-selected::before{opacity:1}
+  .cue.is-selected{background:rgba(255,252,240,.42)}
+  .cue.is-selected::before{top:9px;bottom:9px}
+  .cue.is-editing{background:rgba(255,252,240,.62)}
+  .cue.is-editing::before{top:9px;bottom:9px;opacity:1}
+  .cue-time{
+    height:max-content;
+    padding:1px 0 0;
+    display:inline-flex;align-items:center;gap:5px;
+    border:0;background:transparent;
+    color:var(--paper-muted);
+    font-family:var(--mono);
+    font-size:10.5px;font-weight:700;
+    letter-spacing:-.025em;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    text-align:left;
+    transition:color .16s;
+  }
+  .cue-dot{width:6px;height:6px;border-radius:50%;background:var(--type);flex:none;transition:transform .18s,box-shadow .18s}
+  .cue-time:hover{color:var(--type)}
+  .cue-time:hover .cue-dot{transform:scale(1.35)}
+  .cue.is-now .cue-time{color:var(--type)}
+  .cue.is-now .cue-dot{transform:scale(1.5);box-shadow:0 0 0 3px var(--wash)}
+  .cue-body{min-width:0}
+  .cue-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:20px;margin-bottom:5px}
+  .type-wrap{position:relative;display:inline-flex;align-items:center;min-width:0}
+  .type-wrap::after{
+    content:"";
+    position:absolute;right:8px;top:50%;
+    width:5px;height:5px;
+    border-right:1.3px solid var(--type);
+    border-bottom:1.3px solid var(--type);
+    transform:translateY(-70%) rotate(45deg);
+    pointer-events:none;
+    opacity:.8;
+  }
+  select.cue-type{
+    -webkit-appearance:none;appearance:none;
+    max-width:100%;
+    padding:3px 20px 3px 7px;
+    border:0;border-radius:2px;
+    background:var(--wash);
+    color:var(--type);
+    font-family:var(--sans);
+    font-size:10px;font-weight:700;
+    letter-spacing:.055em;
+    line-height:1.35;
+    cursor:pointer;
+  }
+  select.cue-type:focus{outline:none;box-shadow:0 0 0 2px var(--type)}
+  .cue-actions{display:flex;align-items:center;gap:1px;flex:none;opacity:.36;transition:opacity .16s}
+  .cue:hover .cue-actions,.cue:focus-within .cue-actions{opacity:1}
+  .cue-tool{
+    width:24px;height:24px;padding:0;
+    display:grid;place-items:center;
+    border:0;border-radius:2px;
+    background:transparent;
+    color:var(--paper-muted);
+    transition:.15s;
+  }
+  .cue-tool svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .cue-tool:hover{color:var(--paper-ink);background:rgba(37,40,32,.08)}
+  .cue-tool.danger:hover{color:var(--p-mistake);background:rgba(171,62,46,.1)}
+  .cue-note{
+    margin:0;
+    font-family:var(--serif);
+    font-size:14px;
+    font-weight:500;
+    line-height:1.72;
+    letter-spacing:.012em;
+    color:#2b2e26;
+    word-break:break-word;
+    cursor:text;
+  }
+  .cue-note:hover{color:#10120e}
+  .cue-editor{
+    display:none;
+    width:100%;min-height:66px;
+    padding:7px 8px;
+    resize:none;
+    border:1px solid rgba(45,48,39,.34);
+    border-radius:2px;
+    background:rgba(255,253,244,.82);
+    color:var(--paper-ink);
+    font-family:var(--serif);
+    font-size:13.5px;
+    font-weight:500;
+    line-height:1.68;
+    letter-spacing:.01em;
+    outline:none;
+    box-shadow:inset 0 1px 2px rgba(35,30,20,.06);
+    overflow:hidden;
+  }
+  .cue-editor:focus{border-color:var(--p-chapter);box-shadow:0 0 0 2px rgba(168,79,38,.14)}
+  .cue-editor::placeholder{color:rgba(112,110,96,.68)}
+  .cue.is-editing .cue-note{display:none}
+  .cue.is-editing .cue-editor{display:block}
+  .empty{
+    padding:52px 12px 44px;
+    text-align:center;
+    color:var(--paper-muted);
+  }
+  .empty .empty-mark{
+    width:34px;height:34px;margin:0 auto 14px;
+    display:grid;place-items:center;
+    border:1px solid rgba(37,40,32,.28);
+    border-radius:50%;
+    font-family:var(--mono);
+    font-size:16px;
+    color:var(--p-chapter);
+  }
+  .empty strong{display:block;margin-bottom:6px;font-family:var(--serif);font-size:16px;color:var(--paper-ink)}
+  .empty p{margin:0 0 15px;font-size:11px;line-height:1.7}
+  .link-btn{
+    padding:6px 12px;
+    border:1px solid rgba(37,40,32,.4);
+    border-radius:3px;
+    background:transparent;
+    color:var(--paper-ink);
+    font-size:10.5px;font-weight:600;
+  }
+  .link-btn:hover{background:var(--paper-ink);color:var(--paper)}
+  .sheet-foot{
+    flex:none;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 18px 14px 30px;
+    border-top:1px solid var(--paper-line);
+    background:rgba(226,215,193,.65);
+  }
+  .export-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .export-copy strong{
+    font-size:11px;font-weight:600;
+    letter-spacing:.015em;
+    color:var(--paper-ink);
+    white-space:nowrap;
+  }
+  .export-btn{
+    flex:none;
+    height:38px;
+    padding:0 12px 0 13px;
+    display:inline-flex;align-items:center;gap:8px;
+    border:0;border-radius:3px;
+    background:var(--paper-ink);
+    color:#f4ebd8;
+    font-size:11.5px;font-weight:600;
+    letter-spacing:.025em;
+    white-space:nowrap;
+    box-shadow:0 2px 0 rgba(15,18,13,.22),0 7px 15px rgba(35,40,32,.14);
+    transition:transform .15s,background .15s,box-shadow .15s;
+  }
+  .export-btn svg{width:14px;height:14px;fill:none;stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .export-btn:hover{background:#9d4824;transform:translateY(-1px);box-shadow:0 3px 0 rgba(15,18,13,.18),0 9px 18px rgba(35,40,32,.18)}
+  .export-btn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(15,18,13,.22)}
+
+  /* ───────────── Export modal ───────────── */
+  .modal{
+    position:fixed;inset:0;z-index:100;
+    padding:24px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(5,8,6,.74);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    opacity:0;visibility:hidden;
+    transition:opacity .22s,visibility .22s;
+  }
+  .modal.is-open{opacity:1;visibility:visible}
+  .export-card{
+    width:min(860px,94vw);
+    max-height:89vh;
+    display:flex;flex-direction:column;
+    color:var(--paper-ink);
+    background:#eee5d3;
+    border:1px solid #d3c6ad;
+    border-radius:6px;
+    box-shadow:0 36px 95px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.62);
+    transform:translateY(14px) scale(.985);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+    overflow:hidden;
+  }
+  .modal.is-open .export-card{transform:none}
+  .export-head{
+    flex:none;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
+    padding:23px 28px 15px;
+  }
+  .export-head h2{
+    margin:6px 0 0;
+    font-family:var(--serif);
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:.025em;
+    line-height:1.2;
+  }
+  .modal-close{
+    flex:none;width:34px;height:34px;padding:0;
+    display:grid;place-items:center;
+    border:1px solid rgba(37,40,32,.26);
+    border-radius:3px;
+    background:rgba(255,255,255,.18);
+    color:var(--paper-muted);
+    font-family:var(--mono);
+    font-size:17px;line-height:1;
+  }
+  .modal-close:hover{background:var(--paper-ink);color:var(--paper);border-color:var(--paper-ink)}
+  .export-toolbar{
+    flex:none;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:0 28px 12px;
+  }
+  .export-tabs{display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--paper-line);align-self:flex-end}
+  .exp-tab{
+    position:relative;top:1px;
+    padding:8px 1px 8px;
+    border:0;border-bottom:2px solid transparent;
+    background:transparent;
+    color:var(--paper-muted);
+    font-family:var(--mono);
+    font-size:10.5px;font-weight:700;
+    letter-spacing:.07em;
+    transition:.16s;
+  }
+  .exp-tab:hover{color:var(--paper-ink)}
+  .exp-tab.is-active{color:var(--paper-ink);border-bottom-color:var(--p-chapter)}
+  .export-actions{display:flex;align-items:center;gap:7px}
+  .mini-btn{
+    height:31px;padding:0 11px;
+    border:1px solid rgba(37,40,32,.34);
+    border-radius:3px;
+    background:rgba(255,255,255,.17);
+    color:var(--paper-ink);
+    font-size:10.5px;font-weight:600;
+    white-space:nowrap;
+    transition:.15s;
+  }
+  .mini-btn:hover{background:var(--paper-ink);color:var(--paper);border-color:var(--paper-ink)}
+  .mini-btn.primary{background:var(--p-chapter);color:#fff2df;border-color:var(--p-chapter)}
+  .mini-btn.primary:hover{background:#853a1c;border-color:#853a1c}
+  .export-facts{
+    flex:none;
+    margin:0 28px 10px;
+    padding:8px 11px;
+    display:flex;flex-wrap:wrap;gap:6px 16px;
+    border:1px dashed rgba(37,40,32,.24);
+    border-radius:3px;
+    background:rgba(255,251,240,.28);
+    font-family:var(--mono);
+    font-size:8.5px;
+    letter-spacing:.035em;
+    color:var(--paper-muted);
+  }
+  .export-facts b{color:var(--paper-ink);font-weight:700}
+  .export-preview{
+    flex:1;min-height:260px;max-height:46vh;
+    margin:0 28px;
+    padding:18px 20px;
+    border:1px solid #283129;
+    border-radius:4px;
+    background:#121814;
+    color:#e8dfcc;
+    font-family:var(--mono);
+    font-size:11.7px;
+    line-height:1.78;
+    white-space:pre-wrap;
+    word-break:break-word;
+    overflow:auto;
+    tab-size:2;
+    scrollbar-width:thin;
+    scrollbar-color:#4a574b transparent;
+    box-shadow:inset 0 2px 12px rgba(0,0,0,.32);
+  }
+  .export-preview::selection{background:rgba(244,162,89,.32)}
+  .export-preview::-webkit-scrollbar{width:7px;height:7px}
+  .export-preview::-webkit-scrollbar-thumb{background:#3d493f;border-radius:5px}
+  .export-foot{
+    flex:none;
+    display:flex;justify-content:space-between;align-items:center;gap:15px;
+    padding:13px 28px 19px;
+    font-size:9.5px;
+    letter-spacing:.025em;
+    color:var(--paper-muted);
+  }
+  .export-foot .local-stamp{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--p-noise);white-space:nowrap}
+
+  /* ───────────── Toast ───────────── */
+  .toast{
+    position:fixed;left:50%;bottom:26px;z-index:220;
+    max-width:calc(100vw - 32px);
+    display:flex;align-items:center;gap:14px;
+    padding:10px 13px 10px 15px;
+    border:1px solid #3b463d;
+    border-radius:4px;
+    background:#1a211c;
+    color:var(--cream);
+    font-size:11.5px;
+    letter-spacing:.025em;
+    box-shadow:0 14px 38px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.045);
+    opacity:0;pointer-events:none;
+    transform:translate(-50%,14px);
+    transition:opacity .22s,transform .22s;
+  }
+  .toast.is-visible{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .toast button{
+    flex:none;border:0;background:none;padding:2px 2px;
+    color:var(--amber);
+    font-weight:700;
+    font-size:11px;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .toast button:hover{color:var(--amber-soft)}
+
+  /* ───────────── Responsive ───────────── */
+  @media (max-width:1320px){
+    .topbar-inner{padding:0 18px;gap:18px}
+    .top-spec{display:none}
+    .session-title{display:none}
+    .workspace{padding-left:16px;padding-right:16px;gap:12px}
+    .transport{padding-left:14px;padding-right:14px}
+    .speed-opts button{padding-left:5px;padding-right:5px}
+    .shortcut-strip{gap:6px 10px;font-size:9px}
+  }
+  @media (max-width:1180px){
+    .transport-main{grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
+    .speed-block{grid-column:1/-1;justify-self:stretch;flex-direction:row;align-items:center;justify-content:space-between}
+    .time-now{font-size:38px}
+    .controls{gap:6px}
+    .shuttle{width:42px;height:48px}
+    .play-btn{width:58px;height:58px}
+    .shortcut-strip span:nth-child(5){display:none}
+  }
+  @media (max-width:1040px){
+    html,body{height:auto;overflow:auto}
+    .app{height:auto;min-height:100vh;min-height:0;overflow:visible}
+    .topbar{height:auto}
+    .topbar-inner{min-height:64px;flex-wrap:wrap;padding:12px 16px;gap:9px 16px}
+    .session-tab{order:3;flex-basis:100%;height:auto;padding-left:0;border-left:0;border-top:1px solid var(--line-soft);padding-top:9px}
+    .workspace{display:flex;flex-direction:column;min-height:0;padding:14px}
+    .rail{overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px}
+    .session-intro{grid-column:1/-1}
+    .specs{display:none}
+    .center{min-height:650px}
+    .wave-panel{min-height:450px}
+    .sheet{height:560px;flex:none}
+  }
+  @media (max-width:680px){
+    .top-meta{margin-left:0}
+    .brand-name{font-size:15px}
+    .rail{display:flex;flex-direction:column;align-items:stretch}
+    .instrument{width:100%}
+    .wave-foot{padding-left:10px;padding-right:10px}
+    .range-row{height:auto;flex-wrap:wrap}
+    .range-length{flex-basis:100%;order:6;margin-left:0}
+    .zoom-row{height:auto;flex-wrap:wrap}
+    .overview-box{width:100%}
+    .zoom-controls{flex-basis:100%}
+    .transport-main{grid-template-columns:1fr;justify-items:center;text-align:center}
+    .timecode{align-items:center}
+    .time-sub{justify-content:center}
+    .speed-block{justify-content:center;flex-wrap:wrap}
+    .shortcut-strip{justify-content:center}
+    .panel-head{padding:0 11px}
+    .head-chips .ghost-chip:first-child{display:none}
+    .sheet-head{flex-direction:column;align-items:stretch;gap:10px}
+    .add-btn{align-self:flex-start}
+    .sheet-foot{flex-direction:column;align-items:stretch;gap:10px}
+    .export-btn{justify-content:center}
+    .export-head{padding:18px 18px 12px}
+    .export-toolbar{flex-direction:column;align-items:stretch;padding:0 18px 12px}
+    .export-tabs{align-self:flex-start}
+    .export-actions{justify-content:flex-start;flex-wrap:wrap}
+    .export-facts{margin-left:18px;margin-right:18px}
+    .export-preview{margin-left:18px;margin-right:18px;min-height:220px}
+    .export-foot{padding:12px 18px 16px;flex-direction:column;align-items:flex-start;gap:7px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="safelight" aria-hidden="true"></div>
+        <div>
+          <div class="brand-name">SONIC DARKROOM</div>
+          <div class="brand-sub">声波暗房 · 播客响度审听台</div>
+        </div>
+      </div>
+      <div class="session-tab" aria-label="当前节目">
+        <span class="session-tag">IN SESSION</span>
+        <span class="session-show">夜航船</span>
+        <span class="session-slash">/</span>
+        <span class="session-no">EP. 047</span>
+        <span class="session-title">今晚，把通知关掉。</span>
+      </div>
+      <div class="top-meta">
+        <div class="engine-pill" id="enginePill"><i id="engineLed"></i><span id="engineStatus">合成器待命</span></div>
+        <span class="top-spec">LOCAL SYNTH · 90.0 SEC</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: editorial identity + loudness instrument -->
+    <aside class="rail" aria-label="节目信息与响度监测">
+      <section class="session-intro">
+        <div class="micro-row"><span>EPISODE FILE</span><span>NO. 047 — ROUGH MIX</span></div>
+        <h1>今晚，<br>把通知关掉<span class="orange-dot">。</span></h1>
+        <p class="session-desc">《夜航船》｜一档关于城市生活与内心节律的独立播客。90 秒双人对谈样带，等待最后一次耳朵的校准。</p>
+        <div class="host-row">
+          <span class="host"><i class="dot dot-a"></i>阿岚 <em>A / 左</em></span>
+          <span class="host"><i class="dot dot-b"></i>周野 <em>B / 右</em></span>
+        </div>
+      </section>
+
+      <section class="instrument" aria-label="响度监测仪">
+        <i class="screw s-tl"></i><i class="screw s-tr"></i><i class="screw s-bl"></i><i class="screw s-br"></i>
+        <div class="inst-head">
+          <span>LOUDNESS / TRUE PEAK</span>
+          <span class="inst-mode"><i></i>双声道监测</span>
+        </div>
+        <div class="lufs-hero">
+          <div class="lufs-number" id="lufsBig">−16.0</div>
+          <div class="lufs-meta">
+            <span class="lufs-unit">LUFS</span>
+            <span id="lufsKind">TARGET · 目标</span>
+          </div>
+        </div>
+        <div class="lufs-ruler" aria-hidden="true">
+          <div class="ruler-track">
+            <b class="target-pin"></b>
+            <i id="lufsPointer"></i>
+          </div>
+          <div class="ruler-labels"><span>−24</span><span>−20</span><span class="tgt">−16</span><span>−12</span><span>−8</span></div>
+        </div>
+        <div class="meter-cluster">
+          <div class="meter-group">
+            <div class="meter-bars">
+              <div class="ch">
+                <div class="slot"><div class="fill" id="barL"></div><div class="lufs-mark" id="lufsMarkL"></div><div class="hold" id="holdL"></div></div>
+                <span>L</span>
+              </div>
+              <div class="ch">
+                <div class="slot"><div class="fill" id="barR"></div><div class="lufs-mark" id="lufsMarkR"></div><div class="hold" id="holdR"></div></div>
+                <span>R</span>
+              </div>
+            </div>
+            <div class="db-scale" aria-hidden="true">
+              <span style="top:0%">+3</span>
+              <span style="top:5.9%">0</span>
+              <span style="top:17.6%">−6</span>
+              <span style="top:29.4%">−12</span>
+              <span style="top:52.9%">−24</span>
+              <span style="top:76.5%">−36</span>
+              <span style="top:100%">−48</span>
+            </div>
+          </div>
+          <div class="meter-stats">
+            <div class="stat hot"><span>SHORT-TERM</span><strong><span id="lufsS">—</span><small>LUFS</small></strong></div>
+            <div class="stat hot"><span>INTEGRATED</span><strong><span id="lufsI">—</span><small>LUFS</small></strong></div>
+            <div class="stat rule-top"><span>TRUE PEAK · L</span><strong><span id="tpL">−∞</span><small>dB</small></strong></div>
+            <div class="stat"><span>TRUE PEAK · R</span><strong><span id="tpR">−∞</span><small>dB</small></strong></div>
+            <div class="clip-state" id="clipState"><i id="clipLed"></i><span id="clipLabel">STANDBY · 等待审听</span></div>
+          </div>
+        </div>
+        <div class="inst-foot">
+          <span>目标 <b>−16.0 LUFS-I</b></span>
+          <span>峰值上限 <b>−1.0 dBTP</b></span>
+        </div>
+      </section>
+
+      <section class="specs" aria-label="声音合成参数">
+        <div class="specs-title"><span>SYNTHESIS SHEET</span><span>实时程序化母带</span></div>
+        <dl>
+          <div><dt>VOICE A · 阿岚</dt><dd>FORMANT · 208 Hz · L−3dB</dd></div>
+          <div><dt>VOICE B · 周野</dt><dd>FORMANT · 116 Hz · R−3dB</dd></div>
+          <div><dt>SYNTH ENGINE</dt><dd>44.1 kHz · PCM · 90.0 s</dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- Center: waveform stage + transport -->
+    <section class="center">
+      <section class="wave-panel" id="wavePanel">
+        <header class="panel-head">
+          <div class="panel-title">
+            <span class="live-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <div>
+              <h2>母带波形</h2>
+              <small>AUDITION MASTER · 审听视图</small>
+            </div>
+          </div>
+          <div class="head-chips" aria-hidden="true">
+            <span class="ghost-chip">STEREO</span>
+            <span class="ghost-chip">44.1 kHz</span>
+            <span class="ghost-chip accent">ROUGH CUT</span>
+          </div>
+        </header>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="waveCanvas" aria-label="90 秒播客波形时间轴，点击或拖拽跳转播放头"></canvas>
+        </div>
+        <footer class="wave-foot">
+          <div class="range-row">
+            <span class="micro-label">CLIP RANGE / 审听区间</span>
+            <button type="button" class="range-pill in" id="setInBtn" title="在播放头设置入点（快捷键 [）"><kbd>[</kbd><span>入点</span><b id="inVal">--:--.-</b></button>
+            <button type="button" class="range-pill out" id="setOutBtn" title="在播放头设置出点（快捷键 ]）"><kbd>]</kbd><span>出点</span><b id="outVal">--:--.-</b></button>
+            <span class="range-length" id="rangeLen">尚未设定 · 按 [ 与 ] 截取</span>
+            <button type="button" class="range-clear" id="clearRangeBtn" title="清除入点与出点" hidden>清除</button>
+          </div>
+          <div class="zoom-row">
+            <div class="overview-box" id="overviewBox" title="拖拽平移当前视图">
+              <canvas id="overviewCanvas" aria-label="波形全局缩略图，可拖拽平移"></canvas>
+            </div>
+            <div class="zoom-controls">
+              <span class="micro-label">ZOOM / 缩放</span>
+              <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="缩小波形">−</button>
+              <input type="range" id="zoomSlider" min="1" max="6" step="0.05" value="1" aria-label="波形缩放">
+              <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="放大波形">+</button>
+              <output id="zoomValue">1.0×</output>
+              <button type="button" class="fit-btn" id="zoomFitBtn" title="适应全长">FIT</button>
+            </div>
+          </div>
+        </footer>
+      </section>
+
+      <section class="transport" aria-label="播放控制">
+        <div class="transport-main">
+          <div class="timecode">
+            <span class="micro-label">TIMECODE / 播放头</span>
+            <div class="time-now" id="timeNow">00:00.0</div>
+            <div class="time-sub">
+              <span class="time-total">/ 01:30.0</span>
+              <span class="chapter-now" id="chapterNow">开场｜今晚把通知关掉</span>
+            </div>
+          </div>
+          <div class="controls">
+            <button type="button" class="shuttle" id="jBtn" title="倒带 5 秒（J）"><span class="keycap">J</span><small>−5s</small></button>
+            <button type="button" class="play-btn" id="playBtn" title="播放 / 暂停（Space）" aria-label="播放">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.4" y="5" width="4.1" height="14" rx="1"/><rect x="13.5" y="5" width="4.1" height="14" rx="1"/></svg>
+              <span class="loading-ring" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="shuttle" id="lBtn" title="播放 / 前进 5 秒（L）"><span class="keycap">L</span><small>+5s</small></button>
+            <button type="button" class="loop-btn is-on" id="loopBtn" title="区间循环开关" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/></svg>
+              <span>LOOP</span>
+            </button>
+          </div>
+          <div class="speed-block">
+            <span class="micro-label">PLAYBACK RATE / 倍速</span>
+            <div class="speed-opts" id="speedOpts" role="group" aria-label="播放倍速">
+              <button type="button" data-rate="0.75">0.75×</button>
+              <button type="button" data-rate="1" class="is-active">1.0×</button>
+              <button type="button" data-rate="1.25">1.25×</button>
+              <button type="button" data-rate="1.5">1.5×</button>
+              <button type="button" data-rate="2">2.0×</button>
+            </div>
+          </div>
+        </div>
+        <div class="shortcut-strip" aria-label="键盘快捷键">
+          <span><kbd>Space</kbd>播放 / 暂停</span>
+          <span><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd>−5s / 暂停 / 播放·+5s</span>
+          <span><kbd>M</kbd>当前位置打点</span>
+          <span><kbd>[</kbd><kbd>]</kbd>入点 / 出点</span>
+          <span><kbd>⌘/Ctrl</kbd>+ 滚轮缩放波形</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- Right: paper cue sheet -->
+    <aside class="sheet" aria-label="审听打点记录">
+      <header class="sheet-head">
+        <div class="sheet-title-row">
+          <div>
+            <div class="sheet-kicker">CUE SHEET · 审听记录</div>
+            <h2>打点台 <sup id="markCount">05</sup></h2>
+          </div>
+          <button type="button" class="add-btn" id="addBtn" title="在播放头当前位置新增打点（M）">
+            <span class="plus">+</span>新打点<kbd>M</kbd>
+          </button>
+        </div>
+        <p class="sheet-sub">在声音落下处做记号。双击备注直接改，导出时自动整理成章节时间轴。</p>
+      </header>
+
+      <nav class="filter-bar" id="filterBar" aria-label="按分类筛选打点">
+        <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">全部 <span data-count="all">5</span></button>
+        <button type="button" class="filter" data-filter="chapter" aria-pressed="false">章节 <span data-count="chapter">2</span></button>
+        <button type="button" class="filter" data-filter="quote" aria-pressed="false">金句 <span data-count="quote">1</span></button>
+        <button type="button" class="filter" data-filter="mistake" aria-pressed="false">口误 <span data-count="mistake">1</span></button>
+        <button type="button" class="filter" data-filter="noise" aria-pressed="false">底噪 <span data-count="noise">1</span></button>
+      </nav>
+
+      <div class="cue-list" id="cueList" aria-label="审听标记列表"></div>
+
+      <footer class="sheet-foot">
+        <div class="export-copy">
+          <span class="sheet-kicker">SHOWNOTES</span>
+          <strong id="sheetExportSummary">2 个章节 · 5 条打点</strong>
+        </div>
+        <button type="button" class="export-btn" id="exportBtn">
+          <span>生成 Shownotes</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </footer>
+    </aside>
+  </main>
+</div>
+
+<!-- Shownotes export modal -->
+<div class="modal" id="exportModal" aria-hidden="true">
+  <section class="export-card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <header class="export-head">
+      <div>
+        <div class="sheet-kicker">SHOWNOTES GENERATOR · 发布校样</div>
+        <h2 id="exportTitle">Shownotes 章节时间轴</h2>
+      </div>
+      <button type="button" class="modal-close" id="closeExportBtn" aria-label="关闭导出预览">✕</button>
+    </header>
+    <div class="export-toolbar">
+      <div class="export-tabs" id="exportTabs" role="tablist" aria-label="导出格式">
+        <button type="button" class="exp-tab is-active" data-format="md" role="tab" aria-selected="true">MARKDOWN</button>
+        <button type="button" class="exp-tab" data-format="json" role="tab" aria-selected="false">JSON</button>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="mini-btn" id="copyExportBtn">复制文本</button>
+        <button type="button" class="mini-btn primary" id="downloadExportBtn">下载 .md</button>
+      </div>
+    </div>
+    <div class="export-facts" id="exportFacts"></div>
+    <pre class="export-preview" id="exportPreview" tabindex="0"></pre>
+    <footer class="export-foot">
+      <span>当前打点实时整理 · 未发布前可继续返回修改，再重新生成。</span>
+      <span class="local-stamp">LOCAL EXPORT · NO CLOUD</span>
+    </footer>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════════
+     Constants & helpers
+     ════════════════════════════════════════════════════════════════ */
+  const TOTAL = 90;
+  const SR = 44100;
+  const TAU = Math.PI * 2;
+  const TARGET = -16.0;
+  const BINS = 5400;
+  const MONO_STACK = '"SFMono-Regular","SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
+
+  const TYPE_META = {
+    chapter: { label:'章节切点', short:'章节', color:'#f4a259', rgb:'244,162,89' },
+    quote:   { label:'金句保留', short:'金句', color:'#efd58a', rgb:'239,213,138' },
+    mistake: { label:'口误待剪', short:'口误', color:'#ef7058', rgb:'239,112,88' },
+    noise:   { label:'底噪修复', short:'底噪', color:'#83c7bb', rgb:'131,199,187' }
+  };
+
+  const SEGMENTS = [
+    { start:0,     end:14,    speaker:'A', lead:1.12, tail:0.25 },
+    { start:14,    end:25.4,  speaker:'B', lead:0.26, limit:23.92 },
+    { start:25.4,  end:34.2,  speaker:'A', lead:0.34 },
+    { start:34.2,  end:44,    speaker:'B', lead:0.24 },
+    { start:44,    end:50.8,  speaker:'A', lead:0.22, tail:0.21 },
+    { start:50.8,  end:62.2,  speaker:'B', lead:0.48 },
+    { start:62.2,  end:71.5,  speaker:'A', lead:0.22 },
+    { start:71.5,  end:82.3,  speaker:'B', lead:0.22 },
+    { start:82.3,  end:90,    speaker:'A', lead:0.22, tail:1.0 }
+  ];
+
+  const VOWELS = {
+    a:   [[880,840],[1440,1360],[2820,2760]],
+    e:   [[560,510],[2050,2220],[2900,2880]],
+    i:   [[350,325],[2420,2560],[3220,3240]],
+    o:   [[570,515],[1010,880],[2790,2760]],
+    u:   [[395,355],[930,850],[2680,2660]],
+    ai:  [[830,370],[1440,2340],[2820,3040]],
+    ao:  [[820,515],[1400,900],[2790,2740]],
+    ei:  [[565,340],[1950,2420],[2900,3110]],
+    'ə': [[600,545],[1460,1360],[2780,2760]]
+  };
+
+  const $ = id => document.getElementById(id);
+
+  const dom = {
+    enginePill:$('enginePill'), engineStatus:$('engineStatus'),
+    lufsBig:$('lufsBig'), lufsKind:$('lufsKind'), lufsPointer:$('lufsPointer'),
+    barL:$('barL'), barR:$('barR'), holdL:$('holdL'), holdR:$('holdR'),
+    lufsMarkL:$('lufsMarkL'), lufsMarkR:$('lufsMarkR'),
+    lufsS:$('lufsS'), lufsI:$('lufsI'), tpL:$('tpL'), tpR:$('tpR'),
+    clipState:$('clipState'), clipLabel:$('clipLabel'),
+    wavePanel:$('wavePanel'), waveCanvas:$('waveCanvas'), overviewCanvas:$('overviewCanvas'),
+    canvasWrap:$('canvasWrap'), overviewBox:$('overviewBox'),
+    setInBtn:$('setInBtn'), setOutBtn:$('setOutBtn'), inVal:$('inVal'), outVal:$('outVal'),
+    rangeLen:$('rangeLen'), clearRangeBtn:$('clearRangeBtn'),
+    zoomOutBtn:$('zoomOutBtn'), zoomSlider:$('zoomSlider'), zoomInBtn:$('zoomInBtn'),
+    zoomValue:$('zoomValue'), zoomFitBtn:$('zoomFitBtn'),
+    timeNow:$('timeNow'), chapterNow:$('chapterNow'), playBtn:$('playBtn'),
+    jBtn:$('jBtn'), lBtn:$('lBtn'), loopBtn:$('loopBtn'), speedOpts:$('speedOpts'),
+    addBtn:$('addBtn'), markCount:$('markCount'), filterBar:$('filterBar'), cueList:$('cueList'),
+    sheetExportSummary:$('sheetExportSummary'), exportBtn:$('exportBtn'),
+    exportModal:$('exportModal'), closeExportBtn:$('closeExportBtn'), exportTabs:$('exportTabs'),
+    copyExportBtn:$('copyExportBtn'), downloadExportBtn:$('downloadExportBtn'),
+    exportFacts:$('exportFacts'), exportPreview:$('exportPreview'),
+    toast:$('toast')
+  };
+
+  const state = {
+    markers: [
+      { id:1, time:0, type:'chapter', note:'开场｜今晚把通知关掉：先让手机翻个面，今晚不聊效率，只聊声音。' },
+      { id:2, time:9.6, type:'quote', note:'阿岚：安静不是没有声音，是不用随时回应。' },
+      { id:3, time:24.55, type:'mistake', note:'周野把「听众来信」说成「听众来劲」，还笑场接了半句；剪掉口误，保留后面的笑。' },
+      { id:4, time:38.25, type:'noise', note:'空调低频突然抬高约 1.8 秒，建议 80 Hz 以下小幅衰减，再补一层房间底噪。' },
+      { id:5, time:50.8, type:'chapter', note:'换章｜把周末还给自己：三个不打卡的小练习。' }
+    ],
+    nextId: 6,
+    filter: 'all',
+    editingId: null,
+    selectedId: null,
+    lastType: 'quote',
+    playing: false,
+    _starting: false,
+    rate: 1,
+    position: 0,
+    startOffset: 0,
+    startCtx: 0,
+    token: 0,
+    source: null,
+    ended: false,
+    hasPlayed: false,
+    loopRange: true,
+    loopArmed: false,
+    inPoint: null,
+    outPoint: null,
+    rangeActive: false,
+    zoom: 1,
+    viewDuration: TOTAL,
+    viewStart: 0,
+    peaks: null,
+    atoms: [],
+    breaths: [],
+    pcm: null,
+    program: null,
+    scrubbing: false,
+    scrubResume: false,
+    hoverTime: null,
+    overviewDrag: false,
+    modalOpen: false,
+    modalFormat: 'md',
+    meter: {
+      m:null, s:null, emaS:null, tpL:null, tpR:null,
+      peakL:-72, peakR:-72, holdL:-72, holdR:-72,
+      holdUntilL:0, holdUntilR:0, mChL:null, mChR:null, clipUntil:0
+    },
+    meterTail: 0,
+    lastMeterAt: 0,
+    _timeText: '',
+    _chapterText: '',
+    nowMarkerId: undefined,
+    chapterText: ''
+  };
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  function pad2(n){ return n < 10 ? '0' + n : String(n); }
+
+  function fmtTime(t, dec = 1){
+    t = clamp(Number(t) || 0, 0, TOTAL);
+    if (dec === 0){
+      const s = Math.floor(t + 1e-7);
+      return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+    }
+    const scale = Math.pow(10, dec);
+    const total = Math.min(TOTAL, Math.round(t * scale) / scale);
+    const m = Math.floor(total / 60);
+    const s = total - m * 60;
+    return pad2(m) + ':' + s.toFixed(dec).padStart(3, '0');
+  }
+
+  function fmtClockFloor(t){
+    const s = Math.max(0, Math.floor(clamp(t, 0, TOTAL) + 1e-6));
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+
+  function fmtLufs(v){
+    if (v == null || !isFinite(v) || v <= -90) return '—';
+    if (Math.abs(v) < 0.05) return '0.0';
+    return (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1);
+  }
+
+  function fmtTp(v){
+    if (v == null || !isFinite(v) || v <= -69.5) return '−∞';
+    if (Math.abs(v) < 0.05) return '0.0';
+    return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+  }
+
+  function fmtZoom(z){
+    return (Math.round(z * 100) / 100).toFixed(2).replace(/0$/, '') + '×';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function cleanNote(note){
+    return String(note || '').replace(/\s*\n\s*/g, ' ').trim() || '（待补充备注）';
+  }
+
+  function sortedMarkers(){
+    return state.markers.slice().sort((a, b) => a.time - b.time || a.id - b.id);
+  }
+
+  function mulberry32(seed){
+    let a = seed >>> 0;
+    return function(){
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function speakerAt(t){
+    for (let i = 0; i < SEGMENTS.length; i++){
+      const s = SEGMENTS[i];
+      if (t >= s.start && t < s.end) return s.speaker;
+    }
+    return 'A';
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Procedural voice & episode model
+     ════════════════════════════════════════════════════════════════ */
+  function makeAtom(start, dur, speaker, vowel, onset, consKind, p0, p1, amp, vib){
+    const vv = VOWELS[vowel] || VOWELS['ə'];
+    const scale = speaker === 'A' ? 1 : 0.86;
+    const scale3 = speaker === 'A' ? 1 : 0.91;
+    const breath = (onset === 'fricative' && consKind === 'h') ? 0.16 : (0.035 + vib * 0.04);
+    const pan = (speaker === 'A' ? -0.27 : 0.25) + (vib - 0.5) * 0.06;
+    return {
+      start, dur, speaker, vowel, onset, consKind, p0, p1, amp, vib, breath, pan,
+      f1a: vv[0][0] * scale, f1b: vv[0][1] * scale,
+      f2a: vv[1][0] * scale, f2b: vv[1][1] * scale,
+      f3a: vv[2][0] * scale3, f3b: vv[2][1] * scale3
+    };
+  }
+
+  function buildAtoms(){
+    const rng = mulberry32(0x047D1A);
+    const atoms = [];
+    const breaths = [];
+    const vowelNames = ['a','a','e','e','i','o','o','u','ai','ao','ei','ə'];
+    const onsets = ['plosive','fricative','nasal','none','plosive','fricative','glide'];
+    const frics = ['s','s','sh','f','h'];
+    const plos = ['t','k','p'];
+    const pick = arr => arr[Math.floor(rng() * arr.length)];
+
+    for (const seg of SEGMENTS){
+      const isA = seg.speaker === 'A';
+      let t = seg.start + seg.lead;
+      const limit = seg.limit != null ? seg.limit : seg.end - (seg.tail != null ? seg.tail : 0.22);
+      let guard = 0;
+
+      while (t < limit - 0.26 && guard++ < 80){
+        const count = 4 + Math.floor(rng() * 5);
+        const durs = [];
+        let span = 0;
+        for (let j = 0; j < count; j++){
+          let d = (isA ? 0.112 : 0.122) + rng() * 0.082;
+          if (j === count - 1) d += 0.032;
+          if (rng() < 0.16) d *= 0.82;
+          durs.push(d);
+          span += d + 0.016 + rng() * 0.014;
+        }
+        if (t + span > limit + 0.04) break;
+
+        const base = (isA ? 208 : 116) * (0.94 + rng() * 0.12);
+        const decl = (isA ? 0.80 : 0.76) + rng() * 0.085;
+
+        for (let j = 0; j < count; j++){
+          const dur = durs[j];
+          if (t + dur > limit + 0.025) break;
+          const pos = j / Math.max(1, count - 1);
+          const ratio = 1 - (1 - decl) * pos;
+          const stress = rng();
+          let p0 = base * ratio * (0.965 + 0.08 * (1 - pos));
+          if (stress > 0.70) p0 *= 1.085;
+          let p1 = base * (1 - (1 - decl) * Math.min(1, pos + 1 / count)) * (j === count - 1 ? 0.90 : 0.975);
+          if (j === count - 1) p1 = base * decl * 0.90;
+
+          const vowel = pick(vowelNames);
+          let onset;
+          if (j === count - 1) onset = pick(['fricative','nasal','none','glide','fricative']);
+          else if (j === 0) onset = pick(['plosive','fricative','nasal','none','glide']);
+          else onset = pick(onsets);
+
+          const consKind = onset === 'fricative' ? pick(frics) : (onset === 'plosive' ? pick(plos) : '');
+          const amp = (isA ? 0.72 : 0.69) * (0.72 + stress * 0.30) * (j === count - 1 ? 0.90 : 1);
+          atoms.push(makeAtom(t, dur, seg.speaker, vowel, onset, consKind, p0, p1, amp, rng()));
+          t += dur + 0.015 + rng() * 0.014;
+        }
+
+        if (t < limit - 0.1 && rng() < 0.46){
+          breaths.push({
+            start: t + 0.005,
+            dur: 0.18 + rng() * 0.20,
+            amp: 0.065 + rng() * 0.035,
+            speaker: seg.speaker
+          });
+        }
+        t += (0.23 + rng() * 0.31) * (rng() < 0.17 ? 1.42 : 1);
+      }
+    }
+
+    /* Scripted flub, desk bump and self-conscious laugh around 00:24 */
+    atoms.push(makeAtom(24.040, 0.145, 'B', 'e', 'fricative', 'sh', 135, 126, 0.84, 0.20));
+    atoms.push(makeAtom(24.205, 0.135, 'B', 'i', 'plosive',   't',  130, 120, 0.88, 0.52));
+    atoms.push(makeAtom(24.365, 0.190, 'B', 'a', 'fricative', 'f',  126, 104, 0.90, 0.82));
+    atoms.push(makeAtom(24.830, 0.105, 'B', 'e', 'fricative', 'h',  154, 140, 0.58, 0.32));
+    atoms.push(makeAtom(24.975, 0.100, 'B', 'ə', 'fricative', 'h',  166, 147, 0.45, 0.61));
+
+    atoms.sort((a, b) => a.start - b.start);
+    return { atoms, breaths };
+  }
+
+  function buildModelPeaks(atoms, breaths = state.breaths){
+    const arr = new Float32Array(BINS);
+    arr.fill(0.018);
+
+    for (const a of atoms){
+      const b0 = Math.max(0, Math.floor(a.start / TOTAL * BINS));
+      const b1 = Math.min(BINS - 1, Math.floor((a.start + a.dur) / TOTAL * BINS));
+      const cd = a.onset === 'fricative' ? (a.consKind === 'h' ? 0.04 : 0.06) : (a.onset === 'plosive' ? 0.03 : 0);
+      for (let b = b0; b <= b1; b++){
+        const t = (b + 0.5) / BINS * TOTAL;
+        const x = (t - a.start) / a.dur;
+        if (x < 0 || x > 1) continue;
+        let val;
+        if (cd > 0 && x * a.dur < cd){
+          val = a.amp * 0.40;
+        } else {
+          const vx = clamp((x * a.dur - cd) / Math.max(0.03, a.dur - cd), 0, 1);
+          const env = Math.sqrt(Math.max(0, Math.sin(Math.PI * vx)));
+          val = a.amp * 1.20 * env;
+        }
+        if (val > arr[b]) arr[b] = val;
+      }
+    }
+
+    for (const br of breaths){
+      const b0 = Math.floor(br.start / TOTAL * BINS);
+      const b1 = Math.floor((br.start + br.dur) / TOTAL * BINS);
+      for (let b = b0; b <= b1; b++) if (b >= 0 && b < BINS) arr[b] = Math.max(arr[b], 0.10);
+    }
+
+    const addTone = (t0, amp, decay) => {
+      const b0 = Math.max(0, Math.floor(t0 / TOTAL * BINS));
+      const b1 = Math.min(BINS - 1, Math.floor((t0 + decay * 3.5) / TOTAL * BINS));
+      for (let b = b0; b <= b1; b++){
+        const x = (b + 0.5) / BINS * TOTAL - t0;
+        arr[b] = Math.max(arr[b], amp * Math.exp(-x / decay));
+      }
+    };
+    addTone(0.16, 0.18, 0.42);
+    addTone(0.29, 0.15, 0.38);
+    addTone(50.80, 0.19, 0.44);
+    addTone(50.96, 0.15, 0.38);
+    addTone(88.60, 0.15, 0.42);
+    addTone(88.75, 0.12, 0.38);
+
+    for (let b = 0; b < BINS; b++){
+      const t = (b + 0.5) / BINS * TOTAL;
+      if (t >= 38.25 && t <= 40.05){
+        const a = Math.min(1, (t - 38.25) / 0.16);
+        const c = Math.min(1, (40.05 - t) / 0.24);
+        let e = Math.min(a, c);
+        e = e * e * (3 - 2 * e);
+        arr[b] = Math.max(arr[b], 0.025 + 0.16 * e);
+      }
+      for (const pop of [[24.47, 1.0], [67.73, 1.0]]){
+        const x = t - pop[0];
+        if (x >= 0 && x <= 0.25) arr[b] = Math.max(arr[b], pop[1] * Math.exp(-x / 0.07));
+      }
+      arr[b] = Math.min(1, arr[b]);
+    }
+    return arr;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     DSP: formant synthesis, room tone, chimes, clipping peaks
+     ════════════════════════════════════════════════════════════════ */
+  function rbqBandpass(freq, q, sr){
+    const w = TAU * freq / sr;
+    const alpha = Math.sin(w) / (2 * q);
+    const inv = 1 / (1 + alpha);
+    return [alpha * inv, -2 * Math.cos(w) * inv, (1 - alpha) * inv];
+  }
+
+  function kCoeffs(fs){
+    const f0 = 1681.974450955533;
+    const G = 3.999843853973347;
+    const Q = 0.7071752369554196;
+    const K = Math.tan(Math.PI * f0 / fs);
+    const Vh = Math.pow(10, G / 20);
+    const Vb = Math.pow(Vh, 0.4996667741545416);
+    const a0 = 1 + K / Q + K * K;
+    const shelf = {
+      b0: (Vh + Vb * K / Q + K * K) / a0,
+      b1: 2 * (K * K - Vh) / a0,
+      b2: (Vh - Vb * K / Q + K * K) / a0,
+      a1: 2 * (K * K - 1) / a0,
+      a2: (1 - K / Q + K * K) / a0
+    };
+    const f1 = 38.13547087602444;
+    const Q1 = 0.5003270373238773;
+    const K1 = Math.tan(Math.PI * f1 / fs);
+    const a01 = 1 + K1 / Q1 + K1 * K1;
+    const hp = {
+      b0: 1 / a01,
+      b1: -2 / a01,
+      b2: 1 / a01,
+      a1: 2 * (K1 * K1 - 1) / a01,
+      a2: (1 - K1 / Q1 + K1 * K1) / a01
+    };
+    return { shelf, hp };
+  }
+
+  function filterSum(arr, c1, c2){
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    let u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+    let sum = 0;
+    for (let i = 0; i < arr.length; i++){
+      const x = arr[i];
+      const y = c1.b0 * x + c1.b1 * x1 + c1.b2 * x2 - c1.a1 * y1 - c1.a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      const z = c2.b0 * y + c2.b1 * u1 + c2.b2 * u2 - c2.a1 * v1 - c2.a2 * v2;
+      u2 = u1; u1 = y; v2 = v1; v1 = z;
+      sum += z * z;
+    }
+    return sum;
+  }
+
+  function softLimit(v){
+    const a = Math.abs(v);
+    if (a <= 0.76) return v;
+    const y = 0.76 + 0.14 * Math.tanh((a - 0.76) / 0.14);
+    return v < 0 ? -y : y;
+  }
+
+  function synthesizeVoices(atoms){
+    const len = Math.round(SR * TOTAL);
+    const L = new Float32Array(len);
+    const R = new Float32Array(len);
+
+    const TABLE = 2048;
+    const glottal = new Float32Array(TABLE);
+    let mx = 1e-6;
+    for (let i = 0; i < TABLE; i++){
+      const x = i / TABLE;
+      let s = 0;
+      for (let h = 1; h <= 16; h++) s += Math.sin(TAU * h * x) / Math.pow(h, 1.12);
+      glottal[i] = s;
+      if (Math.abs(s) > mx) mx = Math.abs(s);
+    }
+    for (let i = 0; i < TABLE; i++) glottal[i] /= mx;
+
+    const rnd = mulberry32(0x51C0FFEE);
+
+    function addVoice(at){
+      const startIdx = Math.round(at.start * SR);
+      const durSamp = Math.max(64, Math.round(at.dur * SR));
+      let consDur = 0;
+      if (at.onset === 'fricative'){
+        consDur = at.consKind === 'h' ? 0.036 : (at.consKind === 'f' ? 0.052 : 0.060);
+      } else if (at.onset === 'plosive'){
+        consDur = 0.030;
+      }
+      consDur = Math.min(consDur, at.dur * 0.45);
+      const consSamp = Math.round(consDur * SR);
+      const vLen = Math.max(1, durSamp - consSamp);
+
+      const theta = (at.pan + 1) * Math.PI / 4;
+      const gL = Math.cos(theta);
+      const gR = Math.sin(theta);
+
+      let c1 = [0, 0, 0], c2 = [0, 0, 0], c3 = [0, 0, 0];
+      const hx1 = [0, 0, 0], hx2 = [0, 0, 0], hy1 = [0, 0, 0], hy2 = [0, 0, 0];
+      let ph = at.vib;
+      let prevN = 0;
+
+      for (let n = 0; n < durSamp; n++){
+        const i = startIdx + n;
+        if (i >= len) break;
+        const x = n / SR;
+        let val = 0;
+
+        if (n < consSamp){
+          if (at.onset === 'fricative'){
+            const q = n / Math.max(1, consSamp);
+            const raw = rnd() * 2 - 1;
+            const hp = raw - prevN * 0.82;
+            prevN = raw;
+            const env = Math.pow(Math.sin(Math.PI * q), 0.65);
+            const k = at.consKind;
+            if (k === 's') val = hp * 0.098 * env;
+            else if (k === 'sh') val = (hp * 0.058 + raw * 0.060) * env;
+            else if (k === 'f') val = raw * 0.046 * env;
+            else val = (raw * 0.055 + hp * 0.020) * env;
+            val *= at.amp;
+          } else if (at.onset === 'plosive'){
+            const q = x - 0.012;
+            if (q > 0){
+              const raw = rnd() * 2 - 1;
+              const hp = raw - prevN * 0.78;
+              prevN = raw;
+              const burst = Math.exp(-Math.pow((q - 0.004) / 0.007, 2));
+              const amt = at.consKind === 't' ? 0.16 : (at.consKind === 'k' ? 0.12 : 0.09);
+              val = hp * burst * amt * at.amp;
+            }
+          }
+        } else {
+          const vIdx = n - consSamp;
+          const vx = vIdx / Math.max(1, vLen - 1);
+          if ((vIdx & 15) === 0){
+            c1 = rbqBandpass(at.f1a + (at.f1b - at.f1a) * vx, (at.f1a + (at.f1b - at.f1a) * vx) / 90, SR);
+            c2 = rbqBandpass(at.f2a + (at.f2b - at.f2a) * vx, (at.f2a + (at.f2b - at.f2a) * vx) / 110, SR);
+            c3 = rbqBandpass(at.f3a + (at.f3b - at.f3a) * vx, (at.f3a + (at.f3b - at.f3a) * vx) / 160, SR);
+          }
+
+          const f0 = (at.p0 + (at.p1 - at.p0) * vx) * (1 + 0.008 * Math.sin(TAU * (5.1 + at.vib * 1.2) * x + at.vib * TAU));
+          ph += f0 / SR;
+          if (ph >= 1) ph -= 1;
+          const fidx = ph * TABLE;
+          const i0 = fidx | 0;
+          const frac = fidx - i0;
+          const src = glottal[i0] * (1 - frac) + glottal[(i0 + 1) & (TABLE - 1)] * frac + (rnd() * 2 - 1) * at.breath;
+
+          let o = c1[0] * (src - hx2[0]) - c1[1] * hy1[0] - c1[2] * hy2[0];
+          hx2[0] = hx1[0]; hx1[0] = src; hy2[0] = hy1[0]; hy1[0] = o;
+          const o1 = o;
+
+          o = c2[0] * (src - hx2[1]) - c2[1] * hy1[1] - c2[2] * hy2[1];
+          hx2[1] = hx1[1]; hx1[1] = src; hy2[1] = hy1[1]; hy1[1] = o;
+          const o2 = o;
+
+          o = c3[0] * (src - hx2[2]) - c3[1] * hy1[2] - c3[2] * hy2[2];
+          hx2[2] = hx1[2]; hx1[2] = src; hy2[2] = hy1[2]; hy1[2] = o;
+          const o3 = o;
+
+          const env = Math.sqrt(Math.max(0, Math.sin(Math.PI * vx)));
+          val = (o1 + o2 * 0.64 + o3 * 0.35) * env * at.amp;
+        }
+
+        if (val !== 0){
+          L[i] += val * gL;
+          R[i] += val * gR;
+        }
+      }
+    }
+
+    for (const at of atoms) addVoice(at);
+    return { L, R };
+  }
+
+  function addBed(L, R){
+    const rnd = mulberry32(0x0B0E77);
+    let pL = 0, pR = 0;
+    const s0 = 38.25, s1 = 40.05;
+
+    for (let i = 0; i < L.length; i++){
+      const t = i / SR;
+      const wL = rnd() * 2 - 1;
+      const wR = rnd() * 2 - 1;
+      pL += 0.018 * (wL - pL);
+      pR += 0.018 * (wR - pR);
+
+      const hum = 0.00058 * Math.sin(TAU * 50 * t) + 0.00022 * Math.sin(TAU * 100 * t + 0.8) + 0.00007 * Math.sin(TAU * 150 * t + 0.3);
+      let l = pL * 0.017 + hum + (wL - pL) * 0.00042;
+      let r = pR * 0.017 + hum * 0.84 + (wR - pR) * 0.00042;
+
+      if (t >= s0 && t <= s1){
+        const a = Math.min(1, (t - s0) / 0.16);
+        const c = Math.min(1, (s1 - t) / 0.24);
+        let e = Math.min(a, c);
+        e = e * e * (3 - 2 * e);
+        const hl = 0.046 * Math.sin(TAU * 50 * t) + 0.020 * Math.sin(TAU * 100 * t + 0.4) + 0.007 * Math.sin(TAU * 150 * t + 1.1);
+        const hr = 0.046 * Math.sin(TAU * 50 * t + 0.26) + 0.020 * Math.sin(TAU * 100 * t + 0.9) + 0.007 * Math.sin(TAU * 150 * t + 0.7);
+        l += e * (hl + pL * 0.48);
+        r += e * (hr + pR * 0.48);
+      }
+
+      L[i] += l;
+      R[i] += r;
+    }
+  }
+
+  function addBreathEvents(L, R, breaths){
+    const rnd = mulberry32(0x0F1A7E);
+    const co = rbqBandpass(1050, 0.72, SR);
+
+    for (const ev of breaths){
+      const start = Math.round(ev.start * SR);
+      const ns = Math.max(32, Math.round(ev.dur * SR));
+      const theta = ((ev.speaker === 'A' ? -0.25 : 0.23) + 1) * Math.PI / 4;
+      const gL = Math.cos(theta), gR = Math.sin(theta);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+
+      for (let n = 0; n < ns; n++){
+        const i = start + n;
+        if (i >= L.length) break;
+        const q = n / Math.max(1, ns - 1);
+        const env = Math.pow(Math.sin(Math.PI * q), 1.5);
+        const raw = rnd() * 2 - 1;
+        const y = co[0] * (raw - x2) - co[1] * y1 - co[2] * y2;
+        x2 = x1; x1 = raw; y2 = y1; y1 = y;
+        const v = y * env * ev.amp;
+        L[i] += v * gL;
+        R[i] += v * gR;
+      }
+    }
+  }
+
+  function addBell(L, R, t0, freq, amp, pan){
+    const start = Math.round(t0 * SR);
+    const ns = Math.round(2.05 * SR);
+    const theta = (pan + 1) * Math.PI / 4;
+    const gL = Math.cos(theta), gR = Math.sin(theta);
+    const partials = [
+      [1, 1, 1.45],
+      [2.005, 0.22, 0.72],
+      [3.01, 0.075, 0.46],
+      [4.18, 0.03, 0.30]
+    ];
+    const phases = [0, 0, 0, 0];
+
+    for (let n = 0; n < ns; n++){
+      const i = start + n;
+      if (i >= L.length) break;
+      const x = n / SR;
+      const attack = Math.min(1, x / 0.009);
+      const tail = Math.min(1, Math.max(0, (2.05 - x) / 0.16));
+      let s = 0;
+      for (let p = 0; p < partials.length; p++){
+        const h = partials[p];
+        phases[p] += TAU * freq * h[0] / SR;
+        s += h[1] * Math.exp(-x / h[2]) * Math.sin(phases[p]);
+      }
+      const v = s * amp * attack * tail;
+      L[i] += v * gL;
+      R[i] += v * gR;
+    }
+  }
+
+  function addChimes(L, R){
+    addBell(L, R, 0.16, 523.25, 0.15, -0.12);
+    addBell(L, R, 0.29, 783.99, 0.105, 0.15);
+    addBell(L, R, 50.80, 392.00, 0.15, -0.10);
+    addBell(L, R, 50.96, 587.33, 0.11, 0.14);
+    addBell(L, R, 88.60, 523.25, 0.105, -0.10);
+    addBell(L, R, 88.75, 783.99, 0.08, 0.12);
+  }
+
+  function addPop(L, R, t0, peak){
+    const start = Math.round(t0 * SR);
+    const ns = Math.round(0.32 * SR);
+    const xPeak = 0.0065;
+    const mid = Math.min(L.length - 1, start + Math.round(xPeak * SR));
+    const dir = (L[mid] + R[mid]) >= 0 ? 1 : -1;
+
+    const phPeak = TAU * (46 * xPeak + 3.6 * (1 - Math.exp(-xPeak / 0.05)));
+    const ph0 = Math.PI / 2 - phPeak;
+    const dPeak = Math.exp(-xPeak / 0.07);
+    const gain = 0.99;
+    const rnd = mulberry32(0x900D + Math.round(t0 * 100));
+    let ph = 0;
+
+    for (let n = 0; n < ns; n++){
+      const i = start + n;
+      if (i >= L.length) break;
+      const x = n / SR;
+      const f = 46 + 72 * Math.exp(-x / 0.05);
+      ph += TAU * f / SR;
+      const d = Math.exp(-x / 0.07);
+      const osc = Math.sin(ph + ph0);
+      let v = dir * (peak / dPeak) * d * osc * gain;
+
+      if (x < 0.032){
+        const raw = rnd() * 2 - 1;
+        v += dir * raw * Math.exp(-x / 0.0045) * peak * 0.11 * gain;
+      }
+
+      L[i] += v;
+      R[i] += v;
+    }
+  }
+
+  function blockEnergiesChannel(arr, c1, c2, blockLen, hop){
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    let u1 = 0, u2 = 0, v1 = 0, v2 = 0;
+    const ring = new Float64Array(blockLen);
+    let ptr = 0;
+    let sum = 0;
+    let count = 0;
+    const out = [];
+
+    for (let i = 0; i < arr.length; i++){
+      const x = arr[i];
+      const y = c1.b0 * x + c1.b1 * x1 + c1.b2 * x2 - c1.a1 * y1 - c1.a2 * y2;
+      x2 = x1; x1 = x; y2 = y1; y1 = y;
+      const z = c2.b0 * y + c2.b1 * u1 + c2.b2 * u2 - c2.a1 * v1 - c2.a2 * v2;
+      u2 = u1; u1 = y; v2 = v1; v1 = z;
+
+      const sq = z * z;
+      sum += sq - ring[ptr];
+      ring[ptr] = sq;
+      ptr++;
+      if (ptr === blockLen) ptr = 0;
+      count++;
+
+      if (count >= blockLen && ((count - blockLen) % hop === 0)){
+        out.push(Math.max(0, sum) / blockLen);
+      }
+    }
+    return out;
+  }
+
+  function analyzeProgram(L, R, sr){
+    const { shelf, hp } = kCoeffs(sr);
+    const blockLen = Math.round(0.4 * sr);
+    const hop = Math.round(0.1 * sr);
+    const eL = blockEnergiesChannel(L, shelf, hp, blockLen, hop);
+    const eR = blockEnergiesChannel(R, shelf, hp, blockLen, hop);
+    const n = Math.min(eL.length, eR.length);
+    const energies = new Array(n);
+    for (let i = 0; i < n; i++) energies[i] = eL[i] + eR[i];
+
+    const absThresh = Math.pow(10, (-70 + 0.691) / 10);
+    const absBlocks = energies.filter(e => e >= absThresh && isFinite(e));
+    let lufs = -Infinity;
+    let gatedCount = 0;
+
+    if (absBlocks.length){
+      let sumAbs = 0;
+      for (const e of absBlocks) sumAbs += e;
+      const relThresh = (sumAbs / absBlocks.length) * 0.1;
+      let sumGated = 0;
+      for (const e of absBlocks){
+        if (e >= relThresh){
+          sumGated += e;
+          gatedCount++;
+        }
+      }
+      if (gatedCount > 0) lufs = -0.691 + 10 * Math.log10(sumGated / gatedCount);
+    }
+    return { lufs, blocks: gatedCount };
+  }
+
+  function oversampledPeak(arr){
+    const n = arr.length;
+    if (n < 4){
+      let p = 0;
+      for (let i = 0; i < n; i++) if (Math.abs(arr[i]) > p) p = Math.abs(arr[i]);
+      return p;
+    }
+    let samplePeak = 0;
+    for (let i = 0; i < n; i++){
+      const v = Math.abs(arr[i]);
+      if (v > samplePeak) samplePeak = v;
+    }
+    if (samplePeak < 1e-6) return samplePeak;
+    const th = samplePeak * 0.72;
+    let peak = samplePeak;
+
+    for (let i = 1; i < n - 2; i++){
+      const y0 = arr[i - 1], y1 = arr[i], y2 = arr[i + 1], y3 = arr[i + 2];
+      if (Math.abs(y0) < th && Math.abs(y1) < th && Math.abs(y2) < th && Math.abs(y3) < th) continue;
+      const a0 = -0.5 * y0 + 1.5 * y1 - 1.5 * y2 + 0.5 * y3;
+      const a1 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3;
+      const a2 = -0.5 * y0 + 0.5 * y2;
+      const a3 = y1;
+      let v = ((a0 * 0.25 + a1) * 0.25 + a2) * 0.25 + a3;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+      v = ((a0 * 0.5 + a1) * 0.5 + a2) * 0.5 + a3;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+      v = ((a0 * 0.75 + a1) * 0.75 + a2) * 0.75 + a3;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    return peak;
+  }
+
+  function extractPeaks(L, R){
+    const raw = new Float32Array(BINS);
+    const n = L.length;
+    for (let i = 0; i < n; i++){
+      const b = Math.min(BINS - 1, Math.floor(i * BINS / n));
+      const v = Math.abs(L[i]);
+      const w = Math.abs(R[i]);
+      const m = w > v ? w : v;
+      if (m > raw[b]) raw[b] = m;
+    }
+
+    const clean = [];
+    for (let b = 0; b < BINS; b++){
+      const t = (b + 0.5) * TOTAL / BINS;
+      const isPop = (t >= 24.40 && t <= 24.80) || (t >= 67.66 && t <= 68.06);
+      if (!isPop) clean.push(raw[b]);
+    }
+    clean.sort((a, b) => a - b);
+    const ref = clean[Math.floor(clean.length * 0.985)] || clean[clean.length - 1] || 0.1;
+    const scale = 0.86 / Math.max(ref, 0.03);
+    for (let b = 0; b < BINS; b++) raw[b] = Math.min(1, raw[b] * scale);
+    return raw;
+  }
+
+  function preparePCM(){
+    if (state.pcm && state.pcm.ready) return state.pcm;
+    const t0 = performance.now();
+
+    const { L, R } = synthesizeVoices(state.atoms);
+    const coeff = kCoeffs(SR);
+    const rawEnergy = (filterSum(L, coeff.shelf, coeff.hp) + filterSum(R, coeff.shelf, coeff.hp)) / L.length;
+    const desired = Math.pow(10, (-16.75 + 0.691) / 10);
+    const gain = Math.sqrt(desired / Math.max(rawEnergy, 1e-12));
+
+    for (let i = 0; i < L.length; i++){
+      L[i] = softLimit(L[i] * gain);
+      R[i] = softLimit(R[i] * gain);
+    }
+
+    addBed(L, R);
+    addBreathEvents(L, R, state.breaths);
+    addChimes(L, R);
+    addPop(L, R, 24.47, 1.04);
+    addPop(L, R, 67.73, 1.05);
+
+    for (let i = 0; i < L.length; i++){
+      L[i] = clamp(L[i], -1.35, 1.35);
+      R[i] = clamp(R[i], -1.35, 1.35);
+    }
+
+    const fadeN = Math.round(0.06 * SR);
+    for (let i = 0; i < fadeN; i++){
+      const g = (fadeN - i) / fadeN;
+      const k = L.length - 1 - i;
+      L[k] *= g;
+      R[k] *= g;
+    }
+
+    const stats = analyzeProgram(L, R, SR);
+    const tpL = oversampledPeak(L);
+    const tpR = oversampledPeak(R);
+    stats.truePeak = 20 * Math.log10(Math.max(1e-8, tpL, tpR));
+    stats.renderMs = performance.now() - t0;
+
+    const peaks = extractPeaks(L, R);
+    const pcm = { L, R, sr: SR, ready: true, peaks, stats };
+    state.pcm = pcm;
+    state.program = stats;
+    state.peaks = peaks;
+    return pcm;
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Web Audio graph, playback & transport
+     ════════════════════════════════════════════════════════════════ */
+  let ctx = null;
+  let audioBuffer = null;
+  let rawL = null, rawR = null, kL = null, kR = null;
+  let rawBufL = null, rawBufR = null, kBufL = null, kBufR = null;
+
+  function buildGraph(context){
+    const splitter = context.createChannelSplitter(2);
+    const merger = context.createChannelMerger(2);
+
+    rawL = context.createAnalyser();
+    rawR = context.createAnalyser();
+    rawL.fftSize = 2048;
+    rawR.fftSize = 2048;
+    rawL.smoothingTimeConstant = 0;
+    rawR.smoothingTimeConstant = 0;
+    rawBufL = new Float32Array(rawL.fftSize);
+    rawBufR = new Float32Array(rawR.fftSize);
+
+    const shelfL = context.createBiquadFilter();
+    const shelfR = context.createBiquadFilter();
+    shelfL.type = 'highshelf'; shelfR.type = 'highshelf';
+    shelfL.frequency.value = 1681.974;
+    shelfR.frequency.value = 1681.974;
+    shelfL.gain.value = 3.999844;
+    shelfR.gain.value = 3.999844;
+
+    const hpL = context.createBiquadFilter();
+    const hpR = context.createBiquadFilter();
+    hpL.type = 'highpass'; hpR.type = 'highpass';
+    hpL.frequency.value = 38.13547;
+    hpR.frequency.value = 38.13547;
+    hpL.Q.value = 0.500327;
+    hpR.Q.value = 0.500327;
+
+    kL = context.createAnalyser();
+    kR = context.createAnalyser();
+    kL.fftSize = 16384;
+    kR.fftSize = 16384;
+    kL.smoothingTimeConstant = 0;
+    kR.smoothingTimeConstant = 0;
+    kBufL = new Float32Array(kL.fftSize);
+    kBufR = new Float32Array(kR.fftSize);
+
+    splitter.connect(rawL, 0, 0);
+    splitter.connect(rawR, 1, 0);
+
+    rawL.connect(shelfL);
+    shelfL.connect(hpL);
+    hpL.connect(kL);
+    kL.connect(merger, 0, 0);
+
+    rawR.connect(shelfR);
+    shelfR.connect(hpR);
+    hpR.connect(kR);
+    kR.connect(merger, 0, 1);
+
+    merger.connect(context.destination);
+    state.input = splitter;
+  }
+
+  function setEngineState(mode, text){
+    const map = {
+      idle: '合成器待命',
+      preparing: '合成母带中…',
+      ready: '母带已就绪',
+      live: 'ON AIR · 审听中',
+      paused: '已暂停 · 可继续',
+      error: '音频引擎不可用'
+    };
+    dom.enginePill.classList.remove('is-preparing','is-ready','is-paused','is-live','is-error');
+    if (mode !== 'idle') dom.enginePill.classList.add('is-' + mode);
+    dom.engineStatus.textContent = text || map[mode] || mode;
+  }
+
+  async function ensureAudio(){
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('Web Audio API unavailable');
+      ctx = new AC({ latencyHint: 'interactive' });
+      buildGraph(ctx);
+    }
+    if (ctx.state === 'suspended'){
+      try { await ctx.resume(); } catch (_) {}
+    }
+
+    if (!audioBuffer){
+      if (!state.pcm || !state.pcm.ready){
+        setEngineState('preparing');
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        preparePCM();
+      }
+      const pcm = state.pcm;
+      const buf = ctx.createBuffer(2, pcm.L.length, pcm.sr);
+      buf.copyToChannel(pcm.L, 0);
+      buf.copyToChannel(pcm.R, 1);
+      audioBuffer = buf;
+      pcm.L = null;
+      pcm.R = null;
+      updateProgramUI();
+      drawAll();
+    }
+
+    if (ctx.state === 'suspended'){
+      try { await ctx.resume(); } catch (_) {}
+    }
+  }
+
+  function getPosition(){
+    if (state.playing && ctx){
+      const elapsed = Math.max(0, ctx.currentTime - state.startCtx);
+      return clamp(state.startOffset + elapsed * state.rate, 0, TOTAL);
+    }
+    return clamp(state.position, 0, TOTAL);
+  }
+
+  function stopSource(){
+    state.token++;
+    if (state.source){
+      const src = state.source;
+      state.source = null;
+      src.onended = null;
+      try { src.stop(); } catch (_) {}
+      try { src.disconnect(); } catch (_) {}
+    }
+  }
+
+  function refreshPlayUI(){
+    dom.playBtn.classList.toggle('is-playing', state.playing);
+    dom.playBtn.setAttribute('aria-label', state.playing ? '暂停' : '播放');
+    dom.playBtn.title = state.playing ? '暂停（Space）' : '播放（Space）';
+    dom.wavePanel.classList.toggle('is-playing', state.playing);
+    dom.loopBtn.classList.toggle('is-on', state.loopRange);
+    dom.loopBtn.setAttribute('aria-pressed', String(state.loopRange));
+  }
+
+  function onPlaybackStopped(kind){
+    state.playing = false;
+    state.meterTail = 86;
+    refreshPlayUI();
+    if (kind === 'ended') setEngineState('paused', '审听完成 · 可重播');
+    else setEngineState('paused');
+    updateTimeUI(state.position);
+    updateChapterUI(state.position);
+    updateActiveCue(state.position);
+    drawAll();
+    ensureLoop();
+  }
+
+  function startSource(from){
+    if (!ctx || !audioBuffer) return;
+    stopSource();
+    from = clamp(from, 0, TOTAL - 0.005);
+
+    const src = ctx.createBufferSource();
+    src.buffer = audioBuffer;
+    src.playbackRate.value = state.rate;
+    src.connect(state.input);
+
+    const token = state.token;
+    src.onended = () => {
+      if (token !== state.token || !state.playing) return;
+      state.source = null;
+      state.position = TOTAL;
+      state.ended = true;
+      onPlaybackStopped('ended');
+      ensureLoop();
+    };
+
+    state.source = src;
+    state.startOffset = from;
+    state.startCtx = ctx.currentTime + 0.01;
+    state.position = from;
+    state.playing = true;
+    state.hasPlayed = true;
+    state.ended = false;
+    state.loopArmed = state.rangeActive ? (from < state.outPoint - 0.02) : false;
+    state.meter.emaS = null;
+    state.lastMeterAt = performance.now() - 60;
+    state.meterTail = 90;
+
+    src.start(state.startCtx, from);
+
+    refreshPlayUI();
+    setEngineState('live');
+    updateTimeUI(from);
+    updateChapterUI(from);
+    updateActiveCue(from);
+    updateMeterUI();
+    drawAll();
+    ensureLoop();
+  }
+
+  function pausePlayback(){
+    if (!state.playing) return;
+    const p = getPosition();
+    stopSource();
+    state.position = clamp(p, 0, TOTAL);
+    state.loopArmed = false;
+    onPlaybackStopped('paused');
+  }
+
+  async function togglePlay(){
+    if (state._starting) return;
+    if (state.playing){
+      pausePlayback();
+      return;
+    }
+    state._starting = true;
+    dom.playBtn.classList.add('is-loading');
+    dom.playBtn.setAttribute('aria-busy', 'true');
+
+    try {
+      await ensureAudio();
+      let from = state.position;
+      if (state.rangeActive && (from < state.inPoint - 0.005 || from >= state.outPoint - 0.005)){
+        from = state.inPoint;
+      } else if (!state.rangeActive && from >= TOTAL - 0.02){
+        from = 0;
+      }
+      startSource(from);
+    } catch (err){
+      console.error(err);
+      setEngineState('error');
+      showToast('音频引擎未能启动，请检查浏览器声音权限。');
+    } finally {
+      state._starting = false;
+      dom.playBtn.classList.remove('is-loading');
+      dom.playBtn.removeAttribute('aria-busy');
+    }
+  }
+
+  function setRate(rate){
+    rate = Number(rate);
+    if (!isFinite(rate) || rate <= 0) return;
+    if (state.playing && ctx){
+      const p = getPosition();
+      state.rate = rate;
+      startSource(p);
+    } else {
+      state.rate = rate;
+    }
+    updateRateUI();
+    drawAll();
+  }
+
+  function updateRateUI(){
+    dom.speedOpts.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('is-active', Math.abs(Number(btn.dataset.rate) - state.rate) < 0.001);
+    });
+  }
+
+  function rewindStep(){
+    if (state._starting) return;
+    const p = state.playing ? getPosition() : state.position;
+    let target = Math.max(0, p - 5);
+    if (state.playing){
+      if (state.rangeActive && state.loopRange && state.loopArmed){
+        target = clamp(target, state.inPoint, state.outPoint - 0.03);
+      }
+      startSource(target);
+    } else {
+      setPausedPosition(target);
+    }
+  }
+
+  function forwardStep(){
+    if (state._starting) return;
+    if (!state.playing){
+      togglePlay();
+      return;
+    }
+    let target = Math.min(TOTAL - 0.02, getPosition() + 5);
+    if (state.rangeActive && state.loopRange && state.loopArmed){
+      target = clamp(target, state.inPoint, state.outPoint - 0.03);
+    }
+    startSource(target);
+  }
+
+  function setPausedPosition(t){
+    state.position = clamp(t, 0, TOTAL);
+    state.ended = false;
+    state.loopArmed = false;
+    updateTimeUI(state.position);
+    updateChapterUI(state.position);
+    updateActiveCue(state.position);
+    drawAll();
+  }
+
+  function toggleLoop(){
+    state.loopRange = !state.loopRange;
+    if (state.playing && state.rangeActive){
+      const p = getPosition();
+      state.loopArmed = p < state.outPoint + 0.06;
+    }
+    refreshPlayUI();
+    updateRangeUI();
+    drawAll();
+    showToast(state.loopRange ? '区间循环 · 开' : '区间循环 · 关');
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Metering
+     ════════════════════════════════════════════════════════════════ */
+  function updateMeters(dt){
+    const now = performance.now();
+    rawL.getFloatTimeDomainData(rawBufL);
+    rawR.getFloatTimeDomainData(rawBufR);
+    kL.getFloatTimeDomainData(kBufL);
+    kR.getFloatTimeDomainData(kBufR);
+
+    const pkL = oversampledPeak(rawBufL);
+    const pkR = oversampledPeak(rawBufR);
+    const tpLdb = 20 * Math.log10(Math.max(pkL, 1e-8));
+    const tpRdb = 20 * Math.log10(Math.max(pkR, 1e-8));
+
+    let sL = 0, sR = 0;
+    for (let i = 0; i < kBufL.length; i++){
+      sL += kBufL[i] * kBufL[i];
+      sR += kBufR[i] * kBufR[i];
+    }
+    const eL = sL / kBufL.length;
+    const eR = sR / kBufR.length;
+    const e = Math.max(eL + eR, 1e-12);
+    const m = -0.691 + 10 * Math.log10(e);
+
+    const meter = state.meter;
+    meter.m = m;
+    meter.mChL = -0.691 + 10 * Math.log10(Math.max(eL, 1e-12));
+    meter.mChR = -0.691 + 10 * Math.log10(Math.max(eR, 1e-12));
+
+    if (meter.emaS == null) meter.emaS = e;
+    else meter.emaS += (e - meter.emaS) * (1 - Math.exp(-dt / 3));
+    meter.s = -0.691 + 10 * Math.log10(Math.max(meter.emaS, 1e-12));
+
+    meter.tpL = tpLdb;
+    meter.tpR = tpRdb;
+
+    meter.peakL = clamp(Math.max(tpLdb, meter.peakL - dt * 55), -72, 4);
+    meter.peakR = clamp(Math.max(tpRdb, meter.peakR - dt * 55), -72, 4);
+
+    if (meter.peakL >= meter.holdL){
+      meter.holdL = meter.peakL;
+      meter.holdUntilL = now + 850;
+    } else if (now > meter.holdUntilL){
+      meter.holdL = Math.max(meter.peakL, meter.holdL - dt * 14);
+    }
+    if (meter.peakR >= meter.holdR){
+      meter.holdR = meter.peakR;
+      meter.holdUntilR = now + 850;
+    } else if (now > meter.holdUntilR){
+      meter.holdR = Math.max(meter.peakR, meter.holdR - dt * 14);
+    }
+
+    if (tpLdb > 0.05 || tpRdb > 0.05) meter.clipUntil = now + 1150;
+  }
+
+  function updateIdleMeters(dt){
+    const meter = state.meter;
+    meter.peakL = Math.max(-72, meter.peakL - dt * 70);
+    meter.peakR = Math.max(-72, meter.peakR - dt * 70);
+    const now = performance.now();
+    if (now > meter.holdUntilL) meter.holdL = Math.max(meter.peakL, meter.holdL - dt * 22);
+    if (now > meter.holdUntilR) meter.holdR = Math.max(meter.peakR, meter.holdR - dt * 22);
+    meter.tpL = Math.max(-72, (meter.tpL == null ? -72 : meter.tpL) - dt * 100);
+    meter.tpR = Math.max(-72, (meter.tpR == null ? -72 : meter.tpR) - dt * 100);
+  }
+
+  function meterFraction(db){
+    return clamp((db + 48) / 51, 0, 1);
+  }
+
+  function updateMeterUI(){
+    const meter = state.meter;
+    const now = performance.now();
+
+    let bigVal, kind, pointerVal;
+    if (state.hasPlayed && meter.m != null){
+      bigVal = meter.m;
+      pointerVal = meter.m;
+      kind = state.playing ? 'MOMENTARY · 瞬时' : 'HOLD · 暂停保持';
+    } else if (state.program){
+      bigVal = state.program.lufs;
+      pointerVal = state.program.lufs;
+      kind = 'PROGRAM · 整段';
+    } else {
+      bigVal = TARGET;
+      pointerVal = TARGET;
+      kind = 'TARGET · 目标';
+    }
+
+    dom.lufsBig.textContent = fmtLufs(bigVal);
+    dom.lufsKind.textContent = kind;
+    const ptr = clamp((pointerVal + 24) / 16, 0, 1) * 100;
+    dom.lufsPointer.style.left = ptr + '%';
+
+    dom.lufsS.textContent = meter.s != null ? fmtLufs(meter.s) : '—';
+    dom.lufsI.textContent = state.program ? fmtLufs(state.program.lufs) : '—';
+    dom.tpL.textContent = fmtTp(meter.tpL);
+    dom.tpR.textContent = fmtTp(meter.tpR);
+
+    const fL = meterFraction(meter.peakL);
+    const fR = meterFraction(meter.peakR);
+    dom.barL.style.transform = 'scaleY(' + fL.toFixed(4) + ')';
+    dom.barR.style.transform = 'scaleY(' + fR.toFixed(4) + ')';
+
+    const hL = meterFraction(meter.holdL);
+    const hR = meterFraction(meter.holdR);
+    dom.holdL.style.bottom = 'calc(' + (hL * 100).toFixed(2) + '% - 1px)';
+    dom.holdR.style.bottom = 'calc(' + (hR * 100).toFixed(2) + '% - 1px)';
+    dom.holdL.style.opacity = meter.holdL > -68 ? '0.94' : '0';
+    dom.holdR.style.opacity = meter.holdR > -68 ? '0.94' : '0';
+
+    if (meter.mChL != null && meter.mChL > -47){
+      dom.lufsMarkL.style.bottom = 'calc(' + (meterFraction(meter.mChL) * 100).toFixed(2) + '% - 1px)';
+      dom.lufsMarkL.style.opacity = '0.82';
+    } else {
+      dom.lufsMarkL.style.opacity = '0';
+    }
+    if (meter.mChR != null && meter.mChR > -47){
+      dom.lufsMarkR.style.bottom = 'calc(' + (meterFraction(meter.mChR) * 100).toFixed(2) + '% - 1px)';
+      dom.lufsMarkR.style.opacity = '0.82';
+    } else {
+      dom.lufsMarkR.style.opacity = '0';
+    }
+
+    let mode = 'standby';
+    let label = 'STANDBY · 等待审听';
+    if (state.hasPlayed){
+      if (now < meter.clipUntil){
+        mode = 'clip';
+        label = 'CLIP · 峰值越界';
+      } else {
+        mode = 'ok';
+        label = 'NO CLIP · 余量正常';
+      }
+    }
+    dom.clipState.classList.remove('is-clip', 'is-ok');
+    if (mode !== 'standby') dom.clipState.classList.add('is-' + mode);
+    dom.clipLabel.textContent = label;
+  }
+
+  function updateProgramUI(){
+    if (state.program){
+      dom.lufsI.textContent = fmtLufs(state.program.lufs);
+      dom.lufsI.title = '整段节目积分响度 ' + fmtLufs(state.program.lufs) + ' LUFS · True Peak ' + fmtTp(state.program.truePeak) + ' dBTP';
+    }
+    updateMeterUI();
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Canvas rendering
+     ════════════════════════════════════════════════════════════════ */
+  function prepCanvas(cv){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = cv.clientWidth;
+    const H = cv.clientHeight;
+    if (!W || !H) return null;
+    const pw = Math.round(W * dpr);
+    const ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph){
+      cv.width = pw;
+      cv.height = ph;
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    return { g, W, H };
+  }
+
+  function rr(g, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function drawWave(){
+    const c = prepCanvas(dom.waveCanvas);
+    if (!c) return;
+    const { g, W, H } = c;
+    const peaks = state.peaks;
+    if (!peaks) return;
+
+    const pad = 16;
+    const plotW = Math.max(1, W - pad * 2);
+    const vd = state.viewDuration;
+    const vs = state.viewStart;
+    const pos = clamp(getPosition(), 0, TOTAL);
+    const xOf = t => pad + (t - vs) / vd * plotW;
+
+    const RAIL = 84;
+    const rulerH = 28;
+    const waveTop = 42;
+    const waveBot = Math.max(waveTop + 50, H - RAIL - 8);
+    const midY = (waveTop + waveBot) / 2;
+    const maxHalf = Math.max(16, (waveBot - waveTop) / 2 - 6);
+    const railY = H - RAIL;
+    const stemY = railY + 14;
+
+    g.fillStyle = '#0e1310';
+    g.fillRect(0, 0, W, H);
+
+    /* Ruler & vertical grid */
+    const majorSteps = [0.25, 0.5, 1, 2, 5, 10, 15, 30, 60];
+    let major = 60;
+    for (const s of majorSteps){
+      if (s / vd * plotW >= 56){ major = s; break; }
+    }
+    const minorMap = {0.25:0.05, 0.5:0.1, 1:0.25, 2:0.5, 5:1, 10:2, 15:5, 30:10, 60:15};
+    const minor = minorMap[major] || major / 5;
+    const m0 = Math.max(0, Math.floor(vs / minor) * minor);
+    const m1 = Math.min(TOTAL, vs + vd) + 1e-6;
+
+    for (let t = m0; t <= m1; t += minor){
+      const x = xOf(t);
+      if (x < pad - 0.5 || x > W - pad + 0.5) continue;
+      const isMajor = Math.abs(t / major - Math.round(t / major)) < 1e-4;
+      g.strokeStyle = isMajor ? 'rgba(235,227,208,.125)' : 'rgba(235,227,208,.05)';
+      g.lineWidth = 1;
+      const gx = Math.round(x) + 0.5;
+      g.beginPath();
+      g.moveTo(gx, isMajor ? rulerH - 7 : rulerH - 4);
+      g.lineTo(gx, waveBot);
+      g.stroke();
+
+      if (isMajor){
+        g.fillStyle = '#778477';
+        g.font = '500 9px ' + MONO_STACK;
+        g.textBaseline = 'middle';
+        g.textAlign = 'left';
+        const label = fmtTime(t, 0);
+        const tw = g.measureText(label).width;
+        const tx = clamp(x - tw / 2, pad, W - pad - tw);
+        g.fillText(label, tx, rulerH / 2 + 1);
+      }
+    }
+
+    /* Zero line */
+    g.strokeStyle = 'rgba(236,227,207,.09)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(pad, Math.round(midY) + 0.5);
+    g.lineTo(W - pad, Math.round(midY) + 0.5);
+    g.stroke();
+
+    /* Clip range shading */
+    const inT = state.inPoint;
+    const outT = state.outPoint;
+    const dimY = waveTop - 4;
+    const dimH = waveBot - waveTop + 10;
+
+    if (inT != null){
+      const xi = clamp(xOf(inT), pad, W - pad);
+      if (xi > pad){
+        g.fillStyle = 'rgba(7,11,8,.55)';
+        g.fillRect(pad, dimY, xi - pad, dimH);
+      }
+    }
+    if (outT != null){
+      const xo = clamp(xOf(outT), pad, W - pad);
+      if (xo < W - pad){
+        g.fillStyle = 'rgba(7,11,8,.55)';
+        g.fillRect(xo, dimY, W - pad - xo, dimH);
+      }
+    }
+    if (state.rangeActive){
+      const xi = clamp(xOf(inT), pad, W - pad);
+      const xo = clamp(xOf(outT), pad, W - pad);
+      if (xo > xi){
+        g.fillStyle = 'rgba(244,162,89,.05)';
+        g.fillRect(xi, dimY, xo - xi, dimH);
+      }
+    }
+
+    /* Waveform bars, coloured by speaker, brighter once played */
+    const step = 3;
+    const bw = 2;
+    const pxPerSec = plotW / vd;
+
+    for (let x = pad + 1; x <= W - pad - bw; x += step){
+      const t0 = vs + ((x - pad) / plotW) * vd;
+      const t1 = vs + ((x + bw - pad) / plotW) * vd;
+      const b0 = clamp(Math.floor(t0 / TOTAL * BINS), 0, BINS - 1);
+      const b1 = clamp(Math.floor(t1 / TOTAL * BINS), b0, BINS - 1);
+      let p = 0;
+      for (let b = b0; b <= b1; b++) if (peaks[b] > p) p = peaks[b];
+      const t = (t0 + t1) * 0.5;
+      if (t < 0 || t > TOTAL) continue;
+
+      const h = Math.max(0.65, Math.min(maxHalf, p * maxHalf));
+      const isA = speakerAt(t) === 'A';
+      let alpha = t <= pos ? 0.95 : 0.44;
+
+      const inside = (inT == null || t >= inT) && (outT == null || t <= outT);
+      if (!inside) alpha *= 0.30;
+      if (pxPerSec > 18) alpha = Math.min(1, alpha * 1.03);
+
+      const rgb = isA ? '244,162,89' : '139,196,179';
+      g.fillStyle = 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')';
+      g.fillRect(x, midY - h, bw, h * 2);
+    }
+
+    /* In / out boundary lines + tags */
+    function drawBoundary(t, label, color, darkText){
+      if (t == null) return;
+      if (t < vs - 0.02 || t > vs + vd + 0.02) return;
+      const x = xOf(t);
+      if (x < pad - 0.5 || x > W - pad + 0.5) return;
+      g.strokeStyle = color;
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(Math.round(x) + 0.5, waveTop - 4);
+      g.lineTo(Math.round(x) + 0.5, waveBot + 6);
+      g.stroke();
+
+      g.font = '700 8.8px ' + MONO_STACK;
+      const text = label + ' ' + fmtTime(t, 1);
+      const tw = g.measureText(text).width;
+      const w = tw + 11;
+      let tx = x + 5;
+      if (tx + w > W - pad) tx = x - w - 5;
+      tx = clamp(tx, pad, W - pad - w);
+      const ty = waveTop + 7;
+      rr(g, tx, ty, w, 17, 3);
+      g.fillStyle = color;
+      g.fill();
+      g.fillStyle = darkText;
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText(text, tx + 5.5, ty + 9);
+    }
+    drawBoundary(inT, 'IN', '#f4a259', '#1a130c');
+    drawBoundary(outT, 'OUT', '#8bc4b3', '#0f1714');
+
+    /* Chapter cue lines through waveform */
+    for (const m of state.markers){
+      if (m.type !== 'chapter') continue;
+      if (m.time < vs - 0.02 || m.time > vs + vd + 0.02) continue;
+      const meta = TYPE_META.chapter;
+      const x = Math.round(xOf(m.time)) + 0.5;
+      if (x < pad || x > W - pad) continue;
+      g.save();
+      g.strokeStyle = 'rgba(' + meta.rgb + ',.26)';
+      g.lineWidth = 1;
+      g.setLineDash([2, 4]);
+      g.beginPath();
+      g.moveTo(x, waveTop);
+      g.lineTo(x, stemY);
+      g.stroke();
+      g.restore();
+    }
+
+    /* Rail baseline */
+    g.strokeStyle = 'rgba(236,227,207,.10)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(pad, Math.round(stemY) + 0.5);
+    g.lineTo(W - pad, Math.round(stemY) + 0.5);
+    g.stroke();
+
+    /* Marker tags, greedily packed into three lanes */
+    const items = [];
+    const laneEnds = [-Infinity, -Infinity, -Infinity];
+    const markers = sortedMarkers();
+
+    g.font = '700 9px ' + MONO_STACK;
+    for (const m of markers){
+      if (m.time < vs - 0.05 || m.time > vs + vd + 0.05) continue;
+      const x = xOf(m.time);
+      if (x < pad - 2 || x > W - pad + 2) continue;
+      const meta = TYPE_META[m.type];
+      const label = meta.short + ' ' + fmtTime(m.time, 1);
+      const tw = g.measureText(label).width;
+      const w = tw + 14;
+      const tx = clamp(x - w / 2, pad, W - pad - w);
+      let lane = 0;
+      while (lane < 3 && tx < laneEnds[lane] + 4) lane++;
+      if (lane >= 3) lane = 2;
+      laneEnds[lane] = Math.max(laneEnds[lane], tx + w);
+      const opacity = (state.filter === 'all' || state.filter === m.type) ? 1 : 0.20;
+      items.push({ m, x, tx, w, lane, meta, label, opacity });
+    }
+
+    for (const it of items){
+      const { m, x, tx, w, lane, meta, label, opacity } = it;
+      g.globalAlpha = opacity;
+
+      g.strokeStyle = 'rgba(' + meta.rgb + ',.46)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(Math.round(x) + 0.5, waveBot + 2);
+      g.lineTo(Math.round(x) + 0.5, stemY);
+      g.stroke();
+
+      const r = 3.6;
+      g.fillStyle = meta.color;
+      g.beginPath();
+      g.moveTo(x, stemY - r);
+      g.lineTo(x + r, stemY);
+      g.lineTo(x, stemY + r);
+      g.lineTo(x - r, stemY);
+      g.closePath();
+      g.fill();
+
+      const ty = stemY + 6 + lane * 20;
+      rr(g, tx, ty, w, 18, 3);
+      g.fillStyle = meta.color;
+      g.fill();
+
+      g.fillStyle = '#131711';
+      g.font = '700 9px ' + MONO_STACK;
+      g.textAlign = 'left';
+      g.textBaseline = 'middle';
+      g.fillText(label, tx + 7, ty + 9.6);
+
+      if (m.id === state.selectedId){
+        rr(g, tx - 1.5, ty - 1.5, w + 3, 21, 4);
+        g.strokeStyle = '#fff4dd';
+        g.lineWidth = 1.4;
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+
+    /* Hover hairline */
+    if (state.hoverTime != null && !state.scrubbing){
+      const hx = xOf(state.hoverTime);
+      if (hx >= pad && hx <= W - pad){
+        g.strokeStyle = 'rgba(236,227,207,.24)';
+        g.lineWidth = 1;
+        g.setLineDash([2, 3]);
+        g.beginPath();
+        g.moveTo(Math.round(hx) + 0.5, rulerH);
+        g.lineTo(Math.round(hx) + 0.5, waveBot);
+        g.stroke();
+        g.setLineDash([]);
+      }
+    }
+
+    /* Playhead */
+    const xp = xOf(pos);
+    if (xp >= pad - 1 && xp <= W - pad + 1){
+      const cx = clamp(xp, pad, W - pad);
+
+      g.save();
+      g.strokeStyle = '#fff3dd';
+      g.lineWidth = 1.3;
+      g.shadowColor = 'rgba(255,179,98,.8)';
+      g.shadowBlur = 8;
+      g.beginPath();
+      g.moveTo(cx, rulerH - 4);
+      g.lineTo(cx, waveBot + 6);
+      g.stroke();
+      g.restore();
+
+      g.fillStyle = '#fff3dd';
+      g.beginPath();
+      g.moveTo(cx - 4, rulerH - 6);
+      g.lineTo(cx + 4, rulerH - 6);
+      g.lineTo(cx, rulerH + 2);
+      g.closePath();
+      g.fill();
+
+      const label = fmtTime(pos, 1);
+      g.font = '700 9.5px ' + MONO_STACK;
+      const tw = g.measureText(label).width;
+      const pw = tw + 12;
+      const px = clamp(cx - pw / 2, pad, W - pad - pw);
+      rr(g, px, 3, pw, 17, 3);
+      g.fillStyle = '#f4a259';
+      g.fill();
+      g.fillStyle = '#17120c';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(label, px + pw / 2, 12);
+    }
+  }
+
+  function drawOverview(){
+    const c = prepCanvas(dom.overviewCanvas);
+    if (!c) return;
+    const { g, W, H } = c;
+    const peaks = state.peaks;
+    if (!peaks) return;
+    const pos = clamp(getPosition(), 0, TOTAL);
+
+    g.fillStyle = '#090e0b';
+    g.fillRect(0, 0, W, H);
+
+    for (let x = 0; x < W; x++){
+      const t0 = x / W * TOTAL;
+      const t1 = (x + 1) / W * TOTAL;
+      const b0 = clamp(Math.floor(t0 / TOTAL * BINS), 0, BINS - 1);
+      const b1 = clamp(Math.floor(t1 / TOTAL * BINS), b0, BINS - 1);
+      let p = 0;
+      for (let b = b0; b <= b1; b++) if (peaks[b] > p) p = peaks[b];
+      const h = Math.max(1, p * (H - 5));
+      g.fillStyle = t0 <= pos ? 'rgba(244,162,89,.86)' : 'rgba(160,173,158,.36)';
+      g.fillRect(x, (H - h) / 2, 1, h);
+    }
+
+    if (state.zoom > 1.001){
+      const vx0 = state.viewStart / TOTAL * W;
+      const vx1 = (state.viewStart + state.viewDuration) / TOTAL * W;
+      g.fillStyle = 'rgba(244,162,89,.10)';
+      g.fillRect(vx0, 0, Math.max(1, vx1 - vx0), H);
+      g.strokeStyle = 'rgba(244,162,89,.82)';
+      g.lineWidth = 1;
+      g.strokeRect(Math.round(vx0) + 0.5, 0.5, Math.max(1, Math.round(vx1 - vx0) - 1), H - 1);
+    }
+
+    const px = Math.round(pos / TOTAL * W) + 0.5;
+    g.strokeStyle = '#fff3dd';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(px, 0);
+    g.lineTo(px, H);
+    g.stroke();
+  }
+
+  function drawAll(){
+    drawWave();
+    drawOverview();
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Animation loop
+     ════════════════════════════════════════════════════════════════ */
+  let rafId = null;
+  let inTick = false;
+  let lastFrame = performance.now();
+
+  function ensureLoop(){
+    if (rafId === null && !inTick) rafId = requestAnimationFrame(tick);
+  }
+
+  function autoFollow(pos){
+    if (state.zoom <= 1 || state.overviewDrag || state.scrubbing) return;
+    if (pos < state.viewStart || pos > state.viewStart + state.viewDuration * 0.92){
+      state.viewStart = clamp(pos - state.viewDuration * 0.16, 0, TOTAL - state.viewDuration);
+    }
+  }
+
+  function tick(now){
+    rafId = null;
+    inTick = true;
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+    let keep = false;
+
+    if (state.playing && ctx && audioBuffer){
+      let pos = getPosition();
+
+      if (state.rangeActive && state.loopArmed && pos >= state.outPoint - 0.001){
+        if (state.loopRange){
+          startSource(state.inPoint);
+          pos = state.inPoint;
+        } else {
+          state.position = state.outPoint;
+          state.ended = true;
+          stopSource();
+          onPlaybackStopped('ended');
+          pos = state.position;
+        }
+      } else if (!state.rangeActive && pos >= TOTAL - 0.012){
+        state.position = TOTAL;
+        state.ended = true;
+        stopSource();
+        onPlaybackStopped('ended');
+        pos = TOTAL;
+      }
+
+      if (state.playing){
+        pos = getPosition();
+        autoFollow(pos);
+        if (now - state.lastMeterAt >= 45){
+          const mdt = clamp((now - state.lastMeterAt) / 1000, 0.016, 0.2);
+          state.lastMeterAt = now;
+          updateMeters(mdt);
+          updateMeterUI();
+        }
+        updateTimeUI(pos);
+        updateChapterUI(pos);
+        updateActiveCue(pos);
+      }
+      drawWave();
+      drawOverview();
+      keep = true;
+    } else {
+      if (state.meterTail > 0){
+        state.meterTail--;
+        updateIdleMeters(dt);
+        updateMeterUI();
+        drawWave();
+        drawOverview();
+        keep = true;
+      }
+      if (state.scrubbing){
+        drawWave();
+        drawOverview();
+        keep = true;
+      }
+    }
+
+    inTick = false;
+    if (keep || state.playing || state.scrubbing){
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Waveform interactions: scrub, zoom, overview panning
+     ════════════════════════════════════════════════════════════════ */
+  function waveTimeFromEvent(e){
+    const rect = dom.waveCanvas.getBoundingClientRect();
+    const pad = 16;
+    const plotW = Math.max(1, rect.width - pad * 2);
+    const x = clamp(e.clientX - rect.left, pad, rect.width - pad);
+    return clamp(state.viewStart + ((x - pad) / plotW) * state.viewDuration, 0, TOTAL);
+  }
+
+  function setPositionFromPointer(e){
+    const t = Math.round(waveTimeFromEvent(e) * 100) / 100;
+    state.position = clamp(t, 0, TOTAL);
+    updateTimeUI(state.position);
+    updateChapterUI(state.position);
+    updateActiveCue(state.position);
+    drawWave();
+    drawOverview();
+  }
+
+  function beginScrub(e){
+    if (e.button != null && e.button !== 0) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+
+    const resume = state.playing;
+    if (resume){
+      const p = getPosition();
+      stopSource();
+      state.position = clamp(p, 0, TOTAL);
+      state.playing = false;
+      state.loopArmed = false;
+      state.meterTail = 45;
+      refreshPlayUI();
+      setEngineState('paused');
+    }
+
+    state.scrubbing = true;
+    state.scrubResume = resume;
+    state.hoverTime = null;
+    dom.canvasWrap.classList.add('is-scrubbing');
+    try { dom.waveCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    setPositionFromPointer(e);
+    updateMeterUI();
+    ensureLoop();
+  }
+
+  function finishScrub(e){
+    if (!state.scrubbing) return;
+    state.scrubbing = false;
+    dom.canvasWrap.classList.remove('is-scrubbing');
+    try { dom.waveCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    const resume = state.scrubResume;
+    state.scrubResume = false;
+
+    if (resume && ctx && audioBuffer && state.position < TOTAL - 0.02){
+      if (ctx.state === 'suspended'){ try { ctx.resume(); } catch (_) {} }
+      startSource(state.position);
+    } else {
+      if (state.position >= TOTAL - 0.01){
+        state.position = TOTAL;
+        state.ended = true;
+      }
+      refreshPlayUI();
+      updateTimeUI(state.position);
+      updateChapterUI(state.position);
+      updateActiveCue(state.position);
+      drawAll();
+    }
+  }
+
+  function changeZoom(newZoom, anchorTime, anchorFrac){
+    const oldDur = state.viewDuration;
+    let anchor = anchorTime;
+    let frac = anchorFrac;
+
+    if (anchor == null){
+      anchor = getPosition();
+      frac = clamp((anchor - state.viewStart) / oldDur, 0, 1);
+      if (frac <= 0 || frac >= 1){
+        anchor = state.viewStart + oldDur / 2;
+        frac = 0.5;
+      }
+    }
+
+    newZoom = clamp(Math.round(newZoom * 100) / 100, 1, 6);
+    state.zoom = newZoom;
+    state.viewDuration = TOTAL / newZoom;
+    if (newZoom <= 1.0001){
+      state.zoom = 1;
+      state.viewDuration = TOTAL;
+      state.viewStart = 0;
+    } else {
+      state.viewStart = clamp(anchor - frac * state.viewDuration, 0, TOTAL - state.viewDuration);
+    }
+    updateZoomUI();
+    drawAll();
+  }
+
+  function updateZoomUI(){
+    dom.zoomSlider.value = String(state.zoom);
+    dom.zoomValue.textContent = fmtZoom(state.zoom);
+  }
+
+  function panOverview(e){
+    const rect = dom.overviewCanvas.getBoundingClientRect();
+    const frac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    state.viewStart = clamp(frac * TOTAL - state.viewDuration / 2, 0, TOTAL - state.viewDuration);
+    drawAll();
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Range in / out
+     ════════════════════════════════════════════════════════════════ */
+  function syncRangeState(){
+    state.rangeActive = state.inPoint != null && state.outPoint != null && (state.outPoint - state.inPoint) >= 0.1;
+    if (state.rangeActive){
+      const p = getPosition();
+      state.loopArmed = !state.playing || p < state.outPoint + 0.06;
+    } else {
+      state.loopArmed = false;
+    }
+    updateRangeUI();
+    drawAll();
+  }
+
+  function updateRangeUI(){
+    const hasIn = state.inPoint != null;
+    const hasOut = state.outPoint != null;
+
+    dom.inVal.textContent = hasIn ? fmtTime(state.inPoint, 1) : '--:--.-';
+    dom.outVal.textContent = hasOut ? fmtTime(state.outPoint, 1) : '--:--.-';
+    dom.setInBtn.classList.toggle('is-set', hasIn);
+    dom.setOutBtn.classList.toggle('is-set', hasOut);
+    dom.clearRangeBtn.hidden = !(hasIn || hasOut);
+
+    if (state.rangeActive){
+      dom.rangeLen.textContent = '区间时长 ' + fmtTime(state.outPoint - state.inPoint, 1) + ' · ' + (state.loopRange ? '循环审听' : '到出点停止');
+      dom.rangeLen.style.color = 'var(--cream-2)';
+    } else if (hasIn || hasOut){
+      dom.rangeLen.textContent = '再设' + (!hasIn ? '入点' : '出点') + '，即可截取区间';
+      dom.rangeLen.style.color = 'var(--muted)';
+    } else {
+      dom.rangeLen.textContent = '尚未设定 · 按 [ 与 ] 截取';
+      dom.rangeLen.style.color = 'var(--dim)';
+    }
+  }
+
+  function setInPoint(){
+    if (state.modalOpen) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    const t = Math.round(clamp(getPosition(), 0, TOTAL) * 100) / 100;
+    let msg = '入点已设在 ' + fmtTime(t, 1);
+    if (state.outPoint != null && t >= state.outPoint - 0.05){
+      state.outPoint = null;
+      msg += ' · 原出点已清除';
+    }
+    state.inPoint = t;
+    syncRangeState();
+    showToast(msg);
+  }
+
+  function setOutPoint(){
+    if (state.modalOpen) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    const t = Math.round(clamp(getPosition(), 0, TOTAL) * 100) / 100;
+    let msg = '出点已设在 ' + fmtTime(t, 1);
+    if (state.inPoint != null && t <= state.inPoint + 0.05){
+      state.inPoint = null;
+      msg += ' · 原入点已清除';
+    }
+    state.outPoint = t;
+    syncRangeState();
+    showToast(msg);
+  }
+
+  function clearRange(){
+    state.inPoint = null;
+    state.outPoint = null;
+    state.rangeActive = false;
+    state.loopArmed = false;
+    updateRangeUI();
+    drawAll();
+    showToast('已清除审听区间');
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Cue sheet rendering & editing
+     ════════════════════════════════════════════════════════════════ */
+  const ICONS = {
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>'
+  };
+
+  function updateFiltersUI(){
+    dom.filterBar.querySelectorAll('.filter').forEach(btn => {
+      const f = btn.dataset.filter;
+      const active = state.filter === f;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      const count = f === 'all' ? state.markers.length : state.markers.filter(m => m.type === f).length;
+      const span = btn.querySelector('span');
+      if (span) span.textContent = String(count);
+    });
+  }
+
+  function updateSelectedCue(){
+    dom.cueList.querySelectorAll('.cue').forEach(el => {
+      el.classList.toggle('is-selected', Number(el.dataset.id) === state.selectedId);
+    });
+  }
+
+  function updateActiveCue(pos){
+    let nowId = null;
+    let best = 1.25;
+    for (const m of state.markers){
+      const d = Math.abs(pos - m.time);
+      if (d < best){
+        best = d;
+        nowId = m.id;
+      }
+    }
+    if (nowId === state.nowMarkerId) return;
+    state.nowMarkerId = nowId;
+    dom.cueList.querySelectorAll('.cue').forEach(el => {
+      el.classList.toggle('is-now', Number(el.dataset.id) === nowId);
+    });
+  }
+
+  function renderCues(){
+    state.editingId = null;
+    state.nowMarkerId = undefined;
+    const ms = sortedMarkers().filter(m => state.filter === 'all' || m.type === state.filter);
+
+    if (!ms.length){
+      dom.cueList.innerHTML =
+        '<div class="empty">' +
+          '<div class="empty-mark">∅</div>' +
+          '<strong>这里还没有记录</strong>' +
+          '<p>' + (state.markers.length ? '当前分类下没有打点，切回「全部」看看其他声音线索。' : '播放样带，在值得记住的地方按一下 M。') + '</p>' +
+          '<button type="button" class="link-btn" data-action="reset-filter">查看全部打点</button>' +
+        '</div>';
+      updateActiveCue(getPosition());
+      return;
+    }
+
+    let html = '';
+    for (const m of ms){
+      const opts = Object.keys(TYPE_META).map(k =>
+        '<option value="' + k + '"' + (k === m.type ? ' selected' : '') + '>' + TYPE_META[k].label + '</option>'
+      ).join('');
+
+      html +=
+        '<article class="cue' + (m.id === state.selectedId ? ' is-selected' : '') + '" data-id="' + m.id + '" data-type="' + m.type + '" data-time="' + m.time + '">' +
+          '<button type="button" class="cue-time" data-action="jump" title="跳转到 ' + fmtTime(m.time, 1) + '">' +
+            '<span class="cue-dot"></span>' + fmtTime(m.time, 1) +
+          '</button>' +
+          '<div class="cue-body">' +
+            '<div class="cue-head">' +
+              '<div class="type-wrap">' +
+                '<select class="cue-type" data-action="type" aria-label="标记分类">' + opts + '</select>' +
+              '</div>' +
+              '<div class="cue-actions">' +
+                '<button type="button" class="cue-tool" data-action="edit" title="编辑备注" aria-label="编辑备注">' + ICONS.edit + '</button>' +
+                '<button type="button" class="cue-tool danger" data-action="delete" title="删除打点" aria-label="删除打点">' + ICONS.trash + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="cue-note" title="双击编辑备注">' + escapeHtml(m.note || '未填写备注') + '</p>' +
+            '<textarea class="cue-editor" rows="2" spellcheck="false" placeholder="写下这条打点的备注…"></textarea>' +
+          '</div>' +
+        '</article>';
+    }
+    dom.cueList.innerHTML = html;
+    updateActiveCue(getPosition());
+  }
+
+  function updateDerived(){
+    state.markers.sort((a, b) => a.time - b.time || a.id - b.id);
+    updateFiltersUI();
+    dom.markCount.textContent = pad2(state.markers.length);
+    const chapters = state.markers.filter(m => m.type === 'chapter').length;
+    dom.sheetExportSummary.textContent = (chapters ? chapters + ' 个章节' : '未设章节') + ' · ' + state.markers.length + ' 条打点';
+    updateChapterUI(getPosition());
+    if (state.modalOpen) renderExport();
+  }
+
+  function startEdit(id){
+    if (state.editingId != null && state.editingId !== id) finishEdit(true, state.editingId);
+    const art = dom.cueList.querySelector('.cue[data-id="' + id + '"]');
+    const m = state.markers.find(x => x.id === id);
+    if (!art || !m) return;
+
+    state.editingId = id;
+    state.selectedId = id;
+    updateSelectedCue();
+    art.classList.add('is-editing');
+
+    const ta = art.querySelector('.cue-editor');
+    const noteEl = art.querySelector('.cue-note');
+    if (noteEl) noteEl.textContent = m.note || '未填写备注';
+    ta.value = m.note || '';
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(66, ta.scrollHeight) + 'px';
+    try { art.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    drawWave();
+  }
+
+  function finishEdit(save, id){
+    if (state.editingId !== id) return;
+    const art = dom.cueList.querySelector('.cue[data-id="' + id + '"]');
+    const m = state.markers.find(x => x.id === id);
+    state.editingId = null;
+
+    if (!art || !m) return;
+    const ta = art.querySelector('.cue-editor');
+    const noteEl = art.querySelector('.cue-note');
+
+    if (save && ta){
+      const v = ta.value.trim();
+      m.note = v || '未填写备注';
+    }
+    if (!m.note) m.note = '未填写备注';
+    if (noteEl) noteEl.textContent = m.note;
+    if (ta){
+      ta.value = m.note;
+      try { ta.blur(); } catch (_) {}
+    }
+    art.classList.remove('is-editing');
+    updateDerived();
+    drawWave();
+  }
+
+  function selectCue(id){
+    state.selectedId = id;
+    updateSelectedCue();
+    drawWave();
+  }
+
+  function jumpToMarker(id){
+    const m = state.markers.find(x => x.id === id);
+    if (!m) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    state.selectedId = id;
+    updateSelectedCue();
+
+    const t = clamp(m.time, 0, TOTAL);
+    if (state.playing && ctx && audioBuffer){
+      startSource(t);
+    } else {
+      state.position = t;
+      state.ended = false;
+      state.loopArmed = false;
+      updateTimeUI(t);
+      updateChapterUI(t);
+      updateActiveCue(t);
+      drawAll();
+    }
+  }
+
+  function addMarkerAtCurrent(){
+    if (state.modalOpen) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+
+    let t = clamp(state.playing ? getPosition() : state.position, 0, TOTAL - 0.05);
+    t = Math.round(t * 100) / 100;
+    const type = state.filter !== 'all' ? state.filter : (state.lastType || 'quote');
+    const id = state.nextId++;
+
+    state.markers.push({ id, time:t, type, note:'' });
+    state.markers.sort((a, b) => a.time - b.time || a.id - b.id);
+    state.selectedId = id;
+    state.lastType = type;
+
+    renderCues();
+    updateDerived();
+    drawAll();
+    startEdit(id);
+  }
+
+  function deleteMarker(id){
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    const idx = state.markers.findIndex(m => m.id === id);
+    if (idx < 0) return;
+    const removed = state.markers.splice(idx, 1)[0];
+    if (state.selectedId === id) state.selectedId = null;
+
+    renderCues();
+    updateDerived();
+    drawAll();
+
+    showToast('已移除「' + TYPE_META[removed.type].label + ' · ' + fmtTime(removed.time, 1) + '」', '撤销', () => {
+      state.markers.push(removed);
+      state.markers.sort((a, b) => a.time - b.time || a.id - b.id);
+      state.selectedId = removed.id;
+      renderCues();
+      updateDerived();
+      drawAll();
+    });
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Transport / chapter text updates
+     ════════════════════════════════════════════════════════════════ */
+  function updateTimeUI(pos){
+    const txt = fmtTime(pos, 1);
+    if (txt !== state._timeText){
+      state._timeText = txt;
+      dom.timeNow.textContent = txt;
+    }
+  }
+
+  function updateChapterUI(pos){
+    let txt = '尚未设置章节';
+    const chapters = sortedMarkers().filter(m => m.type === 'chapter');
+    let active = null;
+    for (const m of chapters){
+      if (m.time <= pos + 0.05) active = m;
+      else break;
+    }
+    if (!active && chapters.length) txt = '即将进入 · ' + cleanNote(chapters[0].note);
+    else if (active) txt = cleanNote(active.note);
+
+    if (txt !== state._chapterText){
+      state._chapterText = txt;
+      dom.chapterNow.textContent = txt;
+      dom.chapterNow.title = txt;
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Shownotes generation
+     ════════════════════════════════════════════════════════════════ */
+  function buildMarkdown(){
+    const ms = sortedMarkers();
+    const chapters = ms.filter(m => m.type === 'chapter');
+    const notes = ms.filter(m => m.type !== 'chapter');
+    const lines = [];
+
+    lines.push('# 夜航船 EP.047｜今晚，把通知关掉。', '');
+    lines.push('> 一档关于城市生活与内心节律的独立播客 · 主播：阿岚 / 周野');
+    lines.push('> 90 秒双人对谈样带 · Sonic Darkroom 审听版', '');
+    lines.push('## 章节时间轴', '');
+
+    if (chapters.length){
+      for (const m of chapters){
+        lines.push('- **' + fmtClockFloor(m.time) + '** ' + cleanNote(m.note));
+      }
+    } else {
+      lines.push('_暂无章节切点。定位到章节开头后按 M 打点，并把分类设为「章节切点」。_');
+    }
+
+    if (notes.length){
+      lines.push('', '## 审听摘记', '');
+      for (const m of notes){
+        lines.push('- **' + TYPE_META[m.type].label + '** · `' + fmtTime(m.time, 1) + '` — ' + cleanNote(m.note));
+      }
+    }
+
+    lines.push('', '---', '');
+    const loud = state.program
+      ? '实测参考：' + fmtLufs(state.program.lufs) + ' LUFS-I / True Peak ' + fmtTp(state.program.truePeak) + ' dBTP（目标 −16.0 LUFS-I / −1.0 dBTP）'
+      : '母带目标：−16.0 LUFS-I / True Peak ≤ −1.0 dBTP';
+    lines.push('_' + loud + '_', '', 'Sonic Darkroom · 声波暗房 · 本地生成');
+    return lines.join('\n') + '\n';
+  }
+
+  function buildJSON(){
+    const ms = sortedMarkers();
+    const chapters = ms.filter(m => m.type === 'chapter');
+    const loudness = { targetLufs: -16, truePeakCeilingDbtp: -1 };
+    if (state.program){
+      loudness.integratedLufs = Number(state.program.lufs.toFixed(1));
+      loudness.truePeakDbtp = Number(state.program.truePeak.toFixed(1));
+    }
+
+    const obj = {
+      podcast: '夜航船',
+      episode: 'EP.047',
+      title: '今晚，把通知关掉。',
+      hosts: ['阿岚', '周野'],
+      durationSeconds: TOTAL,
+      generatedAt: new Date().toISOString(),
+      loudness,
+      chapters: chapters.map((m, i) => {
+        const end = i + 1 < chapters.length ? chapters[i + 1].time : TOTAL;
+        return {
+          index: i + 1,
+          startSeconds: Number(m.time.toFixed(2)),
+          start: fmtTime(m.time, 1),
+          endSeconds: Number(end.toFixed(2)),
+          end: fmtTime(end, 1),
+          title: cleanNote(m.note)
+        };
+      }),
+      markers: ms.map((m, i) => ({
+        id: i + 1,
+        type: m.type,
+        typeLabel: TYPE_META[m.type].label,
+        timeSeconds: Number(m.time.toFixed(2)),
+        time: fmtTime(m.time, 1),
+        note: String(m.note || '').trim() || '（待补充备注）'
+      }))
+    };
+    return JSON.stringify(obj, null, 2) + '\n';
+  }
+
+  function updateExportTabs(){
+    dom.exportTabs.querySelectorAll('.exp-tab').forEach(btn => {
+      const active = btn.dataset.format === state.modalFormat;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  function renderExport(){
+    const text = state.modalFormat === 'json' ? buildJSON() : buildMarkdown();
+    dom.exportPreview.textContent = text;
+
+    const chapters = state.markers.filter(m => m.type === 'chapter').length;
+    const facts = [];
+    facts.push('<span><b>' + state.markers.length + '</b> 条打点</span>');
+    facts.push('<span><b>' + chapters + '</b> 个章节切点</span>');
+    facts.push('<span><b>90.0</b> 秒</span>');
+    if (state.program){
+      facts.push('<span>整段 <b>' + fmtLufs(state.program.lufs) + ' LUFS-I</b></span>');
+      facts.push('<span>真峰值 <b>' + fmtTp(state.program.truePeak) + ' dBTP</b></span>');
+    } else {
+      facts.push('<span>目标 <b>−16.0 LUFS-I / ≤ −1.0 dBTP</b></span>');
+    }
+    dom.exportFacts.innerHTML = facts.join('');
+    dom.downloadExportBtn.textContent = state.modalFormat === 'json' ? '下载 .json' : '下载 .md';
+  }
+
+  function openExport(){
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    state.modalOpen = true;
+    state.modalFormat = 'md';
+    updateExportTabs();
+    renderExport();
+    dom.exportModal.classList.add('is-open');
+    dom.exportModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => { try { dom.closeExportBtn.focus(); } catch (_) {} }, 60);
+  }
+
+  function closeExport(){
+    state.modalOpen = false;
+    dom.exportModal.classList.remove('is-open');
+    dom.exportModal.setAttribute('aria-hidden', 'true');
+    try { dom.closeExportBtn.blur(); } catch (_) {}
+  }
+
+  async function copyExport(){
+    const text = dom.exportPreview.textContent || '';
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch (_) {}
+
+    if (!ok){
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+    }
+    showToast(ok ? (state.modalFormat === 'json' ? 'JSON 已复制到剪贴板' : 'Markdown 已复制到剪贴板') : '复制未成功，请手动选择文本');
+  }
+
+  function downloadExport(){
+    const text = dom.exportPreview.textContent || '';
+    const isJson = state.modalFormat === 'json';
+    const ext = isJson ? 'json' : 'md';
+    const blob = new Blob([text], { type: isJson ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sonic-darkroom-ep047-shownotes.' + ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1600);
+    showToast('已下载 shownotes.' + ext);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Toast
+     ════════════════════════════════════════════════════════════════ */
+  let toastTimer = null;
+
+  function hideToast(){
+    dom.toast.classList.remove('is-visible');
+  }
+
+  function showToast(msg, actionLabel, action){
+    clearTimeout(toastTimer);
+    dom.toast.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    dom.toast.appendChild(span);
+
+    if (actionLabel){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        hideToast();
+        if (action) action();
+      });
+      dom.toast.appendChild(btn);
+    }
+
+    dom.toast.classList.add('is-visible');
+    toastTimer = setTimeout(hideToast, actionLabel ? 4400 : 2500);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Warm-up synthesis
+     ════════════════════════════════════════════════════════════════ */
+  function startWarm(){
+    if (state.pcm || ctx) return;
+    setEngineState('preparing');
+    setTimeout(() => {
+      if (state.pcm || ctx) return;
+      try {
+        preparePCM();
+        if (!ctx) setEngineState('ready');
+        updateProgramUI();
+        drawAll();
+      } catch (err){
+        console.error(err);
+        setEngineState('idle');
+      }
+    }, 24);
+  }
+
+  /* ════════════════════════════════════════════════════════════════
+     Keyboard shortcuts
+     ════════════════════════════════════════════════════════════════ */
+  function isTypingTarget(el){
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+
+  window.addEventListener('keydown', e => {
+    if (state.modalOpen){
+      if (e.key === 'Escape'){
+        e.preventDefault();
+        closeExport();
+      }
+      return;
+    }
+
+    if (isTypingTarget(e.target)) return;
+
+    if ((e.code === 'Space' || e.code === 'Enter') && e.target && e.target.closest && e.target.closest('button, a')){
+      return;
+    }
+
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    switch (e.code){
+      case 'Space':
+        e.preventDefault();
+        togglePlay();
+        break;
+      case 'KeyK':
+        e.preventDefault();
+        if (state.playing) pausePlayback();
+        break;
+      case 'KeyJ':
+        e.preventDefault();
+        rewindStep();
+        break;
+      case 'KeyL':
+        e.preventDefault();
+        forwardStep();
+        break;
+      case 'KeyM':
+        e.preventDefault();
+        addMarkerAtCurrent();
+        break;
+      case 'BracketLeft':
+        e.preventDefault();
+        setInPoint();
+        break;
+      case 'BracketRight':
+        e.preventDefault();
+        setOutPoint();
+        break;
+    }
+  });
+
+  /* ════════════════════════════════════════════════════════════════
+     Event bindings
+     ════════════════════════════════════════════════════════════════ */
+  dom.playBtn.addEventListener('click', togglePlay);
+  dom.jBtn.addEventListener('click', rewindStep);
+  dom.lBtn.addEventListener('click', forwardStep);
+  dom.loopBtn.addEventListener('click', toggleLoop);
+
+  dom.speedOpts.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-rate]');
+    if (!btn) return;
+    setRate(Number(btn.dataset.rate));
+  });
+
+  dom.setInBtn.addEventListener('click', setInPoint);
+  dom.setOutBtn.addEventListener('click', setOutPoint);
+  dom.clearRangeBtn.addEventListener('click', clearRange);
+
+  dom.zoomInBtn.addEventListener('click', () => changeZoom(state.zoom * 1.25));
+  dom.zoomOutBtn.addEventListener('click', () => changeZoom(state.zoom / 1.25));
+  dom.zoomFitBtn.addEventListener('click', () => changeZoom(1));
+  dom.zoomSlider.addEventListener('input', e => {
+    changeZoom(Number(e.target.value));
+  });
+  dom.zoomSlider.addEventListener('change', e => {
+    try { e.target.blur(); } catch (_) {}
+  });
+
+  dom.waveCanvas.addEventListener('pointerdown', beginScrub);
+  dom.waveCanvas.addEventListener('pointermove', e => {
+    if (state.scrubbing){
+      setPositionFromPointer(e);
+      return;
+    }
+    const rect = dom.waveCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x < 16 || x > rect.width - 16){
+      if (state.hoverTime != null){
+        state.hoverTime = null;
+        drawWave();
+      }
+      return;
+    }
+    state.hoverTime = waveTimeFromEvent(e);
+    drawWave();
+  });
+  dom.waveCanvas.addEventListener('pointerup', finishScrub);
+  dom.waveCanvas.addEventListener('pointercancel', finishScrub);
+  dom.waveCanvas.addEventListener('pointerleave', () => {
+    if (state.scrubbing) return;
+    if (state.hoverTime != null){
+      state.hoverTime = null;
+      drawWave();
+    }
+  });
+
+  dom.waveCanvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = dom.waveCanvas.getBoundingClientRect();
+    const pad = 16;
+    const plotW = Math.max(1, rect.width - pad * 2);
+    const x = clamp(e.clientX - rect.left, pad, rect.width - pad);
+    const frac = (x - pad) / plotW;
+
+    if (e.ctrlKey || e.metaKey || e.altKey){
+      const anchor = state.viewStart + frac * state.viewDuration;
+      const factor = Math.exp(-e.deltaY * 0.0024);
+      changeZoom(state.zoom * factor, anchor, frac);
+    } else if (state.zoom > 1.001){
+      const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      state.viewStart = clamp(state.viewStart + delta * state.viewDuration / rect.width, 0, TOTAL - state.viewDuration);
+      drawAll();
+    }
+  }, { passive:false });
+
+  dom.overviewCanvas.addEventListener('pointerdown', e => {
+    if (e.button != null && e.button !== 0) return;
+    if (state.zoom <= 1.001) return;
+    state.overviewDrag = true;
+    try { dom.overviewCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    panOverview(e);
+  });
+  dom.overviewCanvas.addEventListener('pointermove', e => {
+    if (!state.overviewDrag) return;
+    panOverview(e);
+  });
+  dom.overviewCanvas.addEventListener('pointerup', e => {
+    state.overviewDrag = false;
+    try { dom.overviewCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+  dom.overviewCanvas.addEventListener('pointercancel', e => {
+    state.overviewDrag = false;
+    try { dom.overviewCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  dom.addBtn.addEventListener('click', addMarkerAtCurrent);
+
+  dom.filterBar.addEventListener('click', e => {
+    const btn = e.target.closest('.filter');
+    if (!btn) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    state.filter = btn.dataset.filter;
+    renderCues();
+    updateDerived();
+    drawWave();
+  });
+
+  dom.cueList.addEventListener('click', e => {
+    const reset = e.target.closest('[data-action="reset-filter"]');
+    if (reset){
+      state.filter = 'all';
+      renderCues();
+      updateDerived();
+      drawWave();
+      return;
+    }
+    const cue = e.target.closest('.cue');
+    if (!cue) return;
+    const id = Number(cue.dataset.id);
+    const action = e.target.closest('[data-action]');
+    if (!action) return;
+    const act = action.dataset.action;
+
+    if (act === 'jump') jumpToMarker(id);
+    else if (act === 'edit') startEdit(id);
+    else if (act === 'delete') deleteMarker(id);
+  });
+
+  dom.cueList.addEventListener('dblclick', e => {
+    const note = e.target.closest('.cue-note');
+    if (!note) return;
+    const cue = note.closest('.cue');
+    if (cue) startEdit(Number(cue.dataset.id));
+  });
+
+  dom.cueList.addEventListener('change', e => {
+    const sel = e.target.closest('select.cue-type');
+    if (!sel) return;
+    const cue = sel.closest('.cue');
+    if (!cue) return;
+    const id = Number(cue.dataset.id);
+    const m = state.markers.find(x => x.id === id);
+    if (!m) return;
+    if (state.editingId != null) finishEdit(true, state.editingId);
+    m.type = sel.value;
+    state.lastType = m.type;
+    try { sel.blur(); } catch (_) {}
+    renderCues();
+    updateDerived();
+    drawWave();
+  });
+
+  dom.cueList.addEventListener('input', e => {
+    if (!e.target.matches('.cue-editor')) return;
+    const ta = e.target;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(66, ta.scrollHeight) + 'px';
+  });
+
+  dom.cueList.addEventListener('keydown', e => {
+    if (!e.target.matches('.cue-editor')) return;
+    if (e.isComposing || e.keyCode === 229) return;
+    const cue = e.target.closest('.cue');
+    if (!cue) return;
+    const id = Number(cue.dataset.id);
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      finishEdit(false, id);
+    } else if (e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      e.stopPropagation();
+      finishEdit(true, id);
+    }
+  });
+
+  dom.cueList.addEventListener('focusout', e => {
+    if (!e.target.matches('.cue-editor')) return;
+    const cue = e.target.closest('.cue');
+    if (cue) finishEdit(true, Number(cue.dataset.id));
+  });
+
+  dom.exportBtn.addEventListener('click', openExport);
+  dom.closeExportBtn.addEventListener('click', closeExport);
+  dom.exportModal.addEventListener('click', e => {
+    if (e.target === dom.exportModal) closeExport();
+  });
+  dom.exportTabs.addEventListener('click', e => {
+    const btn = e.target.closest('.exp-tab');
+    if (!btn) return;
+    state.modalFormat = btn.dataset.format;
+    updateExportTabs();
+    renderExport();
+  });
+  dom.copyExportBtn.addEventListener('click', copyExport);
+  dom.downloadExportBtn.addEventListener('click', downloadExport);
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (btn && e.detail > 0){
+      try { btn.blur(); } catch (_) {}
+    }
+  });
+
+  /* ════════════════════════════════════════════════════════════════
+     Boot
+     ════════════════════════════════════════════════════════════════ */
+  function init(){
+    const built = buildAtoms();
+    state.atoms = built.atoms;
+    state.breaths = built.breaths;
+    state.peaks = buildModelPeaks(state.atoms);
+
+    renderCues();
+    updateFiltersUI();
+    updateRangeUI();
+    updateRateUI();
+    refreshPlayUI();
+    updateTimeUI(state.position);
+    updateChapterUI(state.position);
+    updateActiveCue(state.position);
+    updateZoomUI();
+    setEngineState('idle');
+    updateMeterUI();
+    drawAll();
+
+    if ('ResizeObserver' in window){
+      const ro = new ResizeObserver(() => drawAll());
+      ro.observe(dom.canvasWrap);
+      ro.observe(dom.overviewBox);
+    }
+    window.addEventListener('resize', drawAll);
+
+    requestAnimationFrame(() => {
+      drawAll();
+      setTimeout(startWarm, 360);
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
