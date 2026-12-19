@@ -1,0 +1,5 @@
+09:07	zone	line	pod	ready	spec	imageID	traffic
+1	prod/east	main	p11	1	stable	D42	90%
+2	prod/east	side	p12	1	stable	D41	10%
+3	test/east	main	p21	1	stable	D42	100%
+4	prod/east	retired	p10	0	stable	D40	0%

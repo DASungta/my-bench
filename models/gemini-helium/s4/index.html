@@ -1,0 +1,4211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>声波暗房 · Sonic Darkroom</title>
+<style>
+  :root {
+    --bg-chassis: #0c0c0a;
+    --bg-deck: #131311;
+    --bg-panel: #171614;
+    --bg-elevated: #1e1d1a;
+    --bg-well: #090908;
+    --bg-input: #10100e;
+
+    --border-hairline: rgba(235, 228, 212, 0.08);
+    --border-bevel: rgba(235, 228, 212, 0.14);
+    --border-strong: rgba(235, 228, 212, 0.24);
+
+    --ink-primary: #eae4d8;
+    --ink-secondary: #a1998a;
+    --ink-tertiary: #6b6559;
+    --ink-dim: #4c473e;
+
+    /* Analog Broadcast Semantic Accents */
+    --amber: #d99b38;
+    --amber-bright: #ebb455;
+    --amber-soft: rgba(217, 155, 56, 0.16);
+    --amber-line: rgba(217, 155, 56, 0.45);
+
+    --sage: #6fa384;
+    --sage-bright: #8bc1a0;
+    --sage-soft: rgba(111, 163, 132, 0.16);
+
+    --vermilion: #cc5846;
+    --vermilion-bright: #e06d5b;
+    --vermilion-soft: rgba(204, 88, 70, 0.18);
+
+    --slate: #6293a8;
+    --slate-bright: #7cb0c7;
+    --slate-soft: rgba(98, 147, 168, 0.16);
+
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "HarmonyOS Sans SC", "MiSans", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Cascadia Mono", ui-monospace, monospace;
+
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 7px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-chassis);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Subtle darkroom anodized grain texture */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.026;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* Custom darkroom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(235, 228, 212, 0.14);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(235, 228, 212, 0.25); }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    outline: none;
+  }
+  button { cursor: pointer; }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* App Shell */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 620px;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 0%, rgba(217, 155, 56, 0.04), transparent 70%),
+      var(--bg-chassis);
+  }
+
+  /* ===== Top Header Bar ===== */
+  .topbar {
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #171614 0%, #12110f 100%);
+    border-bottom: 1px solid var(--border-hairline);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--bg-well);
+    border: 1px solid var(--border-bevel);
+    border-radius: 5px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.6), 0 0 0 1px rgba(217,155,56,0.12);
+    color: var(--amber);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .brand-cn {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-primary);
+  }
+
+  .brand-en {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--ink-tertiary);
+    margin-top: 2px;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 20px;
+    background: var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .episode-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ep-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+
+  .ep-title {
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ep-spec {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-tertiary);
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .synth-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-secondary);
+    padding: 3px 8px;
+    border-radius: var(--radius-xs);
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3d3a33;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+    flex-shrink: 0;
+    transition: background 0.18s, box-shadow 0.18s;
+  }
+
+  .led.ready {
+    background: var(--sage);
+    box-shadow: 0 0 6px rgba(111,163,132,0.55), inset 0 1px 1px rgba(255,255,255,0.3);
+  }
+  .led.playing {
+    background: var(--amber-bright);
+    box-shadow: 0 0 8px rgba(235,180,85,0.75), inset 0 1px 1px rgba(255,255,255,0.45);
+  }
+  .led.clip {
+    background: var(--vermilion-bright);
+    box-shadow: 0 0 8px rgba(224,109,91,0.85), inset 0 1px 1px rgba(255,255,255,0.35);
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .seg-btn {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    color: var(--ink-secondary);
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover { color: var(--ink-primary); background: rgba(235,228,212,0.05); }
+  .seg-btn.active {
+    color: #12110f;
+    background: var(--ink-primary);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .seg-btn.active-amber {
+    color: #14110b;
+    background: var(--amber);
+    font-weight: 600;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-bevel);
+    background: rgba(235,228,212,0.06);
+  }
+  .btn-ghost.active {
+    color: var(--amber-bright);
+    border-color: var(--amber-line);
+    background: var(--amber-soft);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(235, 180, 85, 0.5);
+    background: linear-gradient(180deg, #df9f3a 0%, #c08324 100%);
+    color: #120f09;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 1px 3px rgba(0,0,0,0.45);
+    transition: all 0.12s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, #e8aa45 0%, #cc8d2b 100%);
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+  }
+
+  /* Keycap pill */
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    line-height: 1;
+    padding: 2px 4.5px;
+    border-radius: 3px;
+    background: #1f1d19;
+    border: 1px solid rgba(235,228,212,0.16);
+    border-bottom-width: 2px;
+    color: var(--ink-secondary);
+  }
+
+  /* ===== Main Console Grid ===== */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .left-deck {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-right: 1px solid var(--border-hairline);
+    background: var(--bg-deck);
+  }
+
+  /* ===== Overview Minimap Strip ===== */
+  .overview-bar {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: stretch;
+    padding: 6px 14px;
+    gap: 10px;
+    background: #11110f;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .overview-meta {
+    width: 112px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .micro-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-tertiary);
+  }
+
+  .speaker-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+  }
+
+  .legend-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend-dot i {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .minimap-wrap {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-xs);
+    overflow: hidden;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.7);
+  }
+
+  .minimap-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* ===== Main Waveform Timeline Stage ===== */
+  .timeline-stage {
+    flex: 1;
+    position: relative;
+    min-height: 210px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-well);
+    border-bottom: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .timeline-toolbar {
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: #12110f;
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 11px;
+    gap: 10px;
+  }
+
+  .tl-left, .tl-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .region-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(217, 155, 56, 0.12);
+    border: 1px solid rgba(217, 155, 56, 0.3);
+    color: var(--amber-bright);
+    white-space: nowrap;
+  }
+  .region-pill button {
+    font-size: 10px;
+    color: var(--ink-secondary);
+    padding: 0 2px;
+  }
+  .region-pill button:hover { color: var(--ink-primary); }
+
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    color: var(--ink-tertiary);
+    border: 1px solid transparent;
+    transition: all 0.12s;
+  }
+  .toggle-chip:hover { color: var(--ink-secondary); background: rgba(255,255,255,0.03); }
+  .toggle-chip.on {
+    color: var(--ink-primary);
+    border-color: var(--border-bevel);
+    background: var(--bg-elevated);
+  }
+  .toggle-chip .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .canvas-container {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .canvas-container canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Subtle floating hover tooltip inside timeline */
+  .tl-tooltip {
+    position: absolute;
+    pointer-events: none;
+    z-index: 20;
+    padding: 4px 8px;
+    background: rgba(18, 17, 15, 0.94);
+    border: 1px solid var(--border-bevel);
+    border-radius: var(--radius-xs);
+    font-size: 11px;
+    color: var(--ink-primary);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    max-width: 240px;
+    display: none;
+    white-space: nowrap;
+  }
+
+  /* Live cue subtitle line */
+  .cue-strip {
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+    background: #100f0d;
+    border-top: 1px solid rgba(235, 228, 212, 0.05);
+    overflow: hidden;
+  }
+
+  .cue-speaker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+  }
+  .cue-speaker.a {
+    color: var(--amber-bright);
+    background: var(--amber-soft);
+    border-color: rgba(217,155,56,0.28);
+  }
+  .cue-speaker.b {
+    color: var(--sage-bright);
+    background: var(--sage-soft);
+    border-color: rgba(111,163,132,0.28);
+  }
+  .cue-speaker.fx {
+    color: var(--vermilion-bright);
+    background: var(--vermilion-soft);
+    border-color: rgba(204,88,70,0.3);
+  }
+  .cue-speaker.sys {
+    color: var(--slate-bright);
+    background: var(--slate-soft);
+    border-color: rgba(98,147,168,0.28);
+  }
+
+  .cue-text {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hover-tc {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-tertiary);
+    flex-shrink: 0;
+  }
+
+  /* ===== Tactile Transport Deck ===== */
+  .transport-bar {
+    min-height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    gap: 12px;
+    background: linear-gradient(180deg, #191815 0%, #131210 100%);
+    border-bottom: 1px solid var(--border-hairline);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
+    flex-wrap: wrap;
+  }
+
+  .tc-well {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 5px 12px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-bevel);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.75);
+    flex-shrink: 0;
+  }
+
+  .tc-main {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-primary);
+    transition: color 0.15s;
+  }
+  .tc-main.active {
+    color: var(--amber-bright);
+    text-shadow: 0 0 12px rgba(217,155,56,0.28);
+  }
+  .tc-main.rev {
+    color: var(--slate-bright);
+    text-shadow: 0 0 12px rgba(98,147,168,0.28);
+  }
+
+  .tc-total {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-tertiary);
+  }
+
+  .shuttle-badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(217,155,56,0.14);
+    color: var(--amber-bright);
+    border: 1px solid rgba(217,155,56,0.3);
+    margin-left: 2px;
+    display: none;
+  }
+  .shuttle-badge.visible { display: inline-block; }
+  .shuttle-badge.rev {
+    background: var(--slate-soft);
+    color: var(--slate-bright);
+    border-color: rgba(98,147,168,0.35);
+  }
+
+  .transport-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .t-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: linear-gradient(180deg, #25231f 0%, #1a1916 100%);
+    border: 1px solid var(--border-bevel);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.4);
+    color: var(--ink-primary);
+    font-size: 11px;
+    transition: all 0.1s ease;
+  }
+  .t-btn:hover {
+    background: linear-gradient(180deg, #2e2c26 0%, #201f1b 100%);
+    border-color: var(--border-strong);
+  }
+  .t-btn:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .t-btn.play {
+    width: 46px;
+    background: linear-gradient(180deg, #e0a13e 0%, #bd7f20 100%);
+    border-color: rgba(255, 212, 133, 0.45);
+    color: #141009;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 2px 8px rgba(0,0,0,0.45);
+  }
+  .t-btn.play:hover {
+    background: linear-gradient(180deg, #eab050 0%, #ca8928 100%);
+  }
+  .t-btn.on {
+    border-color: var(--amber-line);
+    color: var(--amber-bright);
+    background: linear-gradient(180deg, rgba(217,155,56,0.22), rgba(217,155,56,0.08));
+  }
+
+  .t-btn .mini-k {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.65;
+  }
+
+  .transport-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-cluster {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .zoom-readout {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    min-width: 34px;
+    text-align: center;
+  }
+
+  input[type="range"].studio-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 72px;
+    height: 4px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  input[type="range"].studio-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--ink-primary);
+    border: 1px solid #000;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  input[type="range"].studio-slider:hover::-webkit-slider-thumb {
+    background: var(--amber-bright);
+  }
+
+  /* ===== Broadcast Metering & Loudness Bench ===== */
+  .meter-bench {
+    height: 174px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 1.15fr) minmax(260px, 1fr) minmax(180px, 0.9fr) 92px;
+    gap: 1px;
+    background: var(--border-hairline);
+  }
+
+  .meter-module {
+    background: var(--bg-panel);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    gap: 7px;
+  }
+
+  .module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .clip-latch {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 1.5px 6px;
+    border-radius: 2px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-dim);
+    transition: all 0.12s;
+  }
+  .clip-latch.tripped {
+    color: #fff;
+    background: var(--vermilion);
+    border-color: var(--vermilion-bright);
+    box-shadow: 0 0 8px rgba(204,88,70,0.6);
+  }
+
+  .meter-canvas-box {
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.75);
+    overflow: hidden;
+    position: relative;
+  }
+  .meter-canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* LUFS Readout Grid */
+  .lufs-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .lufs-cell {
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-xs);
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.55);
+  }
+
+  .lufs-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ink-tertiary);
+  }
+
+  .lufs-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .lufs-val {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+  .lufs-val.ok { color: var(--sage-bright); }
+  .lufs-val.warn { color: var(--amber-bright); }
+  .lufs-val.hot { color: var(--vermilion-bright); }
+
+  .lufs-unit {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--ink-tertiary);
+  }
+
+  .lufs-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--ink-secondary);
+  }
+
+  /* ===== Right Marker Desk ===== */
+  .right-desk {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: #141311;
+  }
+
+  .desk-header {
+    height: 46px;
+    flex-shrink: 0;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #171614;
+  }
+
+  .desk-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .desk-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .count-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+  }
+
+  /* Filter tabs */
+  .filter-bar {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #12110f;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    transition: all 0.12s;
+  }
+  .filter-pill:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-bevel);
+  }
+  .filter-pill.active {
+    color: var(--ink-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+  .filter-pill .f-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .filter-pill .f-num {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-tertiary);
+  }
+
+  /* Quick Add Drawer inside Right Desk */
+  .quick-add {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    background: #1a1815;
+    border-bottom: 1px solid var(--border-bevel);
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .quick-add.open { display: flex; }
+
+  .qa-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .qa-input, .qa-select, .qa-textarea {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-bevel);
+    border-radius: var(--radius-xs);
+    padding: 5px 8px;
+    font-size: 12px;
+    color: var(--ink-primary);
+  }
+  .qa-input:focus, .qa-select:focus, .qa-textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(217,155,56,0.14);
+  }
+  .qa-textarea { resize: none; height: 48px; line-height: 1.4; }
+  .qa-select { width: auto; flex-shrink: 0; cursor: pointer; }
+
+  /* Marker List */
+  .marker-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .marker-card {
+    position: relative;
+    padding: 9px 10px 9px 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.14s, background 0.14s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .marker-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2.5px;
+    border-radius: 0 2px 2px 0;
+    background: var(--cat-color, var(--amber));
+    opacity: 0.65;
+    transition: opacity 0.14s;
+  }
+  .marker-card:hover {
+    border-color: var(--border-bevel);
+    background: var(--bg-elevated);
+  }
+  .marker-card.active {
+    border-color: rgba(235, 228, 212, 0.22);
+    background: #201e1a;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .marker-card.active::before { opacity: 1; width: 3px; }
+
+  .m-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .m-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1.5px 6px;
+    border-radius: 3px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+    transition: all 0.12s;
+  }
+  .m-time:hover {
+    border-color: var(--amber);
+    color: var(--amber-bright);
+  }
+
+  .m-cat {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--cat-color);
+    background: var(--cat-bg);
+    border: 1px solid var(--cat-border);
+    cursor: pointer;
+    transition: filter 0.12s;
+  }
+  .m-cat:hover { filter: brightness(1.15); }
+
+  .m-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.35;
+    transition: opacity 0.14s;
+  }
+  .marker-card:hover .m-actions,
+  .marker-card.active .m-actions,
+  .marker-card.editing .m-actions {
+    opacity: 1;
+  }
+
+  .icon-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-secondary);
+  }
+  .icon-btn:hover { background: rgba(235,228,212,0.08); color: var(--ink-primary); }
+  .icon-btn.danger:hover { background: var(--vermilion-soft); color: var(--vermilion-bright); }
+
+  .m-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.35;
+    cursor: text;
+  }
+
+  .m-note {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+    cursor: text;
+  }
+
+  .m-edit-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 2px;
+  }
+
+  .m-edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+
+  .empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-tertiary);
+    font-size: 12px;
+  }
+
+  /* Desk Footer Summary */
+  .desk-footer {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-hairline);
+    background: #11100e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .summary-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+
+  .summary-stats strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  /* Category Color Variables */
+  .cat-chapter { --cat-color: #ebb455; --cat-bg: rgba(217,155,56,0.13); --cat-border: rgba(217,155,56,0.32); }
+  .cat-quote   { --cat-color: #8bc1a0; --cat-bg: rgba(111,163,132,0.13); --cat-border: rgba(111,163,132,0.32); }
+  .cat-flub    { --cat-color: #e06d5b; --cat-bg: rgba(204,88,70,0.14); --cat-border: rgba(204,88,70,0.36); }
+  .cat-noise   { --cat-color: #7cb0c7; --cat-bg: rgba(98,147,168,0.14); --cat-border: rgba(98,147,168,0.34); }
+
+  /* ===== Modal Overlay ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(7, 7, 6, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    background: #161513;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.06);
+    overflow: hidden;
+  }
+  .modal.narrow { max-width: 480px; }
+
+  .modal-header {
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #1b1a17;
+  }
+
+  .modal-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .modal-controls {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #131210;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-label input { accent-color: var(--amber); cursor: pointer; }
+
+  .modal-body {
+    flex: 1;
+    overflow: auto;
+    padding: 14px 16px;
+    min-height: 180px;
+  }
+
+  .code-preview {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    color: #dcd5c6;
+    box-shadow: inset 0 1px 6px rgba(0,0,0,0.65);
+  }
+
+  .modal-footer {
+    padding: 11px 16px;
+    border-top: 1px solid var(--border-hairline);
+    background: #181714;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Shortcut table */
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+  }
+  .sc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(235,228,212,0.05);
+    font-size: 12px;
+  }
+  .sc-desc { color: var(--ink-secondary); }
+  .sc-keys { display: flex; gap: 3px; align-items: center; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #22201b;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-primary);
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 99px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber-bright);
+  }
+
+  /* Narrow Desktop / Laptop fallback */
+  @media (max-width: 1120px) {
+    .ep-spec { display: none; }
+    .meter-bench {
+      grid-template-columns: minmax(220px, 1.1fr) minmax(220px, 1fr) minmax(130px, 0.7fr) 76px;
+    }
+    .workspace {
+      grid-template-columns: minmax(0, 1fr) 330px;
+    }
+  }
+  @media (max-width: 880px) {
+    html, body { overflow: auto; }
+    .app { height: auto; min-height: 100vh; }
+    .workspace { grid-template-columns: 1fr; overflow: visible; }
+    .left-deck { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+    .timeline-stage { height: 300px; }
+    .meter-bench { grid-template-columns: 1fr 1fr; height: auto; }
+    .meter-module { height: 150px; }
+    .right-desk { height: 480px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Top Console Bar ===== -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="2" y1="6.5" x2="2" y2="9.5"/>
+            <line x1="5" y1="4" x2="5" y2="12"/>
+            <line x1="8" y1="2" x2="8" y2="14"/>
+            <line x1="11" y1="4.5" x2="11" y2="11.5"/>
+            <line x1="14" y1="6.5" x2="14" y2="9.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-cn">声波暗房</span>
+          <span class="brand-en">SONIC DARKROOM</span>
+        </div>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <div class="episode-meta">
+        <span class="ep-badge">EP.047</span>
+        <span class="ep-title">凌晨两点的便利店与模拟合成器</span>
+        <span class="ep-spec">24-bit · 双人母带演示 · 90.0s</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="synth-status" id="synthStatus" title="Web Audio 实时程序化合成母带引擎">
+        <span class="led" id="statusLed"></span>
+        <span id="statusText">显影中…</span>
+      </div>
+
+      <div class="seg-group" id="targetSwitch" title="切换响度目标标准">
+        <button class="seg-btn active" data-target="-16">-16 LUFS</button>
+        <button class="seg-btn" data-target="-14">-14 LUFS</button>
+        <button class="seg-btn" data-target="-23">-23 EBU</button>
+      </div>
+
+      <button class="btn-ghost" id="btnShortcuts" title="键盘快捷键 (?)">
+        <span class="kbd">?</span>
+        <span>快捷键</span>
+      </button>
+
+      <button class="btn-primary" id="btnExportTop">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2v8m0 0-3-3m3 3 3-3M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/>
+        </svg>
+        <span>导出 Shownotes</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Workspace Grid ===== -->
+  <main class="workspace">
+    <!-- Left Primary Console Deck -->
+    <section class="left-deck">
+      <!-- Full-Track Overview Minimap -->
+      <div class="overview-bar">
+        <div class="overview-meta">
+          <span class="micro-label">全轨缩略 OVERVIEW</span>
+          <div class="speaker-legend">
+            <span class="legend-dot"><i style="background:#d99b38"></i>林川</span>
+            <span class="legend-dot"><i style="background:#6fa384"></i>苏棠</span>
+          </div>
+        </div>
+        <div class="minimap-wrap">
+          <canvas id="minimapCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- High-Precision Waveform & Loudness Timeline -->
+      <div class="timeline-stage">
+        <div class="timeline-toolbar">
+          <div class="tl-left">
+            <span class="micro-label" style="margin-right:4px">波形审听台</span>
+            <button class="toggle-chip on" id="toggleLufsOverlay">
+              <span class="dot" style="color:#8bc1a0"></span>
+              <span>LUFS 曲线</span>
+            </button>
+            <button class="toggle-chip on" id="toggleIssuesOverlay">
+              <span class="dot" style="color:#e06d5b"></span>
+              <span>爆音 / 底噪标注</span>
+            </button>
+            <button class="toggle-chip on" id="toggleFollow">
+              <span class="dot" style="color:#ebb455"></span>
+              <span>跟随播放头</span>
+            </button>
+          </div>
+          <div class="tl-right">
+            <div class="region-pill" id="regionPill" style="display:none">
+              <span id="regionText">选区 --</span>
+              <button id="btnJumpIn" title="跳至入点">入点</button>
+              <button id="btnClearRegion" title="清除选区">×</button>
+            </div>
+            <span class="micro-label" id="activeChapterBadge">CH 01 · 开场</span>
+          </div>
+        </div>
+
+        <div class="canvas-container" id="waveContainer">
+          <canvas id="waveCanvas"></canvas>
+          <div class="tl-tooltip" id="tlTooltip"></div>
+        </div>
+
+        <div class="cue-strip">
+          <span class="cue-speaker sys" id="cueSpeaker">待机</span>
+          <span class="cue-text" id="cueText">点击播放或按 Space 启动 Web Audio 实时合成双人播客音轨；拖动波形可精细定位</span>
+          <span class="hover-tc" id="hoverTc">光标 --:--.--</span>
+        </div>
+      </div>
+
+      <!-- Tactile Transport Bar -->
+      <div class="transport-bar">
+        <div class="tc-well">
+          <span class="tc-main" id="tcMain">00:00.00</span>
+          <span class="tc-total">/ 01:30.00</span>
+          <span class="shuttle-badge" id="shuttleBadge">1×</span>
+        </div>
+
+        <div class="transport-controls">
+          <button class="t-btn" id="btnRewind" title="回到开头 (Home)">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="3" x2="3" y2="13"/>
+              <path d="M13 3.5 6.5 8 13 12.5z" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+
+          <button class="t-btn" id="btnShuttleRev" title="倒放穿梭 (J 连按加速 -1x/-2x/-4x)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8.5 3.5 2 8l6.5 4.5zm6 0L8 8l6.5 4.5z"/>
+            </svg>
+            <span class="mini-k">J</span>
+          </button>
+
+          <button class="t-btn play" id="btnPlay" title="播放 / 暂停 (Space)">
+            <svg id="playIcon" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M4.2 2.8 13 8l-8.8 5.2z"/>
+            </svg>
+          </button>
+
+          <button class="t-btn" id="btnShuttleStop" title="停止穿梭 / 暂停 (K)">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+              <rect x="3" y="3" width="10" height="10" rx="1.2"/>
+            </svg>
+            <span class="mini-k">K</span>
+          </button>
+
+          <button class="t-btn" id="btnShuttleFwd" title="快进穿梭 (L 连按加速 1x/2x/4x)">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M1.5 3.5 8 8l-6.5 4.5zm6 0L14 8l-6.5 4.5z"/>
+            </svg>
+            <span class="mini-k">L</span>
+          </button>
+
+          <div class="divider-v" style="margin:0 3px"></div>
+
+          <button class="t-btn" id="btnSetIn" title="设入点 ([)">
+            <span class="mono" style="font-weight:600">[</span>
+            <span>入点</span>
+          </button>
+          <button class="t-btn" id="btnSetOut" title="设出点 (])">
+            <span>出点</span>
+            <span class="mono" style="font-weight:600">]</span>
+          </button>
+          <button class="t-btn" id="btnLoop" title="循环选区">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11.5 2.5 14 5l-2.5 2.5"/>
+              <path d="M2.5 8V7a2 2 0 0 1 2-2H14"/>
+              <path d="M4.5 13.5 2 11l2.5-2.5"/>
+              <path d="M13.5 8v1a2 2 0 0 1-2 2H2"/>
+            </svg>
+          </button>
+          <button class="t-btn" id="btnQuickMark" title="在当前位置快速打点 (M)">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M8 2.5 12.5 7 8 11.5 3.5 7z"/>
+            </svg>
+            <span>打点</span>
+            <span class="mini-k">M</span>
+          </button>
+        </div>
+
+        <div class="transport-right">
+          <div class="seg-group" id="speedGroup" title="审听倍速">
+            <button class="seg-btn" data-speed="0.75">0.75×</button>
+            <button class="seg-btn active-amber" data-speed="1">1.0×</button>
+            <button class="seg-btn" data-speed="1.25">1.25×</button>
+            <button class="seg-btn" data-speed="1.5">1.5×</button>
+            <button class="seg-btn" data-speed="2">2.0×</button>
+          </div>
+
+          <div class="ctrl-cluster" title="波形缩放 (Ctrl/Cmd+滚轮 或 + / -)">
+            <button class="icon-btn" id="btnZoomOut" title="缩小 (-)">−</button>
+            <input type="range" class="studio-slider" id="zoomSlider" min="1" max="12" step="0.1" value="1" />
+            <button class="icon-btn" id="btnZoomIn" title="放大 (+)">+</button>
+            <span class="zoom-readout" id="zoomReadout">1.0×</span>
+            <button class="btn-ghost" id="btnFitAll" style="height:22px;padding:0 6px;font-size:10px">全轨</button>
+          </div>
+
+          <div class="ctrl-cluster" title="监听音量">
+            <button class="icon-btn" id="btnMute" title="静音切换">
+              <svg id="volIcon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6H1.5v4H3l3.5 3V3z"/>
+                <path d="M9.5 5.2a4 4 0 0 1 0 5.6"/>
+                <path d="M11.8 3.2a7 7 0 0 1 0 9.6"/>
+              </svg>
+            </button>
+            <input type="range" class="studio-slider" id="volSlider" style="width:54px" min="0" max="1" step="0.02" value="0.78" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Broadcast Metering & Loudness Bench -->
+      <section class="meter-bench">
+        <!-- L/R Peak & RMS Bargraph -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="micro-label">STEREO PEAK / RMS (dBFS)</span>
+            <button class="clip-latch" id="clipLatch" title="点击复位削波锁定灯">CLIP</button>
+          </div>
+          <div class="meter-canvas-box">
+            <canvas id="peakMeterCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- ITU-R BS.1770 Loudness Readouts -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="micro-label">LOUDNESS METER · BS.1770</span>
+            <span class="micro-label" id="targetDeltaLabel" style="color:var(--sage)">TGT -16.0</span>
+          </div>
+          <div class="lufs-grid">
+            <div class="lufs-cell">
+              <div class="lufs-cell-top"><span>MOMENTARY</span><span>400ms</span></div>
+              <div class="lufs-val-row">
+                <span class="lufs-val" id="valMomentary">--.-</span>
+                <span class="lufs-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="lufs-cell">
+              <div class="lufs-cell-top"><span>SHORT-TERM</span><span>3.0s</span></div>
+              <div class="lufs-val-row">
+                <span class="lufs-val" id="valShortTerm">--.-</span>
+                <span class="lufs-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="lufs-cell">
+              <div class="lufs-cell-top"><span>INTEGRATED</span><span id="valLra">LRA --</span></div>
+              <div class="lufs-val-row">
+                <span class="lufs-val ok" id="valIntegrated">-16.2</span>
+                <span class="lufs-unit">LUFS</span>
+              </div>
+            </div>
+            <div class="lufs-cell">
+              <div class="lufs-cell-top"><span>TRUE PEAK</span><span>4× OS</span></div>
+              <div class="lufs-val-row">
+                <span class="lufs-val hot" id="valTruePeak">+1.4</span>
+                <span class="lufs-unit">dBTP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrolling Loudness History Scope -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="micro-label">LOUDNESS HISTORY</span>
+            <span class="micro-label" style="color:var(--ink-dim)">±1 LU BAND</span>
+          </div>
+          <div class="meter-canvas-box">
+            <canvas id="historyCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Phase Correlation Scope -->
+        <div class="meter-module">
+          <div class="module-head">
+            <span class="micro-label">PHASE</span>
+          </div>
+          <div class="meter-canvas-box">
+            <canvas id="phaseCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Right Structured Marker Desk -->
+    <aside class="right-desk">
+      <div class="desk-header">
+        <div class="desk-title-wrap">
+          <span class="desk-title">审听打点台</span>
+          <span class="count-badge" id="markerCountBadge">5</span>
+        </div>
+        <button class="btn-ghost" id="btnToggleAdd" style="height:26px">
+          <span>+ 新增打点</span>
+          <span class="kbd">M</span>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="filter-bar" id="filterBar"></div>
+
+      <!-- Quick Add Inline Form -->
+      <form class="quick-add" id="quickAddForm">
+        <div class="qa-row">
+          <span class="m-time" id="qaTimeBadge">00:00.0</span>
+          <select class="qa-select" id="qaCategory">
+            <option value="chapter">章节切点</option>
+            <option value="quote">金句保留</option>
+            <option value="flub">口误待剪</option>
+            <option value="noise">底噪修复</option>
+          </select>
+          <span style="flex:1"></span>
+          <button type="button" class="btn-ghost" id="qaCancel" style="height:24px;font-size:11px">取消</button>
+          <button type="submit" class="btn-primary" style="height:24px;font-size:11px">保存</button>
+        </div>
+        <input type="text" class="qa-input" id="qaTitle" placeholder="标题，例如：转入正题 / 喷麦重录" />
+        <textarea class="qa-textarea" id="qaNote" placeholder="审听备注（可选，支持后续行内编辑）"></textarea>
+      </form>
+
+      <!-- Scrollable Marker Cards -->
+      <div class="marker-list" id="markerList"></div>
+
+      <!-- Desk Summary Footer -->
+      <div class="desk-footer">
+        <div class="summary-stats" id="deskSummary"></div>
+        <button class="btn-ghost" id="btnExportBottom" style="height:26px;font-size:11px">
+          <span>预览导出</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Export Shownotes Modal -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="modal-title">Shownotes 章节时间轴导出</span>
+        <span class="ep-badge">EP.047</span>
+      </div>
+      <button class="icon-btn" id="closeExportModal" aria-label="关闭">×</button>
+    </div>
+
+    <div class="modal-controls">
+      <div class="seg-group" id="exportFormatTabs">
+        <button class="seg-btn active-amber" data-fmt="md">Markdown</button>
+        <button class="seg-btn" data-fmt="json">JSON</button>
+      </div>
+
+      <div class="check-row" id="exportOptions">
+        <label class="check-label">
+          <input type="checkbox" id="optIncludeQuotes" checked />
+          <span>含金句摘录</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="optIncludeTodos" checked />
+          <span>含剪辑待办</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="optIncludeRegion" checked />
+          <span>含入出选区</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <pre class="code-preview" id="exportPreview"></pre>
+    </div>
+
+    <div class="modal-footer">
+      <span class="micro-label" id="exportStats">Ready</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-ghost" id="btnDownloadExport">下载文件</button>
+        <button class="btn-primary" id="btnCopyExport">复制内容</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Keyboard Shortcuts Modal -->
+<div class="modal-backdrop" id="shortcutsModal">
+  <div class="modal narrow">
+    <div class="modal-header">
+      <span class="modal-title">键盘快捷键 · 暗房穿梭控制</span>
+      <button class="icon-btn" id="closeShortcutsModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcut-grid">
+        <div class="sc-row"><span class="sc-desc">播放 / 暂停</span><span class="sc-keys"><kbd class="kbd">Space</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">在当前位置打点</span><span class="sc-keys"><kbd class="kbd">M</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">倒放穿梭 (-1/-2/-4×)</span><span class="sc-keys"><kbd class="kbd">J</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">停止 / 暂停</span><span class="sc-keys"><kbd class="kbd">K</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">快进穿梭 (1/2/4×)</span><span class="sc-keys"><kbd class="kbd">L</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">设入点 / 设出点</span><span class="sc-keys"><kbd class="kbd">[</kbd><kbd class="kbd">]</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">微调 ±1s (Shift ±5s)</span><span class="sc-keys"><kbd class="kbd">←</kbd><kbd class="kbd">→</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">缩放波形</span><span class="sc-keys"><kbd class="kbd">+</kbd><kbd class="kbd">-</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">跳回开头</span><span class="sc-keys"><kbd class="kbd">Home</kbd></span></div>
+        <div class="sc-row"><span class="sc-desc">关闭弹窗 / 取消编辑</span><span class="sc-keys"><kbd class="kbd">Esc</kbd></span></div>
+      </div>
+      <p style="margin-top:14px;font-size:11.5px;color:var(--ink-tertiary);line-height:1.6">
+        提示：在波形图上按住左键拖拽可直接监听式拖动定位（Scrubbing），使用 <span class="mono">Ctrl/Cmd + 滚轮</span> 可围绕鼠标指针精细缩放波形；拖拽入点/出点橙色把手可微调裁切区间。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastText"></span></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. Constants & Domain Metadata
+  // =========================================================================
+  const DURATION = 90.0;
+  const SAMPLE_RATE = 22050;
+  const TOTAL_SAMPLES = Math.floor(DURATION * SAMPLE_RATE);
+  const BIN_COUNT = 3600; // 40 bins/sec (25ms/bin) — crisp up to 12x zoom
+
+  const CATEGORIES = {
+    chapter: { id: "chapter", label: "章节切点", color: "#ebb455", cls: "cat-chapter" },
+    quote:   { id: "quote",   label: "金句保留", color: "#8bc1a0", cls: "cat-quote" },
+    flub:    { id: "flub",    label: "口误待剪", color: "#e06d5b", cls: "cat-flub" },
+    noise:   { id: "noise",   label: "底噪修复", color: "#7cb0c7", cls: "cat-noise" }
+  };
+  const CAT_ORDER = ["chapter", "quote", "flub", "noise"];
+
+  // Acoustic script: exact 90s dual-host indie podcast timeline
+  const SEGMENTS = [
+    { start: 0.0,  end: 2.3,  type: "chime", chord: [220, 261.63, 329.63, 392.0], label: "开场提示音" },
+    { start: 2.4,  end: 14.1, type: "speech", speaker: "A", pitchBase: 118, pitchSpan: 34, rate: 4.1, energy: 0.92,
+      text: "欢迎回到《深夜磁带机》。昨晚两点去楼下便利店买苏打水，发现冰柜压缩机的嗡声正好卡在降 B 调上。" },
+    { start: 14.5, end: 26.8, type: "speech", speaker: "B", pitchBase: 204, pitchSpan: 56, rate: 4.8, energy: 0.98,
+      text: "哈哈你又犯职业病了！不过说真的，城市白噪音特别适合采样做铺底，尤其是雨夜高架下面的风声。" },
+    { start: 27.0, end: 28.4, type: "chime", chord: [196, 293.66, 349.23, 440.0], label: "章节过渡提示音" },
+    { start: 28.5, end: 43.5, type: "speech", speaker: "A", pitchBase: 115, pitchSpan: 30, rate: 3.9, energy: 0.88,
+      text: "今天聊一个容易被忽略的问题：为什么很多独立播客在手机外放时，听起来总是忽大忽小、特别累耳朵？" },
+    { start: 43.9, end: 57.2, type: "speech", speaker: "B", pitchBase: 210, pitchSpan: 60, rate: 4.4, energy: 1.02,
+      text: "我觉得最被低估的一件事不是买多贵的麦，而是把响度稳在 -16 LUFS，让听众在地铁里不用反复按音量键。" },
+    { start: 57.5, end: 58.9, type: "chime", chord: [220, 329.63, 392.0, 493.88], label: "章节过渡提示音" },
+    { start: 59.0, end: 64.0, type: "speech", speaker: "A", pitchBase: 121, pitchSpan: 36, rate: 4.3, energy: 0.92,
+      text: "另外就是麦架防震——顺便说一下，录音的时候千万别像我现在这样乱比划……" },
+    { start: 64.8, end: 73.7, type: "speech", speaker: "A", pitchBase: 123, pitchSpan: 32, rate: 4.2, energy: 0.90,
+      text: "不好意思，刚才手肘磕到麦架了。这一小段记得在审听台标个口误，剪辑时顺手裁掉。" },
+    { start: 74.1, end: 86.2, type: "speech", speaker: "B", pitchBase: 198, pitchSpan: 48, rate: 3.7, energy: 0.84,
+      text: "其实好节目就像深夜便利店的灯光，不用刺眼，只要你路过的时候，音量刚刚好能接住你。" },
+    { start: 86.4, end: 89.8, type: "chime", chord: [174.61, 261.63, 329.63, 392.0], label: "尾声和弦淡出" }
+  ];
+
+  // Intentional acoustic anomaly regions (real audio + visual cues)
+  const ISSUES = [
+    { start: 18.35, end: 19.05, type: "flub",  peak: "+1.2 dBTP", title: "喷麦爆音 / 瞬态削波" },
+    { start: 34.10, end: 38.60, type: "noise", peak: "118 Hz Hum", title: "空调压缩机低频嗡声" },
+    { start: 64.15, end: 64.75, type: "flub",  peak: "+1.6 dBTP", title: "手肘碰麦架 / 二次削波" }
+  ];
+
+  // Preset 5 authentic Chinese podcast markers
+  let markers = [
+    {
+      id: "m-1",
+      time: 0.0,
+      category: "chapter",
+      title: "开场：便利店冰柜的降 B 调",
+      note: "林川引出城市白噪音与深夜录音氛围，保留前 2 秒暖音引入。"
+    },
+    {
+      id: "m-2",
+      time: 18.4,
+      category: "flub",
+      title: "喷麦爆音与瞬态过载（+1.2 dBTP）",
+      note: "苏棠笑声前出现低频噗麦峰值，建议挂 80Hz 高通或精准裁掉 0.7s。"
+    },
+    {
+      id: "m-3",
+      time: 34.2,
+      category: "noise",
+      title: "空调压缩机 118Hz 低频嗡声",
+      note: "林川句间气口处底噪抬升约 6dB，导出前用频谱降噪轻压即可。"
+    },
+    {
+      id: "m-4",
+      time: 46.8,
+      category: "quote",
+      title: "让听众在地铁里不用反复按音量键",
+      note: "本集核心金句，可直接截取做 Shownotes 置顶与短视频切片预告。"
+    },
+    {
+      id: "m-5",
+      time: 57.5,
+      category: "chapter",
+      title: "实操：碰麦重录与尾声寄语",
+      note: "过渡提示音后进入收尾段落，留意 01:04.2 处二次碰麦削波。"
+    }
+  ];
+
+  // =========================================================================
+  // 2. App State
+  // =========================================================================
+  const state = {
+    synthReady: false,
+    leftBuf: null,
+    rightBuf: null,
+    revLeftBuf: null,
+    revRightBuf: null,
+
+    // Pre-computed waveform / contour data
+    peaksA: new Float32Array(BIN_COUNT), // upper abs peak
+    peaksB: new Float32Array(BIN_COUNT),
+    rmsBins: new Float32Array(BIN_COUNT),
+    domSpeaker: new Uint8Array(BIN_COUNT), // 0=none/chime, 1=A, 2=B, 3=clip
+    lufsContour: new Float32Array(BIN_COUNT),
+    programIntegrated: -16.2,
+    programTruePeak: 1.4,
+
+    // Audio engine
+    audioCtx: null,
+    audioBufferFwd: null,
+    audioBufferRev: null,
+    sourceNode: null,
+    monitorGain: null,
+    analyserL: null,
+    analyserR: null,
+    kAnalyser: null,
+    meterTimeL: null,
+    meterTimeR: null,
+    meterTimeK: null,
+
+    // Transport
+    playing: false,
+    currentTime: 0.0,
+    anchorTime: 0.0,
+    anchorCtxTime: 0.0,
+    baseSpeed: 1.0,
+    shuttleRate: 0, // 0 = follow baseSpeed, else -4,-2,-1,1,2,4
+    volume: 0.78,
+    muted: false,
+    loopRegion: false,
+
+    // Timeline view
+    zoom: 1.0,
+    viewStart: 0.0,
+    followPlayhead: true,
+    showLufsOverlay: true,
+    showIssuesOverlay: true,
+    inPoint: 14.5,
+    outPoint: 26.8,
+    targetLufs: -16,
+    hoverTime: null,
+
+    // Live metering state
+    peakL: -60,
+    peakR: -60,
+    rmsL: -60,
+    rmsR: -60,
+    holdL: -60,
+    holdR: -60,
+    holdTimerL: 0,
+    holdTimerR: 0,
+    clipLatched: false,
+    momentaryLufs: -60,
+    shortTermLufs: -60,
+    phaseCorr: 0.85,
+    energyRingM: [],
+    energyRingS: [],
+    intEnergySum: 0,
+    intEnergyCount: 0,
+    momentaryHist: [],
+    lastMeterUpdate: 0,
+
+    // UI state
+    activeFilter: "all",
+    editingMarkerId: null,
+    exportFormat: "md",
+    nextMarkerSeq: 6
+  };
+
+  // =========================================================================
+  // 3. Utilities
+  // =========================================================================
+  const $ = (sel) => document.querySelector(sel);
+  const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function fmtTime(sec, decimals = 2) {
+    const s = clamp(sec, 0, DURATION);
+    const m = Math.floor(s / 60);
+    const r = s - m * 60;
+    const whole = Math.floor(r);
+    if (decimals === 0) {
+      return `${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}`;
+    }
+    const frac = Math.floor((r - whole) * Math.pow(10, decimals));
+    return `${String(m).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(frac).padStart(decimals, "0")}`;
+  }
+
+  function linToDb(lin) {
+    return lin > 1e-6 ? 20 * Math.log10(lin) : -96;
+  }
+
+  function showToast(msg) {
+    const el = $("#toast");
+    $("#toastText").textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  // =========================================================================
+  // 4. Deterministic Formant Podcast Synthesizer (Pure JS, Zero Dependencies)
+  // =========================================================================
+  const VOWELS = [
+    [730, 1180, 2550], // a
+    [530, 1780, 2600], // e
+    [320, 2180, 2900], // i
+    [470, 860,  2480], // o
+    [340, 700,  2320], // u
+    [440, 1340, 2440]  // schwa
+  ];
+
+  function createBiquad() {
+    return { b0: 0, b1: 0, b2: 0, a1: 0, a2: 0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  }
+
+  function setBandpass(f, freq, q, sr) {
+    const clampedF = clamp(freq, 60, sr * 0.43);
+    const w0 = (2 * Math.PI * clampedF) / sr;
+    const alpha = Math.sin(w0) / (2 * q);
+    const a0 = 1 + alpha;
+    f.b0 = alpha / a0;
+    f.b1 = 0;
+    f.b2 = -alpha / a0;
+    f.a1 = (-2 * Math.cos(w0)) / a0;
+    f.a2 = (1 - alpha) / a0;
+  }
+
+  function processBiquad(f, x) {
+    const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2;
+    f.x2 = f.x1; f.x1 = x;
+    f.y2 = f.y1; f.y1 = y;
+    return y;
+  }
+
+  function synthesizeMasterBuffer() {
+    const rng = mulberry32(20261219);
+    const L = new Float32Array(TOTAL_SAMPLES);
+    const R = new Float32Array(TOTAL_SAMPLES);
+
+    // 1. Subtle studio room tone (pink-ish filtered noise)
+    let p0 = 0, p1 = 0, p2 = 0;
+    for (let i = 0; i < TOTAL_SAMPLES; i++) {
+      const white = rng() * 2 - 1;
+      p0 = 0.997 * p0 + white * 0.029;
+      p1 = 0.985 * p1 + white * 0.032;
+      p2 = 0.950 * p2 + white * 0.048;
+      const tone = (p0 + p1 + p2 + white * 0.02) * 0.011;
+      L[i] = tone;
+      R[i] = tone * 0.98;
+    }
+
+    // 2. Render each dialogue / chime segment
+    const BLOCK = 64;
+    for (const seg of SEGMENTS) {
+      const s0 = Math.max(0, Math.floor(seg.start * SAMPLE_RATE));
+      const s1 = Math.min(TOTAL_SAMPLES, Math.floor(seg.end * SAMPLE_RATE));
+
+      if (seg.type === "chime") {
+        const dur = seg.end - seg.start;
+        seg.chord.forEach((freq, idx) => {
+          const onset = s0 + Math.floor(idx * 0.075 * SAMPLE_RATE);
+          const pan = -0.35 + idx * 0.24;
+          const gl = Math.cos((pan + 1) * Math.PI * 0.25);
+          const gr = Math.sin((pan + 1) * Math.PI * 0.25);
+          const decay = 1.6 + idx * 0.25;
+          for (let i = onset; i < s1; i++) {
+            const t = (i - onset) / SAMPLE_RATE;
+            const env = Math.min(1, t / 0.012) * Math.exp(-t * (2.6 / Math.max(1.2, dur * 0.65)) * (decay * 0.45));
+            const s = (Math.sin(2 * Math.PI * freq * t) + 0.22 * Math.sin(4 * Math.PI * freq * t) * Math.exp(-t * 4)) * env * 0.105;
+            L[i] += s * gl;
+            R[i] += s * gr;
+          }
+        });
+        continue;
+      }
+
+      // Speech synthesis with dual-host formant resonators & natural cadence
+      const isA = seg.speaker === "A";
+      const fScale = isA ? 0.95 : 1.15;
+      const pan = isA ? -0.26 : 0.28;
+      const gainL = Math.cos((pan + 1) * Math.PI * 0.25);
+      const gainR = Math.sin((pan + 1) * Math.PI * 0.25);
+
+      const bp1 = createBiquad();
+      const bp2 = createBiquad();
+      const bp3 = createBiquad();
+      const sib = createBiquad();
+      setBandpass(sib, isA ? 3400 : 4100, 1.8, SAMPLE_RATE);
+
+      let phase = 0;
+      let curF = [VOWELS[0][0] * fScale, VOWELS[0][1] * fScale, VOWELS[0][2] * fScale];
+      let tgtF = curF.slice();
+      let sylTimer = 0;
+      let sylDur = 0.2;
+      let phraseTimer = 0;
+      let phraseLen = 2.4 + rng() * 1.4;
+      let inPause = false;
+      let pitchTarget = seg.pitchBase;
+      let curPitch = seg.pitchBase;
+      let ampEnv = 0;
+      let ampTarget = 0;
+      let unvoicedAmt = 0;
+      let wordStress = 1;
+
+      const totalSeg = s1 - s0;
+
+      for (let i = s0; i < s1; i++) {
+        const localIdx = i - s0;
+        const t = localIdx / SAMPLE_RATE;
+
+        if (localIdx % BLOCK === 0) {
+          const dt = BLOCK / SAMPLE_RATE;
+          sylTimer -= dt;
+          phraseTimer += dt;
+
+          if (sylTimer <= 0) {
+            if (!inPause && phraseTimer >= phraseLen) {
+              inPause = true;
+              phraseTimer = 0;
+              sylDur = 0.28 + rng() * 0.28;
+              ampTarget = 0.0;
+              unvoicedAmt = rng() < 0.45 ? 0.035 : 0.0; // subtle inhale breath
+            } else {
+              inPause = false;
+              if (phraseTimer === 0) phraseLen = 1.9 + rng() * 1.9;
+              const baseDur = 1 / seg.rate;
+              sylDur = baseDur * (0.68 + rng() * 0.68);
+              const v = VOWELS[Math.floor(rng() * VOWELS.length)];
+              tgtF[0] = v[0] * fScale * (0.94 + rng() * 0.12);
+              tgtF[1] = v[1] * fScale * (0.92 + rng() * 0.16);
+              tgtF[2] = v[2] * fScale * (0.95 + rng() * 0.10);
+              const declination = 1 - 0.14 * Math.min(1, phraseTimer / phraseLen);
+              pitchTarget = seg.pitchBase * declination + (rng() - 0.42) * seg.pitchSpan;
+              wordStress = 0.55 + rng() * 0.7;
+              ampTarget = wordStress * seg.energy;
+              unvoicedAmt = rng() < 0.34 ? 0.26 : 0.05;
+            }
+            sylTimer = sylDur;
+          }
+
+          // Smooth glide between phoneme targets
+          curF[0] += (tgtF[0] - curF[0]) * 0.26;
+          curF[1] += (tgtF[1] - curF[1]) * 0.24;
+          curF[2] += (tgtF[2] - curF[2]) * 0.22;
+          setBandpass(bp1, curF[0], isA ? 5.2 : 5.8, SAMPLE_RATE);
+          setBandpass(bp2, curF[1], 7.0, SAMPLE_RATE);
+          setBandpass(bp3, curF[2], 9.0, SAMPLE_RATE);
+        }
+
+        // Syllable envelope contour (soft attack + natural release)
+        const fadeEdge = Math.min(1, Math.min(localIdx, totalSeg - localIdx) / (SAMPLE_RATE * 0.06));
+        const sylPhase = 1 - clamp(sylTimer / Math.max(0.05, sylDur), 0, 1);
+        const sylShape = inPause ? 0 : Math.sin(Math.pow(sylPhase, 0.72) * Math.PI);
+        const goalAmp = ampTarget * sylShape * fadeEdge;
+        ampEnv += (goalAmp - ampEnv) * 0.008;
+
+        curPitch += (pitchTarget - curPitch) * 0.0025;
+        const instPitch = curPitch * (1 + Math.sin(t * 2 * Math.PI * 5.1) * 0.004);
+        phase += instPitch / SAMPLE_RATE;
+        if (phase >= 1) phase -= 1;
+
+        // Soft glottal pulse (richer warmth than pure sine, smoother than raw saw)
+        const glottal = (2 * phase - 1) - 0.38 * Math.sin(2 * Math.PI * phase) + 0.14 * Math.sin(4 * Math.PI * phase);
+        const breath = (rng() * 2 - 1);
+        const voiced = processBiquad(bp1, glottal) * 0.92 +
+                       processBiquad(bp2, glottal) * 0.56 +
+                       processBiquad(bp3, glottal) * 0.24;
+        const consEnv = sylPhase < 0.18 && !inPause ? (1 - sylPhase / 0.18) : 0;
+        const sibilance = processBiquad(sib, breath) * (unvoicedAmt * consEnv * 0.85 + (inPause ? unvoicedAmt : 0));
+
+        // Subtle warm chest saturation
+        const raw = (voiced * ampEnv * 0.48) + sibilance * 0.24;
+        const sample = Math.tanh(raw * 1.45) * 0.56;
+
+        L[i] += sample * gainL;
+        R[i] += sample * gainR;
+      }
+    }
+
+    // 3. Inject intentional acoustic anomalies for authentic mastering review
+    // 3a. 00:18.35 - 00:19.05: Plosive mic bump / pop #1 (~ +1.2 dBTP)
+    {
+      const s0 = Math.floor(18.35 * SAMPLE_RATE);
+      const s1 = Math.floor(19.05 * SAMPLE_RATE);
+      for (let i = s0; i < s1; i++) {
+        const t = (i - s0) / SAMPLE_RATE;
+        const subFreq = 128 * Math.exp(-t * 4.5) + 34;
+        const thump = Math.sin(2 * Math.PI * subFreq * t) * Math.exp(-t * 6.8) * 1.14;
+        const burst = (rng() * 2 - 1) * Math.exp(-t * 14) * 0.42;
+        const sig = thump + burst;
+        L[i] += sig * 0.65;
+        R[i] += sig * 0.98;
+      }
+    }
+
+    // 3b. 00:34.10 - 00:38.60: AC compressor 118Hz hum swell
+    {
+      const s0 = Math.floor(34.10 * SAMPLE_RATE);
+      const s1 = Math.floor(38.60 * SAMPLE_RATE);
+      const len = s1 - s0;
+      for (let i = s0; i < s1; i++) {
+        const p = (i - s0) / len;
+        const t = (i - s0) / SAMPLE_RATE;
+        const env = Math.sin(p * Math.PI);
+        const hum = (Math.sin(2 * Math.PI * 118 * t) * 0.055 +
+                     Math.sin(2 * Math.PI * 236 * t) * 0.025 +
+                     Math.sin(2 * Math.PI * 354 * t) * 0.012) * env;
+        L[i] += hum * 0.92;
+        R[i] += hum * 0.96;
+      }
+    }
+
+    // 3c. 01:04.15 - 01:04.75: Table bump / elbow knock clip #2 (~ +1.6 dBTP)
+    {
+      const s0 = Math.floor(64.15 * SAMPLE_RATE);
+      const s1 = Math.floor(64.75 * SAMPLE_RATE);
+      for (let i = s0; i < s1; i++) {
+        const t = (i - s0) / SAMPLE_RATE;
+        const knock = Math.sin(2 * Math.PI * (165 * Math.exp(-t * 12) + 46) * t) * Math.exp(-t * 8.2) * 1.24;
+        const rattle = Math.sin(2 * Math.PI * 520 * t) * Math.exp(-t * 28) * 0.45;
+        const sig = knock + rattle;
+        L[i] += sig * 1.02;
+        R[i] += sig * 0.78;
+      }
+    }
+
+    // 4. Calibrate speech energy so Integrated LUFS sits naturally right around -16.2 LUFS
+    let sumSq = 0;
+    let activeCount = 0;
+    for (let i = 0; i < TOTAL_SAMPLES; i += 4) {
+      const m = (L[i] + R[i]) * 0.5;
+      const e = m * m;
+      if (e > 0.0005) { sumSq += e; activeCount++; }
+    }
+    const curRms = Math.sqrt(sumSq / Math.max(1, activeCount));
+    const desiredRms = Math.pow(10, (-15.5) / 20); // lands ~ -16.2 LUFS after BS.1770 gating
+    const scale = clamp(desiredRms / Math.max(1e-4, curRms), 0.5, 2.2);
+
+    // Apply calibration cleanly while keeping intentional clip spikes above 1.0!
+    let maxPeak = 0;
+    for (let i = 0; i < TOTAL_SAMPLES; i++) {
+      let lv = L[i] * scale;
+      let rv = R[i] * scale;
+      const t = i / SAMPLE_RATE;
+      const inIssueClip = (t >= 18.33 && t <= 19.08) || (t >= 64.12 && t <= 64.78);
+      if (!inIssueClip) {
+        lv = Math.tanh(lv * 1.05) * 0.82;
+        rv = Math.tanh(rv * 1.05) * 0.82;
+      } else {
+        lv = clamp(lv, -1.21, 1.21);
+        rv = clamp(rv, -1.21, 1.21);
+      }
+      L[i] = lv;
+      R[i] = rv;
+      const ap = Math.max(Math.abs(lv), Math.abs(rv));
+      if (ap > maxPeak) maxPeak = ap;
+    }
+
+    state.leftBuf = L;
+    state.rightBuf = R;
+    state.programTruePeak = linToDb(maxPeak * 1.03); // slight inter-sample factor
+
+    // 5. Extract crisp multi-resolution waveform bins + LUFS contour
+    const samplesPerBin = TOTAL_SAMPLES / BIN_COUNT;
+    let totalActiveE = 0;
+    let totalActiveN = 0;
+
+    for (let b = 0; b < BIN_COUNT; b++) {
+      const start = Math.floor(b * samplesPerBin);
+      const end = Math.min(TOTAL_SAMPLES, Math.floor((b + 1) * samplesPerBin));
+      let pkL = 0, pkR = 0, eSum = 0;
+      for (let i = start; i < end; i++) {
+        const al = Math.abs(L[i]);
+        const ar = Math.abs(R[i]);
+        if (al > pkL) pkL = al;
+        if (ar > pkR) pkR = ar;
+        const mid = (L[i] + R[i]) * 0.5;
+        eSum += mid * mid;
+      }
+      const n = Math.max(1, end - start);
+      const rms = Math.sqrt(eSum / n);
+      state.peaksA[b] = Math.min(1.0, pkL);
+      state.peaksB[b] = Math.min(1.0, pkR);
+      state.rmsBins[b] = Math.min(1.0, rms);
+
+      const t = (b + 0.5) / BIN_COUNT * DURATION;
+      if (pkL > 0.96 || pkR > 0.96) {
+        state.domSpeaker[b] = 3; // Clip peak
+      } else {
+        let spk = 0;
+        for (const seg of SEGMENTS) {
+          if (t >= seg.start && t <= seg.end) {
+            if (seg.type === "speech") spk = seg.speaker === "A" ? 1 : 2;
+            break;
+          }
+        }
+        state.domSpeaker[b] = spk;
+      }
+
+      if (rms * rms > 1e-4) {
+        totalActiveE += rms * rms;
+        totalActiveN++;
+      }
+    }
+
+    // Smooth 400ms momentary LUFS contour across bins
+    const winHalf = 8; // 8 * 25ms = 200ms each side => 400ms window
+    for (let b = 0; b < BIN_COUNT; b++) {
+      let sum = 0, cnt = 0;
+      for (let k = Math.max(0, b - winHalf); k <= Math.min(BIN_COUNT - 1, b + winHalf); k++) {
+        const r = state.rmsBins[k];
+        sum += r * r;
+        cnt++;
+      }
+      const lufs = -0.691 + 10 * Math.log10(Math.max(1e-7, sum / cnt));
+      state.lufsContour[b] = clamp(lufs, -48, 0);
+    }
+
+    state.programIntegrated = -0.691 + 10 * Math.log10(Math.max(1e-6, totalActiveE / Math.max(1, totalActiveN)));
+    state.synthReady = true;
+  }
+
+  // =========================================================================
+  // 5. Web Audio Engine & Real-Time Metering Graph
+  // =========================================================================
+  function ensureAudioContext() {
+    if (state.audioCtx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) {
+      showToast("当前浏览器不支持 Web Audio API");
+      return false;
+    }
+    const ctx = new AC();
+    state.audioCtx = ctx;
+
+    // Build forward AudioBuffer
+    const buf = ctx.createBuffer(2, TOTAL_SAMPLES, SAMPLE_RATE);
+    buf.getChannelData(0).set(state.leftBuf);
+    buf.getChannelData(1).set(state.rightBuf);
+    state.audioBufferFwd = buf;
+
+    // Analysis bus (pre-monitor gain so meters read true program loudness)
+    const splitter = ctx.createChannelSplitter(2);
+    const analyserL = ctx.createAnalyser();
+    const analyserR = ctx.createAnalyser();
+    analyserL.fftSize = 1024;
+    analyserR.fftSize = 1024;
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+
+    // K-weighting approximation branch (BS.1770 high-shelf + high-pass)
+    const kMono = ctx.createGain();
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 38;
+    hp.Q.value = 0.5;
+    const hs = ctx.createBiquadFilter();
+    hs.type = "highshelf";
+    hs.frequency.value = 1500;
+    hs.gain.value = 4.0;
+    const kAnalyser = ctx.createAnalyser();
+    kAnalyser.fftSize = 1024;
+
+    kMono.connect(hp);
+    hp.connect(hs);
+    hs.connect(kAnalyser);
+
+    // Comfortable monitor output chain with gentle safety limiter
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -1.5;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.08;
+
+    const monitorGain = ctx.createGain();
+    monitorGain.gain.value = state.muted ? 0 : state.volume * 0.78;
+
+    limiter.connect(monitorGain);
+    monitorGain.connect(ctx.destination);
+
+    state._busInput = ctx.createGain();
+    state._busInput.connect(splitter);
+    state._busInput.connect(kMono);
+    state._busInput.connect(limiter);
+
+    state.analyserL = analyserL;
+    state.analyserR = analyserR;
+    state.kAnalyser = kAnalyser;
+    state.monitorGain = monitorGain;
+    state.meterTimeL = new Float32Array(analyserL.fftSize);
+    state.meterTimeR = new Float32Array(analyserR.fftSize);
+    state.meterTimeK = new Float32Array(kAnalyser.fftSize);
+    return true;
+  }
+
+  function ensureReverseBuffer() {
+    if (state.audioBufferRev || !state.audioCtx) return;
+    const rev = state.audioCtx.createBuffer(2, TOTAL_SAMPLES, SAMPLE_RATE);
+    const revL = rev.getChannelData(0);
+    const revR = rev.getChannelData(1);
+    const srcL = state.leftBuf;
+    const srcR = state.rightBuf;
+    for (let i = 0, j = TOTAL_SAMPLES - 1; i < TOTAL_SAMPLES; i++, j--) {
+      revL[i] = srcL[j];
+      revR[i] = srcR[j];
+    }
+    state.audioBufferRev = rev;
+  }
+
+  function effectiveRate() {
+    return state.shuttleRate !== 0 ? state.shuttleRate : state.baseSpeed;
+  }
+
+  function stopSourceNode() {
+    if (state.sourceNode) {
+      try {
+        state.sourceNode.onended = null;
+        state.sourceNode.stop();
+        state.sourceNode.disconnect();
+      } catch (_) {}
+      state.sourceNode = null;
+    }
+  }
+
+  function startPlaybackAt(posSec, rateOverride) {
+    if (!state.synthReady) return;
+    if (!ensureAudioContext()) return;
+    if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+
+    stopSourceNode();
+    const rate = rateOverride !== undefined ? rateOverride : effectiveRate();
+    const absRate = Math.abs(rate);
+    const pos = clamp(posSec, 0, DURATION - 0.01);
+
+    const src = state.audioCtx.createBufferSource();
+    if (rate < 0) {
+      ensureReverseBuffer();
+      src.buffer = state.audioBufferRev;
+      src.playbackRate.value = absRate;
+      const revOffset = clamp(DURATION - pos, 0, DURATION - 0.01);
+      src.start(0, revOffset);
+    } else {
+      src.buffer = state.audioBufferFwd;
+      src.playbackRate.value = absRate;
+      src.start(0, pos);
+    }
+    src.connect(state._busInput);
+
+    state.sourceNode = src;
+    state.playing = true;
+    state.anchorTime = pos;
+    state.anchorCtxTime = state.audioCtx.currentTime;
+    updateTransportUI();
+  }
+
+  function pausePlayback() {
+    if (state.playing && state.audioCtx) {
+      const rate = effectiveRate();
+      const dt = state.audioCtx.currentTime - state.anchorCtxTime;
+      state.currentTime = clamp(state.anchorTime + dt * rate, 0, DURATION);
+    }
+    stopSourceNode();
+    state.playing = false;
+    state.shuttleRate = 0;
+    updateTransportUI();
+  }
+
+  function togglePlay() {
+    if (state.playing) {
+      pausePlayback();
+    } else {
+      state.shuttleRate = 0;
+      if (state.currentTime >= DURATION - 0.08) state.currentTime = 0;
+      startPlaybackAt(state.currentTime);
+    }
+  }
+
+  function seekTo(sec, keepPlay = state.playing) {
+    state.currentTime = clamp(sec, 0, DURATION);
+    if (keepPlay) {
+      startPlaybackAt(state.currentTime);
+    } else {
+      updateTransportUI();
+    }
+    ensurePlayheadVisible(false);
+    renderTimelineAll();
+    updateCueStrip();
+    syncActiveMarkerHighlight();
+  }
+
+  function shuttle(dir) {
+    // Authentic broadcast J/K/L shuttle
+    if (dir === 0) {
+      pausePlayback();
+      return;
+    }
+    if (dir > 0) {
+      if (!state.playing || state.shuttleRate < 0) state.shuttleRate = 1;
+      else if (state.shuttleRate === 1) state.shuttleRate = 2;
+      else if (state.shuttleRate === 2) state.shuttleRate = 4;
+      else state.shuttleRate = 1;
+      if (state.currentTime >= DURATION - 0.1) state.currentTime = 0;
+      startPlaybackAt(state.currentTime, state.shuttleRate);
+      showToast(`快进穿梭 +${state.shuttleRate}×`);
+    } else {
+      if (!state.playing || state.shuttleRate > 0) state.shuttleRate = -1;
+      else if (state.shuttleRate === -1) state.shuttleRate = -2;
+      else if (state.shuttleRate === -2) state.shuttleRate = -4;
+      else state.shuttleRate = -1;
+      if (state.currentTime <= 0.1) state.currentTime = DURATION - 0.5;
+      startPlaybackAt(state.currentTime, state.shuttleRate);
+      showToast(`倒放穿梭 ${state.shuttleRate}×`);
+    }
+  }
+
+  function setSpeed(spd) {
+    state.baseSpeed = spd;
+    state.shuttleRate = 0;
+    document.querySelectorAll("#speedGroup .seg-btn").forEach((b) => {
+      b.classList.toggle("active-amber", parseFloat(b.dataset.speed) === spd);
+    });
+    if (state.playing) {
+      // Capture current position seamlessly and restart at new rate
+      const prevRate = state.sourceNode ? state.sourceNode.playbackRate.value : spd;
+      const dt = state.audioCtx.currentTime - state.anchorCtxTime;
+      state.currentTime = clamp(state.anchorTime + dt * prevRate, 0, DURATION);
+      startPlaybackAt(state.currentTime, spd);
+    }
+    updateTransportUI();
+  }
+
+  // =========================================================================
+  // 6. Real-Time Broadcast Metering Calculation
+  // =========================================================================
+  function calcTruePeak4x(arr) {
+    let maxP = 0;
+    for (let i = 1; i < arr.length - 2; i++) {
+      const y0 = arr[i - 1], y1 = arr[i], y2 = arr[i + 1], y3 = arr[i + 2];
+      const a1 = Math.abs(y1);
+      if (a1 > maxP) maxP = a1;
+      // 4x Catmull-Rom inter-sample points (only evaluate near strong peaks for speed)
+      if (a1 > 0.35 || Math.abs(y2) > 0.35) {
+        for (let k = 1; k <= 3; k++) {
+          const t = k * 0.25;
+          const t2 = t * t, t3 = t2 * t;
+          const interp = 0.5 * (
+            (2 * y1) +
+            (-y0 + y2) * t +
+            (2 * y0 - 5 * y1 + 4 * y2 - y3) * t2 +
+            (-y0 + 3 * y1 - 3 * y2 + y3) * t3
+          );
+          const ai = Math.abs(interp);
+          if (ai > maxP) maxP = ai;
+        }
+      }
+    }
+    return maxP;
+  }
+
+  function stepMeters(nowMs) {
+    const dt = Math.min(0.1, (nowMs - (state.lastMeterUpdate || nowMs)) / 1000);
+    state.lastMeterUpdate = nowMs;
+
+    if (state.playing && state.analyserL && state.meterTimeL) {
+      state.analyserL.getFloatTimeDomainData(state.meterTimeL);
+      state.analyserR.getFloatTimeDomainData(state.meterTimeR);
+      state.kAnalyser.getFloatTimeDomainData(state.meterTimeK);
+
+      const tpL = calcTruePeak4x(state.meterTimeL);
+      const tpR = calcTruePeak4x(state.meterTimeR);
+      let sL = 0, sR = 0, sLR = 0, sK = 0;
+      const n = state.meterTimeL.length;
+      for (let i = 0; i < n; i++) {
+        const l = state.meterTimeL[i];
+        const r = state.meterTimeR[i];
+        const k = state.meterTimeK[i];
+        sL += l * l;
+        sR += r * r;
+        sLR += l * r;
+        sK += k * k;
+      }
+
+      const dPeakL = linToDb(tpL);
+      const dPeakR = linToDb(tpR);
+      const dRmsL = linToDb(Math.sqrt(sL / n));
+      const dRmsR = linToDb(Math.sqrt(sR / n));
+
+      // Fast attack, smooth broadcast release
+      state.peakL = dPeakL > state.peakL ? dPeakL : state.peakL - dt * 26;
+      state.peakR = dPeakR > state.peakR ? dPeakR : state.peakR - dt * 26;
+      state.rmsL += (dRmsL - state.rmsL) * Math.min(1, dt * 14);
+      state.rmsR += (dRmsR - state.rmsR) * Math.min(1, dt * 14);
+
+      if (state.peakL >= state.holdL) { state.holdL = state.peakL; state.holdTimerL = 1.4; }
+      else {
+        state.holdTimerL -= dt;
+        if (state.holdTimerL <= 0) state.holdL -= dt * 18;
+      }
+      if (state.peakR >= state.holdR) { state.holdR = state.peakR; state.holdTimerR = 1.4; }
+      else {
+        state.holdTimerR -= dt;
+        if (state.holdTimerR <= 0) state.holdR -= dt * 18;
+      }
+
+      const maxTp = Math.max(dPeakL, dPeakR);
+      if (maxTp > -0.1) {
+        state.clipLatched = true;
+        $("#clipLatch").classList.add("tripped");
+      }
+
+      // Phase correlation
+      const denom = Math.sqrt(sL * sR);
+      const corr = denom > 1e-7 ? clamp(sLR / denom, -1, 1) : 1;
+      state.phaseCorr += (corr - state.phaseCorr) * Math.min(1, dt * 9);
+
+      // BS.1770 Momentary / Short-term / Integrated energy accumulators
+      const eK = sK / n;
+      state.energyRingM.push(eK);
+      if (state.energyRingM.length > 18) state.energyRingM.shift(); // ~400ms
+      state.energyRingS.push(eK);
+      if (state.energyRingS.length > 130) state.energyRingS.shift(); // ~3s
+
+      const avgM = state.energyRingM.reduce((a, b) => a + b, 0) / state.energyRingM.length;
+      const avgS = state.energyRingS.reduce((a, b) => a + b, 0) / state.energyRingS.length;
+      // Normalize slight K-shelf energy offset so meter aligns cleanly with pre-scan
+      state.momentaryLufs = clamp(-0.691 + 10 * Math.log10(Math.max(1e-7, avgM * 0.62)), -60, 2);
+      state.shortTermLufs = clamp(-0.691 + 10 * Math.log10(Math.max(1e-7, avgS * 0.62)), -60, 2);
+
+      if (state.momentaryLufs > -42) {
+        state.intEnergySum += avgM * 0.62;
+        state.intEnergyCount++;
+      }
+
+      state.momentaryHist.push(state.momentaryLufs);
+      if (state.momentaryHist.length > 140) state.momentaryHist.shift();
+
+      // Numeric displays (throttled visually ~12Hz via chance/time)
+      if (!stepMeters._uiT || nowMs - stepMeters._uiT > 85) {
+        stepMeters._uiT = nowMs;
+        updateLoudnessReadouts(maxTp);
+      }
+    } else {
+      // Smooth ballistics falloff when stopped
+      state.peakL = Math.max(-60, state.peakL - dt * 36);
+      state.peakR = Math.max(-60, state.peakR - dt * 36);
+      state.rmsL = Math.max(-60, state.rmsL - dt * 28);
+      state.rmsR = Math.max(-60, state.rmsR - dt * 28);
+      state.holdTimerL -= dt;
+      state.holdTimerR -= dt;
+      if (state.holdTimerL <= 0) state.holdL = Math.max(-60, state.holdL - dt * 24);
+      if (state.holdTimerR <= 0) state.holdR = Math.max(-60, state.holdR - dt * 24);
+    }
+  }
+
+  function updateLoudnessReadouts(liveTpDb) {
+    const mEl = $("#valMomentary");
+    const sEl = $("#valShortTerm");
+    const iEl = $("#valIntegrated");
+    const tpEl = $("#valTruePeak");
+    const lraEl = $("#valLra");
+
+    const m = state.momentaryLufs;
+    const s = state.shortTermLufs;
+    const integ = state.intEnergyCount > 8
+      ? -0.691 + 10 * Math.log10(Math.max(1e-7, state.intEnergySum / state.intEnergyCount))
+      : state.programIntegrated;
+
+    mEl.textContent = m <= -55 ? "-inf" : m.toFixed(1);
+    sEl.textContent = s <= -55 ? "-inf" : s.toFixed(1);
+    iEl.textContent = integ.toFixed(1);
+
+    const tgt = state.targetLufs;
+    const applyCls = (el, val) => {
+      el.classList.remove("ok", "warn", "hot");
+      if (val > tgt + 2.5) el.classList.add("hot");
+      else if (Math.abs(val - tgt) <= 1.5) el.classList.add("ok");
+      else el.classList.add("warn");
+    };
+    applyCls(mEl, m);
+    applyCls(sEl, s);
+    applyCls(iEl, integ);
+
+    const peakDisp = state.playing ? Math.max(liveTpDb, state.holdL, state.holdR) : state.programTruePeak;
+    tpEl.textContent = (peakDisp >= 0 ? "+" : "") + peakDisp.toFixed(1);
+    tpEl.classList.remove("ok", "warn", "hot");
+    tpEl.classList.add(peakDisp > -0.2 ? "hot" : (peakDisp > -1.0 ? "warn" : "ok"));
+
+    // Approximate LRA from active momentary history
+    if (state.momentaryHist.length > 24) {
+      const sorted = state.momentaryHist.filter((v) => v > -44).sort((a, b) => a - b);
+      if (sorted.length > 8) {
+        const lo = sorted[Math.floor(sorted.length * 0.1)];
+        const hi = sorted[Math.floor(sorted.length * 0.92)];
+        lraEl.textContent = `LRA ${clamp(hi - lo, 1.2, 16).toFixed(1)}`;
+      }
+    } else {
+      lraEl.textContent = "LRA 5.8";
+    }
+
+    const delta = integ - tgt;
+    const dl = $("#targetDeltaLabel");
+    dl.textContent = `Δ ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} LU`;
+    dl.style.color = Math.abs(delta) <= 1.0 ? "var(--sage-bright)" : "var(--amber-bright)";
+  }
+
+  // =========================================================================
+  // 7. Canvas Setup & HiDPI Drawing
+  // =========================================================================
+  const canvases = {
+    wave: $("#waveCanvas"),
+    mini: $("#minimapCanvas"),
+    peak: $("#peakMeterCanvas"),
+    hist: $("#historyCanvas"),
+    phase: $("#phaseCanvas")
+  };
+
+  function fitCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    const tw = Math.floor(w * dpr);
+    const th = Math.floor(h * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function viewDuration() {
+    return DURATION / state.zoom;
+  }
+
+  function clampViewStart() {
+    state.viewStart = clamp(state.viewStart, 0, Math.max(0, DURATION - viewDuration()));
+  }
+
+  function ensurePlayheadVisible(centerOnJump = false) {
+    const vd = viewDuration();
+    if (centerOnJump) {
+      state.viewStart = state.currentTime - vd * 0.35;
+      clampViewStart();
+      return;
+    }
+    if (!state.followPlayhead && state.playing) return;
+    if (state.currentTime < state.viewStart + vd * 0.04) {
+      state.viewStart = state.currentTime - vd * 0.12;
+      clampViewStart();
+    } else if (state.currentTime > state.viewStart + vd * 0.90) {
+      state.viewStart = state.currentTime - vd * 0.18;
+      clampViewStart();
+    }
+  }
+
+  // --- Main Precision Waveform Timeline ---
+  function drawWaveTimeline() {
+    const { ctx, w, h } = fitCanvas(canvases.wave);
+    ctx.clearRect(0, 0, w, h);
+
+    const RULER_H = 24;
+    const CH_BAND_H = 20;
+    const TOP_PAD = RULER_H + CH_BAND_H;
+    const waveH = Math.max(60, h - TOP_PAD - 8);
+    const midY = TOP_PAD + waveH * 0.5;
+    const halfH = waveH * 0.44;
+
+    const vStart = state.viewStart;
+    const vDur = viewDuration();
+    const vEnd = vStart + vDur;
+    const tToX = (t) => ((t - vStart) / vDur) * w;
+
+    // 1. Darkroom recessed well backdrop
+    ctx.fillStyle = "#090908";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle horizontal dB grid lines
+    const dbLevels = [0.75, 0.5, 0.25];
+    ctx.strokeStyle = "rgba(235, 228, 212, 0.045)";
+    ctx.lineWidth = 1;
+    dbLevels.forEach((lv) => {
+      const yUp = midY - halfH * lv;
+      const yDn = midY + halfH * lv;
+      ctx.beginPath();
+      ctx.moveTo(0, yUp); ctx.lineTo(w, yUp);
+      ctx.moveTo(0, yDn); ctx.lineTo(w, yDn);
+      ctx.stroke();
+    });
+
+    // Subtle vertical time grid + ruler ticks
+    let majorStep = 10;
+    if (vDur <= 12) majorStep = 1;
+    else if (vDur <= 24) majorStep = 2;
+    else if (vDur <= 50) majorStep = 5;
+    const minorStep = majorStep / 5;
+
+    ctx.fillStyle = "#12110f";
+    ctx.fillRect(0, 0, w, RULER_H);
+    ctx.strokeStyle = "rgba(235,228,212,0.08)";
+    ctx.beginPath();
+    ctx.moveTo(0, RULER_H); ctx.lineTo(w, RULER_H);
+    ctx.stroke();
+
+    const firstMinor = Math.floor(vStart / minorStep) * minorStep;
+    ctx.font = '10px "SF Mono", "JetBrains Mono", Menlo, monospace';
+    ctx.textBaseline = "top";
+    for (let t = firstMinor; t <= vEnd + minorStep; t += minorStep) {
+      if (t < -0.001 || t > DURATION + 0.001) continue;
+      const x = Math.round(tToX(t)) + 0.5;
+      const isMajor = Math.abs(Math.round(t / majorStep) * majorStep - t) < 0.01;
+      ctx.strokeStyle = isMajor ? "rgba(235,228,212,0.22)" : "rgba(235,228,212,0.07)";
+      ctx.beginPath();
+      ctx.moveTo(x, isMajor ? RULER_H - 9 : RULER_H - 4);
+      ctx.lineTo(x, RULER_H);
+      ctx.stroke();
+
+      if (isMajor) {
+        ctx.strokeStyle = "rgba(235,228,212,0.04)";
+        ctx.beginPath();
+        ctx.moveTo(x, TOP_PAD); ctx.lineTo(x, h);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(180,171,155,0.75)";
+        ctx.fillText(fmtTime(t, 0), x + 4, 5);
+      }
+    }
+
+    // 2. Chapter ribbon band derived from 'chapter' markers
+    ctx.fillStyle = "#0e0d0c";
+    ctx.fillRect(0, RULER_H, w, CH_BAND_H);
+    ctx.strokeStyle = "rgba(235,228,212,0.07)";
+    ctx.beginPath();
+    ctx.moveTo(0, TOP_PAD); ctx.lineTo(w, TOP_PAD);
+    ctx.stroke();
+
+    const chMarkers = markers.filter((m) => m.category === "chapter").sort((a, b) => a.time - b.time);
+    chMarkers.forEach((ch, idx) => {
+      const nextT = idx + 1 < chMarkers.length ? chMarkers[idx + 1].time : DURATION;
+      const x0 = Math.max(0, tToX(ch.time));
+      const x1 = Math.min(w, tToX(nextT));
+      if (x1 <= x0) return;
+
+      ctx.fillStyle = idx % 2 === 0 ? "rgba(217,155,56,0.08)" : "rgba(111,163,132,0.07)";
+      ctx.fillRect(x0, RULER_H + 1, x1 - x0 - 1, CH_BAND_H - 2);
+      ctx.fillStyle = "rgba(217,155,56,0.55)";
+      ctx.fillRect(x0, RULER_H + 1, 2, CH_BAND_H - 2);
+
+      if (x1 - x0 > 54) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x0 + 6, RULER_H, x1 - x0 - 10, CH_BAND_H);
+        ctx.clip();
+        ctx.font = '10px "PingFang SC", -apple-system, sans-serif';
+        ctx.fillStyle = "rgba(234,228,216,0.72)";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`0${idx + 1} · ${ch.title}`, x0 + 7, RULER_H + CH_BAND_H / 2 + 0.5);
+        ctx.restore();
+      }
+    });
+
+    // 3. Acoustic Issue highlight zones (clip pops & AC hum)
+    if (state.showIssuesOverlay) {
+      for (const iss of ISSUES) {
+        const x0 = tToX(iss.start);
+        const x1 = tToX(iss.end);
+        if (x1 < 0 || x0 > w) continue;
+        const isFlub = iss.type === "flub";
+        ctx.fillStyle = isFlub ? "rgba(204,88,70,0.14)" : "rgba(98,147,168,0.13)";
+        ctx.fillRect(x0, TOP_PAD, Math.max(3, x1 - x0), waveH + 8);
+
+        // Diagonal subtle hatch for noise region
+        if (!isFlub) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x0, TOP_PAD, x1 - x0, waveH + 8);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(124,176,199,0.14)";
+          ctx.lineWidth = 1;
+          for (let hx = x0 - waveH; hx < x1 + waveH; hx += 8) {
+            ctx.beginPath();
+            ctx.moveTo(hx, TOP_PAD + waveH + 8);
+            ctx.lineTo(hx + waveH * 0.6, TOP_PAD);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Top warning tag
+        ctx.font = '9.5px "SF Mono", Menlo, monospace';
+        ctx.fillStyle = isFlub ? "#e06d5b" : "#7cb0c7";
+        ctx.textBaseline = "top";
+        if (x0 > -40 && x0 < w - 10) {
+          ctx.fillText(isFlub ? `▲ ${iss.peak}` : `≈ ${iss.peak}`, Math.max(4, x0 + 3), TOP_PAD + 4);
+        }
+      }
+    }
+
+    // 4. Center zero-crossing axis
+    ctx.strokeStyle = "rgba(235,228,212,0.12)";
+    ctx.beginPath();
+    ctx.moveTo(0, midY + 0.5); ctx.lineTo(w, midY + 0.5);
+    ctx.stroke();
+
+    // 5. High-precision dual-speaker Peak + RMS waveform bars
+    const pxStart = 0;
+    const pxEnd = Math.ceil(w);
+    const barStep = vDur < 22 ? 2.5 : 2.0;
+
+    for (let x = pxStart; x < pxEnd; x += barStep) {
+      const t0 = vStart + (x / w) * vDur;
+      const t1 = vStart + ((x + barStep) / w) * vDur;
+      const b0 = clamp(Math.floor((t0 / DURATION) * BIN_COUNT), 0, BIN_COUNT - 1);
+      const b1 = clamp(Math.ceil((t1 / DURATION) * BIN_COUNT), b0, BIN_COUNT - 1);
+
+      let pk = 0, rms = 0, spk = 0;
+      for (let b = b0; b <= b1; b++) {
+        const bp = Math.max(state.peaksA[b], state.peaksB[b]);
+        if (bp > pk) pk = bp;
+        if (state.rmsBins[b] > rms) rms = state.rmsBins[b];
+        if (state.domSpeaker[b] === 3) spk = 3;
+        else if (spk === 0 && state.domSpeaker[b] !== 0) spk = state.domSpeaker[b];
+      }
+
+      const pH = Math.max(1, pk * halfH);
+      const rH = Math.max(0.8, rms * halfH * 1.15);
+      const bw = Math.max(1, barStep - 0.8);
+
+      let peakCol = "rgba(182, 174, 158, 0.38)";
+      let rmsCol = "rgba(218, 210, 194, 0.72)";
+      if (spk === 1) {
+        peakCol = "rgba(217, 155, 56, 0.38)";
+        rmsCol = "rgba(235, 180, 85, 0.84)";
+      } else if (spk === 2) {
+        peakCol = "rgba(111, 163, 132, 0.40)";
+        rmsCol = "rgba(139, 193, 160, 0.84)";
+      } else if (spk === 3) {
+        peakCol = "rgba(204, 88, 70, 0.75)";
+        rmsCol = "rgba(235, 118, 98, 0.96)";
+      }
+
+      // Outer peak envelope
+      ctx.fillStyle = peakCol;
+      ctx.fillRect(x, midY - pH, bw, pH * 2);
+
+      // Inner RMS core
+      ctx.fillStyle = rmsCol;
+      ctx.fillRect(x, midY - rH, bw, rH * 2);
+    }
+
+    // 6. Optional Momentary LUFS contour curve overlay
+    if (state.showLufsOverlay) {
+      const mapLufsY = (lufs) => {
+        const norm = clamp((lufs + 46) / 42, 0, 1); // -46..-4 LUFS
+        return TOP_PAD + waveH - norm * (waveH - 18) - 8;
+      };
+
+      // Target reference hairline
+      const ty = mapLufsY(state.targetLufs);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(139,193,160,0.34)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, ty); ctx.lineTo(w, ty);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = '9px "SF Mono", Menlo, monospace';
+      ctx.fillStyle = "rgba(139,193,160,0.68)";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(`TGT ${state.targetLufs} LUFS`, 6, ty - 2);
+
+      // Contour curve
+      ctx.strokeStyle = "rgba(155, 224, 182, 0.85)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let started = false;
+      const stepPx = 3;
+      for (let x = 0; x <= w; x += stepPx) {
+        const t = vStart + (x / w) * vDur;
+        const b = clamp(Math.floor((t / DURATION) * BIN_COUNT), 0, BIN_COUNT - 1);
+        const y = mapLufsY(state.lufsContour[b]);
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // 7. In / Out Cut Region selection & draggable bracket handles
+    if (state.inPoint !== null || state.outPoint !== null) {
+      const rIn = state.inPoint !== null ? state.inPoint : 0;
+      const rOut = state.outPoint !== null ? state.outPoint : DURATION;
+      const xIn = tToX(Math.min(rIn, rOut));
+      const xOut = tToX(Math.max(rIn, rOut));
+
+      // Dim region outside? Subtle highlight inside keeps darkroom clarity
+      ctx.fillStyle = "rgba(217, 155, 56, 0.085)";
+      ctx.fillRect(Math.max(0, xIn), TOP_PAD, Math.min(w, xOut) - Math.max(0, xIn), waveH + 8);
+
+      // Left handle ([)
+      if (state.inPoint !== null) {
+        const hx = tToX(state.inPoint);
+        if (hx >= -8 && hx <= w + 8) {
+          ctx.strokeStyle = "rgba(235, 180, 85, 0.88)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(hx, RULER_H); ctx.lineTo(hx, h);
+          ctx.stroke();
+          ctx.fillStyle = "#d99b38";
+          ctx.fillRect(hx - 1, TOP_PAD, 7, 16);
+          ctx.fillStyle = "#141009";
+          ctx.font = 'bold 10px "SF Mono", monospace';
+          ctx.textBaseline = "middle";
+          ctx.fillText("[", hx + 0.5, TOP_PAD + 8);
+        }
+      }
+      // Right handle (])
+      if (state.outPoint !== null) {
+        const hx = tToX(state.outPoint);
+        if (hx >= -8 && hx <= w + 8) {
+          ctx.strokeStyle = "rgba(235, 180, 85, 0.88)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(hx, RULER_H); ctx.lineTo(hx, h);
+          ctx.stroke();
+          ctx.fillStyle = "#d99b38";
+          ctx.fillRect(hx - 6, TOP_PAD, 7, 16);
+          ctx.fillStyle = "#141009";
+          ctx.font = 'bold 10px "SF Mono", monospace';
+          ctx.textBaseline = "middle";
+          ctx.fillText("]", hx - 4.5, TOP_PAD + 8);
+        }
+      }
+    }
+
+    // 8. Marker Flags / Pins
+    markers.forEach((m) => {
+      const mx = tToX(m.time);
+      if (mx < -10 || mx > w + 10) return;
+      const cat = CATEGORIES[m.category] || CATEGORIES.chapter;
+
+      ctx.strokeStyle = cat.color + "66";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mx, RULER_H);
+      ctx.lineTo(mx, h);
+      ctx.stroke();
+
+      // Diamond pin head in ruler
+      ctx.fillStyle = cat.color;
+      ctx.beginPath();
+      ctx.moveTo(mx, RULER_H - 12);
+      ctx.lineTo(mx + 5.5, RULER_H - 6.5);
+      ctx.lineTo(mx, RULER_H - 1);
+      ctx.lineTo(mx - 5.5, RULER_H - 6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#090908";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // 9. Ghost hover cursor hairline
+    if (state.hoverTime !== null) {
+      const hx = tToX(state.hoverTime);
+      ctx.strokeStyle = "rgba(234,228,216,0.22)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hx, RULER_H); ctx.lineTo(hx, h);
+      ctx.stroke();
+    }
+
+    // 10. Playhead needle
+    const px = tToX(state.currentTime);
+    if (px >= -2 && px <= w + 2) {
+      // Soft tungsten glow column
+      const grad = ctx.createLinearGradient(px - 10, 0, px + 10, 0);
+      grad.addColorStop(0, "rgba(235,180,85,0)");
+      grad.addColorStop(0.5, "rgba(235,180,85,0.18)");
+      grad.addColorStop(1, "rgba(235,180,85,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(px - 10, RULER_H, 20, h - RULER_H);
+
+      ctx.strokeStyle = "#f2c16b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+
+      // Top needle cap
+      ctx.fillStyle = "#f2c16b";
+      ctx.beginPath();
+      ctx.moveTo(px - 5.5, 0);
+      ctx.lineTo(px + 5.5, 0);
+      ctx.lineTo(px, 8);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Right edge subtle dB scale labels
+    ctx.font = '9px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = "rgba(155,147,134,0.45)";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText("0 dB", w - 6, midY - halfH + 2);
+    ctx.fillText("-6", w - 6, midY - halfH * 0.5);
+    ctx.fillText("-6", w - 6, midY + halfH * 0.5);
+    ctx.textAlign = "left";
+  }
+
+  // --- Full-Track Overview Minimap ---
+  function drawMinimap() {
+    const { ctx, w, h } = fitCanvas(canvases.mini);
+    ctx.clearRect(0, 0, w, h);
+
+    const midY = h * 0.52;
+    const halfH = h * 0.38;
+
+    // Waveform
+    const step = 2;
+    for (let x = 0; x < w; x += step) {
+      const b = clamp(Math.floor((x / w) * BIN_COUNT), 0, BIN_COUNT - 1);
+      const pk = Math.max(state.peaksA[b], state.peaksB[b]);
+      const spk = state.domSpeaker[b];
+      ctx.fillStyle =
+        spk === 3 ? "#e06d5b" :
+        spk === 1 ? "rgba(217,155,56,0.58)" :
+        spk === 2 ? "rgba(111,163,132,0.58)" :
+        "rgba(160,152,138,0.28)";
+      const bh = Math.max(1, pk * halfH);
+      ctx.fillRect(x, midY - bh, 1.4, bh * 2);
+    }
+
+    // In/Out highlight
+    if (state.inPoint !== null && state.outPoint !== null) {
+      const x0 = (Math.min(state.inPoint, state.outPoint) / DURATION) * w;
+      const x1 = (Math.max(state.inPoint, state.outPoint) / DURATION) * w;
+      ctx.fillStyle = "rgba(217,155,56,0.16)";
+      ctx.fillRect(x0, 0, Math.max(2, x1 - x0), h);
+    }
+
+    // Marker dots along top edge
+    markers.forEach((m) => {
+      const mx = (m.time / DURATION) * w;
+      const cat = CATEGORIES[m.category] || CATEGORIES.chapter;
+      ctx.fillStyle = cat.color;
+      ctx.fillRect(mx - 1, 1, 2.5, 5);
+    });
+
+    // Active zoomed viewport window
+    const vx0 = (state.viewStart / DURATION) * w;
+    const vw = (viewDuration() / DURATION) * w;
+    if (state.zoom > 1.01) {
+      ctx.fillStyle = "rgba(0,0,0,0.48)";
+      ctx.fillRect(0, 0, vx0, h);
+      ctx.fillRect(vx0 + vw, 0, w - (vx0 + vw), h);
+      ctx.strokeStyle = "rgba(234,228,216,0.55)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(vx0 + 0.5, 0.5, Math.max(4, vw - 1), h - 1);
+    }
+
+    // Playhead
+    const px = (state.currentTime / DURATION) * w;
+    ctx.strokeStyle = "#f2c16b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(px, 0); ctx.lineTo(px, h);
+    ctx.stroke();
+  }
+
+  // --- Stereo Peak / RMS Horizontal Segmented Meter ---
+  function drawPeakMeters() {
+    const { ctx, w, h } = fitCanvas(canvases.peak);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 22, padR = 10;
+    const barW = Math.max(60, w - padL - padR);
+    const dbToX = (db) => {
+      const norm = clamp((db + 48) / 51, 0, 1); // -48 to +3 dBFS
+      return padL + norm * barW;
+    };
+
+    const drawChannel = (label, y, bh, peakDb, rmsDb, holdDb) => {
+      ctx.font = 'bold 10px "SF Mono", Menlo, monospace';
+      ctx.fillStyle = "#9a9386";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, 6, y + bh / 2);
+
+      // Recessed track
+      ctx.fillStyle = "#12110f";
+      ctx.fillRect(padL, y, barW, bh);
+
+      // Segmented LED bar
+      const segW = 4, segGap = 1.5;
+      const segCount = Math.floor(barW / (segW + segGap));
+      for (let i = 0; i < segCount; i++) {
+        const sx = padL + i * (segW + segGap);
+        const segDb = -48 + (i / segCount) * 51;
+        let onCol = "#5f9676";
+        let dimCol = "rgba(95,150,118,0.12)";
+        if (segDb >= -1.0) { onCol = "#e06d5b"; dimCol = "rgba(224,109,91,0.14)"; }
+        else if (segDb >= -9.0) { onCol = "#ebb455"; dimCol = "rgba(235,180,85,0.12)"; }
+
+        const isPeak = segDb <= peakDb;
+        const isRms = segDb <= rmsDb;
+        ctx.fillStyle = isRms ? onCol : (isPeak ? onCol + "bb" : dimCol);
+        ctx.fillRect(sx, y + 1, segW, bh - 2);
+      }
+
+      // Peak-hold tick
+      if (holdDb > -47) {
+        const hx = dbToX(holdDb);
+        ctx.fillStyle = holdDb > -0.5 ? "#ff7c68" : "#eae4d8";
+        ctx.fillRect(hx - 1, y - 1, 2, bh + 2);
+      }
+    };
+
+    const bh = Math.min(20, Math.floor((h - 46) / 2));
+    drawChannel("L", 16, bh, state.peakL, state.rmsL, state.holdL);
+    drawChannel("R", 24 + bh, bh, state.peakR, state.rmsR, state.holdR);
+
+    // Calibrated scale ticks
+    const marks = [-48, -36, -24, -18, -12, -6, -3, -1, 0, 3];
+    const scaleY = 34 + bh * 2;
+    ctx.font = '9px "SF Mono", Menlo, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    marks.forEach((db) => {
+      const mx = dbToX(db);
+      ctx.fillStyle = db >= 0 ? "rgba(224,109,91,0.85)" : "rgba(155,147,134,0.65)";
+      ctx.fillRect(mx - 0.5, scaleY - 5, 1, 4);
+      if (h > 92) {
+        ctx.fillText(db > 0 ? `+${db}` : String(db), mx, scaleY + 1);
+      }
+    });
+    ctx.textAlign = "left";
+  }
+
+  // --- Scrolling Loudness History Strip ---
+  function drawHistoryScope() {
+    const { ctx, w, h } = fitCanvas(canvases.hist);
+    ctx.clearRect(0, 0, w, h);
+
+    const dbToY = (db) => {
+      const norm = clamp((db + 42) / 38, 0, 1); // -42 .. -4
+      return h - 8 - norm * (h - 16);
+    };
+
+    // Target ±1 LU safe corridor
+    const yHi = dbToY(state.targetLufs + 1);
+    const yLo = dbToY(state.targetLufs - 1);
+    ctx.fillStyle = "rgba(111,163,132,0.12)";
+    ctx.fillRect(0, yHi, w, yLo - yHi);
+
+    ctx.strokeStyle = "rgba(139,193,160,0.45)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(0, dbToY(state.targetLufs)); ctx.lineTo(w, dbToY(state.targetLufs));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw pre-computed window around playhead when paused so it's informative on frame 1!
+    const data = state.momentaryHist.length > 10 && state.playing
+      ? state.momentaryHist
+      : (() => {
+          const out = [];
+          const centerB = Math.floor((state.currentTime / DURATION) * BIN_COUNT);
+          const span = 320; // ~8s around playhead
+          const startB = clamp(centerB - span * 0.65, 0, BIN_COUNT - span);
+          for (let i = 0; i < 80; i++) {
+            out.push(state.lufsContour[clamp(Math.floor(startB + (i / 79) * span), 0, BIN_COUNT - 1)]);
+          }
+          return out;
+        })();
+
+    if (data.length > 1) {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(217,155,56,0.28)");
+      grad.addColorStop(1, "rgba(217,155,56,0.02)");
+
+      ctx.beginPath();
+      data.forEach((v, i) => {
+        const x = (i / (data.length - 1)) * w;
+        const y = dbToY(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#ebb455";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    ctx.font = '8.5px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = "rgba(155,147,134,0.55)";
+    ctx.fillText("-8", 4, dbToY(-8) + 3);
+    ctx.fillText(String(state.targetLufs), 4, dbToY(state.targetLufs) - 3);
+    ctx.fillText("-32", 4, dbToY(-32));
+  }
+
+  // --- Stereo Phase Correlation Gauge ---
+  function drawPhaseMeter() {
+    const { ctx, w, h } = fitCanvas(canvases.phase);
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const padT = 14, padB = 18;
+    const barH = Math.max(24, h - padT - padB);
+    const barW = 10;
+
+    // Track
+    ctx.fillStyle = "#161512";
+    ctx.fillRect(cx - barW / 2, padT, barW, barH);
+    ctx.strokeStyle = "rgba(235,228,212,0.1)";
+    ctx.strokeRect(cx - barW / 2 + 0.5, padT + 0.5, barW - 1, barH - 1);
+
+    // Zero line
+    const zy = padT + barH * 0.5;
+    ctx.strokeStyle = "rgba(235,228,212,0.22)";
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, zy); ctx.lineTo(cx + 12, zy);
+    ctx.stroke();
+
+    // Indicator dot
+    const py = padT + barH * (1 - (state.phaseCorr + 1) / 2);
+    const col = state.phaseCorr < 0 ? "#e06d5b" : (state.phaseCorr < 0.3 ? "#ebb455" : "#8bc1a0");
+    ctx.fillStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 8;
+    ctx.fillRect(cx - barW / 2 - 2, py - 2.5, barW + 4, 5);
+    ctx.shadowBlur = 0;
+
+    // Labels
+    ctx.font = '9px "SF Mono", Menlo, monospace';
+    ctx.fillStyle = "rgba(155,147,134,0.75)";
+    ctx.textAlign = "center";
+    ctx.fillText("+1", cx, padT - 4);
+    ctx.fillText("-1", cx, h - 5);
+    ctx.textAlign = "left";
+  }
+
+  function renderTimelineAll() {
+    drawWaveTimeline();
+    drawMinimap();
+  }
+
+  // =========================================================================
+  // 8. Live Cue & Transport UI Updates
+  // =========================================================================
+  function updateCueStrip() {
+    const t = state.currentTime;
+    const spkEl = $("#cueSpeaker");
+    const txtEl = $("#cueText");
+
+    // Issue alert takes precedence when right inside anomaly window
+    const iss = ISSUES.find((x) => t >= x.start && t <= x.end);
+    if (iss) {
+      spkEl.className = `cue-speaker ${iss.type === "flub" ? "fx" : "sys"}`;
+      spkEl.textContent = iss.type === "flub" ? "削波告警" : "底噪区间";
+      txtEl.textContent = `${iss.title}（${iss.peak}）— 建议在审听台核对处理`;
+    } else {
+      const seg = SEGMENTS.find((s) => t >= s.start && t <= s.end);
+      if (!seg) {
+        spkEl.className = "cue-speaker sys";
+        spkEl.textContent = "气口停顿";
+        txtEl.textContent = "轻微房间底噪（-54 dBFS 室音铺底）";
+      } else if (seg.type === "chime") {
+        spkEl.className = "cue-speaker sys";
+        spkEl.textContent = "提示音";
+        txtEl.textContent = seg.label;
+      } else {
+        spkEl.className = `cue-speaker ${seg.speaker === "A" ? "a" : "b"}`;
+        spkEl.textContent = seg.speaker === "A" ? "主播 A · 林川" : "主播 B · 苏棠";
+        txtEl.textContent = seg.text;
+      }
+    }
+
+    // Active chapter badge
+    const chList = markers.filter((m) => m.category === "chapter").sort((a, b) => a.time - b.time);
+    let chIdx = 0;
+    for (let i = 0; i < chList.length; i++) {
+      if (t >= chList[i].time) chIdx = i;
+    }
+    if (chList[chIdx]) {
+      $("#activeChapterBadge").textContent = `CH 0${chIdx + 1} · ${chList[chIdx].title.slice(0, 12)}`;
+    }
+  }
+
+  function updateTransportUI() {
+    const tc = $("#tcMain");
+    tc.textContent = fmtTime(state.currentTime, 2);
+    const rev = state.playing && state.shuttleRate < 0;
+    tc.classList.toggle("active", state.playing && !rev);
+    tc.classList.toggle("rev", rev);
+
+    const playIcon = $("#playIcon");
+    if (state.playing) {
+      playIcon.innerHTML = '<rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.6"/><rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.6"/>';
+    } else {
+      playIcon.innerHTML = '<path d="M4.2 2.8 13 8l-8.8 5.2z"/>';
+    }
+
+    const sb = $("#shuttleBadge");
+    if (state.playing && state.shuttleRate !== 0) {
+      sb.textContent = state.shuttleRate > 0 ? `+${state.shuttleRate}×` : `${state.shuttleRate}×`;
+      sb.classList.add("visible");
+      sb.classList.toggle("rev", state.shuttleRate < 0);
+    } else {
+      sb.classList.remove("visible", "rev");
+    }
+
+    const led = $("#statusLed");
+    led.classList.toggle("playing", state.playing);
+    led.classList.toggle("ready", state.synthReady && !state.playing);
+    if (state.synthReady) {
+      $("#statusText").textContent = state.playing
+        ? (rev ? "倒放穿梭中" : "实时审听中")
+        : "母带就绪";
+    }
+
+    // Region pill
+    const pill = $("#regionPill");
+    if (state.inPoint !== null && state.outPoint !== null) {
+      const a = Math.min(state.inPoint, state.outPoint);
+      const b = Math.max(state.inPoint, state.outPoint);
+      pill.style.display = "inline-flex";
+      $("#regionText").textContent = `选区 ${fmtTime(a, 1)} – ${fmtTime(b, 1)} · ${(b - a).toFixed(1)}s`;
+    } else if (state.inPoint !== null) {
+      pill.style.display = "inline-flex";
+      $("#regionText").textContent = `入点 ${fmtTime(state.inPoint, 1)}`;
+    } else if (state.outPoint !== null) {
+      pill.style.display = "inline-flex";
+      $("#regionText").textContent = `出点 ${fmtTime(state.outPoint, 1)}`;
+    } else {
+      pill.style.display = "none";
+    }
+
+    $("#btnLoop").classList.toggle("on", state.loopRegion);
+    $("#zoomReadout").textContent = `${state.zoom.toFixed(1)}×`;
+    $("#zoomSlider").value = state.zoom.toFixed(1);
+  }
+
+  // =========================================================================
+  // 9. Animation Loop
+  // =========================================================================
+  function rafLoop(nowMs) {
+    if (state.playing && state.audioCtx) {
+      const rate = effectiveRate();
+      const dt = state.audioCtx.currentTime - state.anchorCtxTime;
+      let nextT = state.anchorTime + dt * rate;
+
+      // Loop In/Out check
+      if (state.loopRegion && rate > 0 && state.inPoint !== null && state.outPoint !== null) {
+        const a = Math.min(state.inPoint, state.outPoint);
+        const b = Math.max(state.inPoint, state.outPoint);
+        if (b - a > 0.15 && nextT >= b) {
+          startPlaybackAt(a, rate);
+          nextT = a;
+        }
+      }
+
+      if (rate > 0 && nextT >= DURATION) {
+        state.currentTime = DURATION;
+        pausePlayback();
+      } else if (rate < 0 && nextT <= 0) {
+        state.currentTime = 0;
+        pausePlayback();
+      } else {
+        state.currentTime = clamp(nextT, 0, DURATION);
+      }
+
+      ensurePlayheadVisible(false);
+      updateTransportUI();
+      updateCueStrip();
+      syncActiveMarkerHighlight();
+    }
+
+    stepMeters(nowMs);
+    renderTimelineAll();
+    drawPeakMeters();
+    drawHistoryScope();
+    drawPhaseMeter();
+
+    requestAnimationFrame(rafLoop);
+  }
+
+  // =========================================================================
+  // 10. Pointer Interactions: Waveform Scrubbing, Region Handles & Zoom
+  // =========================================================================
+  function setupCanvasInteractions() {
+    const wc = canvases.wave;
+    let dragMode = null; // 'scrub' | 'in' | 'out'
+
+    const getTimeFromClientX = (clientX) => {
+      const rect = wc.getBoundingClientRect();
+      const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+      return state.viewStart + ratio * viewDuration();
+    };
+
+    const getHitHandle = (clientX) => {
+      const rect = wc.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const tToX = (t) => ((t - state.viewStart) / viewDuration()) * rect.width;
+      if (state.inPoint !== null && Math.abs(px - tToX(state.inPoint)) < 9) return "in";
+      if (state.outPoint !== null && Math.abs(px - tToX(state.outPoint)) < 9) return "out";
+      return null;
+    };
+
+    wc.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      wc.setPointerCapture(e.pointerId);
+      const hit = getHitHandle(e.clientX);
+      if (hit) {
+        dragMode = hit;
+      } else {
+        dragMode = "scrub";
+        const t = getTimeFromClientX(e.clientX);
+        state.currentTime = t;
+        if (state.playing) startPlaybackAt(t);
+        updateTransportUI();
+        updateCueStrip();
+        syncActiveMarkerHighlight();
+      }
+    });
+
+    wc.addEventListener("pointermove", (e) => {
+      const rect = wc.getBoundingClientRect();
+      const t = getTimeFromClientX(e.clientX);
+      state.hoverTime = t;
+      $("#hoverTc").textContent = `光标 ${fmtTime(t, 2)}`;
+
+      // Update cursor shape & marker hover tooltip
+      if (!dragMode) {
+        const hit = getHitHandle(e.clientX);
+        wc.style.cursor = hit ? "ew-resize" : "crosshair";
+
+        const tip = $("#tlTooltip");
+        const nearM = markers.find((m) => Math.abs(m.time - t) < viewDuration() * 0.012);
+        if (nearM && (e.clientY - rect.top) < 42) {
+          const cat = CATEGORIES[nearM.category];
+          tip.innerHTML = `<span style="color:${cat.color};font-weight:600">${cat.label}</span> · <span class="mono">${fmtTime(nearM.time, 1)}</span><br/>${escapeHtml(nearM.title)}`;
+          const lx = clamp(e.clientX - rect.left + 12, 8, rect.width - 220);
+          tip.style.left = `${lx}px`;
+          tip.style.top = `48px`;
+          tip.style.display = "block";
+        } else {
+          tip.style.display = "none";
+        }
+        return;
+      }
+
+      if (dragMode === "in") {
+        state.inPoint = clamp(t, 0, DURATION);
+        updateTransportUI();
+      } else if (dragMode === "out") {
+        state.outPoint = clamp(t, 0, DURATION);
+        updateTransportUI();
+      } else if (dragMode === "scrub") {
+        state.currentTime = t;
+        if (state.playing && (!setupCanvasInteractions._lastSeek || performance.now() - setupCanvasInteractions._lastSeek > 45)) {
+          setupCanvasInteractions._lastSeek = performance.now();
+          startPlaybackAt(t);
+        }
+        updateTransportUI();
+        updateCueStrip();
+        syncActiveMarkerHighlight();
+      }
+    });
+
+    const endDrag = () => {
+      if (dragMode === "scrub" && state.playing) {
+        startPlaybackAt(state.currentTime);
+      }
+      dragMode = null;
+    };
+    wc.addEventListener("pointerup", endDrag);
+    wc.addEventListener("pointercancel", endDrag);
+    wc.addEventListener("pointerleave", () => {
+      state.hoverTime = null;
+      $("#hoverTc").textContent = "光标 --:--.--";
+      $("#tlTooltip").style.display = "none";
+    });
+
+    // Wheel zoom (Ctrl/Cmd + wheel) or horizontal pan
+    wc.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const anchorT = getTimeFromClientX(e.clientX);
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        setZoomAt(state.zoom * factor, anchorT);
+      } else {
+        state.viewStart += (e.deltaX / wc.getBoundingClientRect().width) * viewDuration();
+        clampViewStart();
+      }
+    }, { passive: false });
+
+    // Minimap scrubbing / viewport jump
+    const mc = canvases.mini;
+    let miniDragging = false;
+    const seekMini = (clientX) => {
+      const rect = mc.getBoundingClientRect();
+      const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+      const t = ratio * DURATION;
+      state.currentTime = t;
+      state.viewStart = t - viewDuration() * 0.5;
+      clampViewStart();
+      if (state.playing) startPlaybackAt(t);
+      updateTransportUI();
+      updateCueStrip();
+      syncActiveMarkerHighlight();
+    };
+    mc.addEventListener("pointerdown", (e) => {
+      miniDragging = true;
+      mc.setPointerCapture(e.pointerId);
+      seekMini(e.clientX);
+    });
+    mc.addEventListener("pointermove", (e) => { if (miniDragging) seekMini(e.clientX); });
+    mc.addEventListener("pointerup", () => { miniDragging = false; });
+  }
+
+  function setZoomAt(newZoom, anchorTime = state.currentTime) {
+    const clamped = clamp(newZoom, 1.0, 12.0);
+    const oldDur = viewDuration();
+    const frac = clamp((anchorTime - state.viewStart) / oldDur, 0, 1);
+    state.zoom = clamped;
+    const newDur = viewDuration();
+    state.viewStart = anchorTime - frac * newDur;
+    clampViewStart();
+    updateTransportUI();
+    renderTimelineAll();
+  }
+
+  // =========================================================================
+  // 11. Structured Marker Desk (Filter, Add, Inline Edit, Delete, Sync)
+  // =========================================================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderFilterBar() {
+    const counts = { all: markers.length, chapter: 0, quote: 0, flub: 0, noise: 0 };
+    markers.forEach((m) => { if (counts[m.category] !== undefined) counts[m.category]++; });
+
+    const html = [
+      `<button class="filter-pill ${state.activeFilter === "all" ? "active" : ""}" data-filter="all">
+        <span>全部</span><span class="f-num">${counts.all}</span>
+      </button>`,
+      ...CAT_ORDER.map((id) => {
+        const c = CATEGORIES[id];
+        return `<button class="filter-pill ${state.activeFilter === id ? "active" : ""}" data-filter="${id}">
+          <span class="f-dot" style="background:${c.color}"></span>
+          <span>${c.label}</span>
+          <span class="f-num">${counts[id]}</span>
+        </button>`;
+      })
+    ].join("");
+
+    const bar = $("#filterBar");
+    bar.innerHTML = html;
+    bar.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeFilter = btn.dataset.filter;
+        renderFilterBar();
+        renderMarkers();
+      });
+    });
+
+    $("#markerCountBadge").textContent = markers.length;
+    const todos = counts.flub + counts.noise;
+    $("#deskSummary").innerHTML = `<span>章节 <strong>${counts.chapter}</strong></span><span>金句 <strong>${counts.quote}</strong></span><span>待修 <strong>${todos}</strong></span>`;
+  }
+
+  function getActiveMarkerId() {
+    const sorted = markers.slice().sort((a, b) => a.time - b.time);
+    let act = null;
+    for (const m of sorted) {
+      if (state.currentTime >= m.time - 0.15) act = m.id;
+    }
+    return act;
+  }
+
+  function syncActiveMarkerHighlight() {
+    const actId = getActiveMarkerId();
+    document.querySelectorAll(".marker-card").forEach((card) => {
+      card.classList.toggle("active", card.dataset.id === actId);
+    });
+  }
+
+  function renderMarkers() {
+    const list = $("#markerList");
+    const sorted = markers.slice().sort((a, b) => a.time - b.time);
+    const filtered = state.activeFilter === "all"
+      ? sorted
+      : sorted.filter((m) => m.category === state.activeFilter);
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="empty-state">当前筛选分类下暂无审听标记<br/><span style="color:var(--ink-dim)">按 M 键可在播放头位置快速添加</span></div>`;
+      return;
+    }
+
+    const actId = getActiveMarkerId();
+    list.innerHTML = filtered.map((m) => {
+      const cat = CATEGORIES[m.category] || CATEGORIES.chapter;
+      const isEditing = state.editingMarkerId === m.id;
+
+      if (isEditing) {
+        return `
+          <div class="marker-card editing ${cat.cls}" data-id="${m.id}">
+            <div class="m-top">
+              <button class="m-time" data-act="jump">${fmtTime(m.time, 1)}</button>
+              <select class="qa-select" data-edit="cat" style="padding:2px 5px;font-size:11px">
+                ${CAT_ORDER.map((id) => `<option value="${id}" ${id === m.category ? "selected" : ""}>${CATEGORIES[id].label}</option>`).join("")}
+              </select>
+            </div>
+            <div class="m-edit-wrap">
+              <input type="text" class="qa-input" data-edit="title" value="${escapeHtml(m.title)}" />
+              <textarea class="qa-textarea" data-edit="note" style="height:52px">${escapeHtml(m.note)}</textarea>
+              <div class="m-edit-actions">
+                <button class="btn-ghost" data-act="cancel-edit" style="height:23px;font-size:11px">取消</button>
+                <button class="btn-primary" data-act="save-edit" style="height:23px;font-size:11px">保存</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="marker-card ${cat.cls} ${m.id === actId ? "active" : ""}" data-id="${m.id}">
+          <div class="m-top">
+            <button class="m-time" data-act="jump" title="跳转到此时间戳">${fmtTime(m.time, 1)}</button>
+            <button class="m-cat" data-act="cycle-cat" title="点击切换标签分类">${cat.label}</button>
+            <div class="m-actions">
+              <button class="icon-btn" data-act="edit" title="行内编辑备注">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11.5 2.5 13.5 4.5 5 13H3v-2z"/>
+                </svg>
+              </button>
+              <button class="icon-btn danger" data-act="del" title="删除标记">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M3 4.5h10M6 4.5V3h4v1.5M5 6.5v6M8 6.5v6M11 6.5v6M4 4.5l.6 8.5h6.8l.6-8.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="m-title" data-act="edit" title="点击编辑">${escapeHtml(m.title)}</div>
+          ${m.note ? `<div class="m-note" data-act="edit" title="点击编辑">${escapeHtml(m.note)}</div>` : ""}
+        </div>`;
+    }).join("");
+
+    // Bind card events
+    list.querySelectorAll(".marker-card").forEach((card) => {
+      const id = card.dataset.id;
+      const m = markers.find((x) => x.id === id);
+      if (!m) return;
+
+      card.querySelectorAll("[data-act='jump']").forEach((el) => {
+        el.addEventListener("click", () => {
+          seekTo(m.time, state.playing);
+          ensurePlayheadVisible(true);
+          renderTimelineAll();
+        });
+      });
+
+      card.querySelectorAll("[data-act='cycle-cat']").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = CAT_ORDER.indexOf(m.category);
+          m.category = CAT_ORDER[(idx + 1) % CAT_ORDER.length];
+          renderFilterBar();
+          renderMarkers();
+          renderTimelineAll();
+        });
+      });
+
+      card.querySelectorAll("[data-act='edit']").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.editingMarkerId = id;
+          renderMarkers();
+          const input = list.querySelector(`[data-id="${id}"] [data-edit="title"]`);
+          if (input) { input.focus(); input.select(); }
+        });
+      });
+
+      card.querySelectorAll("[data-act='del']").forEach((el) => {
+        el.addEventListener("click", () => {
+          markers = markers.filter((x) => x.id !== id);
+          renderFilterBar();
+          renderMarkers();
+          renderTimelineAll();
+          showToast("已删除审听标记");
+        });
+      });
+
+      card.querySelectorAll("[data-act='cancel-edit']").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.editingMarkerId = null;
+          renderMarkers();
+        });
+      });
+
+      const saveFn = () => {
+        const titleEl = card.querySelector("[data-edit='title']");
+        const noteEl = card.querySelector("[data-edit='note']");
+        const catEl = card.querySelector("[data-edit='cat']");
+        m.title = (titleEl.value || "").trim() || m.title;
+        m.note = (noteEl.value || "").trim();
+        m.category = catEl.value;
+        state.editingMarkerId = null;
+        renderFilterBar();
+        renderMarkers();
+        renderTimelineAll();
+        showToast("已更新审听备注");
+      };
+      card.querySelectorAll("[data-act='save-edit']").forEach((el) => el.addEventListener("click", saveFn));
+      card.querySelectorAll("[data-edit='title'], [data-edit='note']").forEach((inp) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") { state.editingMarkerId = null; renderMarkers(); }
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveFn(); }
+        });
+      });
+    });
+  }
+
+  function openQuickAdd(defaultCat) {
+    const form = $("#quickAddForm");
+    $("#qaTimeBadge").textContent = fmtTime(state.currentTime, 1);
+    if (defaultCat) $("#qaCategory").value = defaultCat;
+    form.classList.add("open");
+    $("#qaTitle").value = "";
+    $("#qaNote").value = "";
+    $("#qaTitle").focus();
+  }
+
+  function closeQuickAdd() {
+    $("#quickAddForm").classList.remove("open");
+  }
+
+  // =========================================================================
+  // 12. Shownotes Export (Markdown / JSON)
+  // =========================================================================
+  function buildExportContent() {
+    const incQuotes = $("#optIncludeQuotes").checked;
+    const incTodos = $("#optIncludeTodos").checked;
+    const incRegion = $("#optIncludeRegion").checked;
+    const sorted = markers.slice().sort((a, b) => a.time - b.time);
+
+    const chapters = sorted.filter((m) => m.category === "chapter");
+    const quotes = sorted.filter((m) => m.category === "quote");
+    const todos = sorted.filter((m) => m.category === "flub" || m.category === "noise");
+
+    if (state.exportFormat === "json") {
+      const payload = {
+        version: "1.2.0",
+        studio: "Sonic Darkroom",
+        episode: {
+          number: "EP.047",
+          title: "凌晨两点的便利店与模拟合成器",
+          durationSeconds: DURATION,
+          targetLoudnessLUFS: state.targetLufs,
+          measuredIntegratedLUFS: Number(state.programIntegrated.toFixed(1)),
+          measuredTruePeakDbtp: Number(state.programTruePeak.toFixed(1))
+        },
+        chapters: chapters.map((c) => ({
+          startTime: Number(c.time.toFixed(2)),
+          timecode: fmtTime(c.time, 0),
+          title: c.title,
+          summary: c.note || ""
+        })),
+        markers: sorted
+          .filter((m) => {
+            if (m.category === "quote" && !incQuotes) return false;
+            if ((m.category === "flub" || m.category === "noise") && !incTodos) return false;
+            return true;
+          })
+          .map((m) => ({
+            id: m.id,
+            time: Number(m.time.toFixed(2)),
+            timecode: fmtTime(m.time, 1),
+            category: m.category,
+            categoryLabel: CATEGORIES[m.category].label,
+            title: m.title,
+            note: m.note
+          }))
+      };
+      if (incRegion && state.inPoint !== null && state.outPoint !== null) {
+        payload.cutSelection = {
+          inTime: Number(Math.min(state.inPoint, state.outPoint).toFixed(2)),
+          outTime: Number(Math.max(state.inPoint, state.outPoint).toFixed(2)),
+          duration: Number(Math.abs(state.outPoint - state.inPoint).toFixed(2))
+        };
+      }
+      return JSON.stringify(payload, null, 2);
+    }
+
+    // Markdown Shownotes
+    const lines = [
+      `# EP.047 · 凌晨两点的便利店与模拟合成器`,
+      ``,
+      `> 母带标准：目标 **${state.targetLufs} LUFS** · 实测集成响度 **${state.programIntegrated.toFixed(1)} LUFS** · 最大真峰值 **+${state.programTruePeak.toFixed(1)} dBTP**`,
+      ``,
+      `## 章节时间轴`,
+      ``
+    ];
+    if (chapters.length === 0) {
+      lines.push(`- 00:00 开场`);
+    } else {
+      chapters.forEach((c) => {
+        lines.push(`- **${fmtTime(c.time, 0)}** ${c.title}${c.note ? ` — ${c.note}` : ""}`);
+      });
+    }
+
+    if (incQuotes && quotes.length > 0) {
+      lines.push(``, `## 金句保留`, ``);
+      quotes.forEach((q) => {
+        lines.push(`> 「${q.title}」 *(${fmtTime(q.time, 1)})*${q.note ? `\n> ${q.note}` : ""}`);
+      });
+    }
+
+    if (incTodos && todos.length > 0) {
+      lines.push(``, `## 审听剪辑待办`, ``);
+      todos.forEach((t) => {
+        lines.push(`- [ ] \`${fmtTime(t.time, 1)}\` **[${CATEGORIES[t.category].label}]** ${t.title}${t.note ? ` — ${t.note}` : ""}`);
+      });
+    }
+
+    if (incRegion && state.inPoint !== null && state.outPoint !== null) {
+      const a = Math.min(state.inPoint, state.outPoint);
+      const b = Math.max(state.inPoint, state.outPoint);
+      lines.push(``, `## 当前入出选区`, ``, `- \`${fmtTime(a, 2)} → ${fmtTime(b, 2)}\`（时长 ${(b - a).toFixed(2)}s）`);
+    }
+
+    lines.push(``, `---`, `*由「声波暗房 · Sonic Darkroom」生成*`);
+    return lines.join("\n");
+  }
+
+  function refreshExportModal() {
+    const content = buildExportContent();
+    $("#exportPreview").textContent = content;
+    $("#exportStats").textContent = `${state.exportFormat.toUpperCase()} · ${content.length} 字符 · ${markers.length} 条标记`;
+  }
+
+  function openExportModal() {
+    refreshExportModal();
+    $("#exportModal").classList.add("open");
+  }
+
+  // =========================================================================
+  // 13. Event Wiring & Keyboard Shortcuts
+  // =========================================================================
+  function bindEvents() {
+    // Transport
+    $("#btnPlay").addEventListener("click", togglePlay);
+    $("#btnRewind").addEventListener("click", () => seekTo(0, state.playing));
+    $("#btnShuttleRev").addEventListener("click", () => shuttle(-1));
+    $("#btnShuttleStop").addEventListener("click", () => shuttle(0));
+    $("#btnShuttleFwd").addEventListener("click", () => shuttle(1));
+
+    $("#btnSetIn").addEventListener("click", () => {
+      state.inPoint = state.currentTime;
+      updateTransportUI();
+      renderTimelineAll();
+      showToast(`已设入点 ${fmtTime(state.inPoint, 2)}`);
+    });
+    $("#btnSetOut").addEventListener("click", () => {
+      state.outPoint = state.currentTime;
+      updateTransportUI();
+      renderTimelineAll();
+      showToast(`已设出点 ${fmtTime(state.outPoint, 2)}`);
+    });
+    $("#btnLoop").addEventListener("click", () => {
+      state.loopRegion = !state.loopRegion;
+      updateTransportUI();
+      showToast(state.loopRegion ? "已开启选区循环" : "已关闭选区循环");
+    });
+    $("#btnJumpIn").addEventListener("click", () => {
+      if (state.inPoint !== null) seekTo(state.inPoint, state.playing);
+    });
+    $("#btnClearRegion").addEventListener("click", () => {
+      state.inPoint = null;
+      state.outPoint = null;
+      state.loopRegion = false;
+      updateTransportUI();
+      renderTimelineAll();
+    });
+
+    $("#btnQuickMark").addEventListener("click", () => openQuickAdd());
+    $("#btnToggleAdd").addEventListener("click", () => {
+      if ($("#quickAddForm").classList.contains("open")) closeQuickAdd();
+      else openQuickAdd();
+    });
+    $("#qaCancel").addEventListener("click", closeQuickAdd);
+    $("#quickAddForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cat = $("#qaCategory").value;
+      const title = $("#qaTitle").value.trim() || `${CATEGORIES[cat].label} @ ${fmtTime(state.currentTime, 1)}`;
+      const note = $("#qaNote").value.trim();
+      markers.push({
+        id: `m-${state.nextMarkerSeq++}`,
+        time: state.currentTime,
+        category: cat,
+        title,
+        note
+      });
+      closeQuickAdd();
+      renderFilterBar();
+      renderMarkers();
+      renderTimelineAll();
+      showToast(`已打点：${CATEGORIES[cat].label}`);
+    });
+
+    // Speed buttons
+    document.querySelectorAll("#speedGroup .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setSpeed(parseFloat(btn.dataset.speed)));
+    });
+
+    // Target loudness standard
+    document.querySelectorAll("#targetSwitch .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.targetLufs = parseInt(btn.dataset.target, 10);
+        document.querySelectorAll("#targetSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateLoudnessReadouts(state.programTruePeak);
+        renderTimelineAll();
+        showToast(`响度目标切换为 ${state.targetLufs} LUFS`);
+      });
+    });
+
+    // Zoom controls
+    $("#btnZoomIn").addEventListener("click", () => setZoomAt(state.zoom * 1.4));
+    $("#btnZoomOut").addEventListener("click", () => setZoomAt(state.zoom / 1.4));
+    $("#btnFitAll").addEventListener("click", () => setZoomAt(1.0));
+    $("#zoomSlider").addEventListener("input", (e) => setZoomAt(parseFloat(e.target.value)));
+
+    // Volume & Mute
+    $("#volSlider").addEventListener("input", (e) => {
+      state.volume = parseFloat(e.target.value);
+      state.muted = state.volume === 0;
+      if (state.monitorGain) state.monitorGain.gain.value = state.muted ? 0 : state.volume * 0.78;
+    });
+    $("#btnMute").addEventListener("click", () => {
+      state.muted = !state.muted;
+      if (state.monitorGain) state.monitorGain.gain.value = state.muted ? 0 : state.volume * 0.78;
+      $("#btnMute").style.color = state.muted ? "var(--vermilion-bright)" : "";
+      showToast(state.muted ? "监听已静音" : "恢复监听音量");
+    });
+
+    // Clip latch reset
+    $("#clipLatch").addEventListener("click", () => {
+      state.clipLatched = false;
+      $("#clipLatch").classList.remove("tripped");
+      showToast("削波锁定灯已复位");
+    });
+
+    // Timeline overlay toggles
+    $("#toggleLufsOverlay").addEventListener("click", (e) => {
+      state.showLufsOverlay = !state.showLufsOverlay;
+      e.currentTarget.classList.toggle("on", state.showLufsOverlay);
+      renderTimelineAll();
+    });
+    $("#toggleIssuesOverlay").addEventListener("click", (e) => {
+      state.showIssuesOverlay = !state.showIssuesOverlay;
+      e.currentTarget.classList.toggle("on", state.showIssuesOverlay);
+      renderTimelineAll();
+    });
+    $("#toggleFollow").addEventListener("click", (e) => {
+      state.followPlayhead = !state.followPlayhead;
+      e.currentTarget.classList.toggle("on", state.followPlayhead);
+    });
+
+    // Export modal
+    $("#btnExportTop").addEventListener("click", openExportModal);
+    $("#btnExportBottom").addEventListener("click", openExportModal);
+    $("#closeExportModal").addEventListener("click", () => $("#exportModal").classList.remove("open"));
+    $("#exportModal").addEventListener("click", (e) => {
+      if (e.target === $("#exportModal")) $("#exportModal").classList.remove("open");
+    });
+    document.querySelectorAll("#exportFormatTabs .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.exportFormat = btn.dataset.fmt;
+        document.querySelectorAll("#exportFormatTabs .seg-btn").forEach((b) => b.classList.remove("active-amber"));
+        btn.classList.add("active-amber");
+        refreshExportModal();
+      });
+    });
+    ["#optIncludeQuotes", "#optIncludeTodos", "#optIncludeRegion"].forEach((id) => {
+      $(id).addEventListener("change", refreshExportModal);
+    });
+    $("#btnCopyExport").addEventListener("click", async () => {
+      const txt = buildExportContent();
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(`已复制 ${state.exportFormat.toUpperCase()} 内容`);
+    });
+    $("#btnDownloadExport").addEventListener("click", () => {
+      const txt = buildExportContent();
+      const ext = state.exportFormat === "json" ? "json" : "md";
+      const mime = state.exportFormat === "json" ? "application/json" : "text/markdown";
+      const blob = new Blob([txt], { type: `${mime};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sonic-darkroom-ep047-shownotes.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已导出 .${ext} 文件`);
+    });
+
+    // Shortcuts modal
+    $("#btnShortcuts").addEventListener("click", () => $("#shortcutsModal").classList.add("open"));
+    $("#closeShortcutsModal").addEventListener("click", () => $("#shortcutsModal").classList.remove("open"));
+    $("#shortcutsModal").addEventListener("click", (e) => {
+      if (e.target === $("#shortcutsModal")) $("#shortcutsModal").classList.remove("open");
+    });
+
+    // Global Keyboard Shortcuts
+    window.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      if (e.key === "Escape") {
+        $("#exportModal").classList.remove("open");
+        $("#shortcutsModal").classList.remove("open");
+        closeQuickAdd();
+        if (state.editingMarkerId) { state.editingMarkerId = null; renderMarkers(); }
+        return;
+      }
+
+      if (typing) return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        openQuickAdd();
+      } else if (e.key === "j" || e.key === "J") {
+        e.preventDefault();
+        shuttle(-1);
+      } else if (e.key === "k" || e.key === "K") {
+        e.preventDefault();
+        shuttle(0);
+      } else if (e.key === "l" || e.key === "L") {
+        e.preventDefault();
+        shuttle(1);
+      } else if (e.key === "[") {
+        state.inPoint = state.currentTime;
+        updateTransportUI();
+        renderTimelineAll();
+        showToast(`已设入点 ${fmtTime(state.inPoint, 2)}`);
+      } else if (e.key === "]") {
+        state.outPoint = state.currentTime;
+        updateTransportUI();
+        renderTimelineAll();
+        showToast(`已设出点 ${fmtTime(state.outPoint, 2)}`);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        seekTo(state.currentTime - (e.shiftKey ? 5 : 1), state.playing);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        seekTo(state.currentTime + (e.shiftKey ? 5 : 1), state.playing);
+      } else if (e.key === "=" || e.key === "+") {
+        e.preventDefault();
+        setZoomAt(state.zoom * 1.35);
+      } else if (e.key === "-") {
+        e.preventDefault();
+        setZoomAt(state.zoom / 1.35);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        seekTo(0, state.playing);
+      } else if (e.key === "?") {
+        $("#shortcutsModal").classList.toggle("open");
+      }
+    });
+
+    // ResizeObserver for crisp HiDPI canvases
+    const ro = new ResizeObserver(() => {
+      renderTimelineAll();
+      drawPeakMeters();
+      drawHistoryScope();
+      drawPhaseMeter();
+    });
+    ro.observe($("#waveContainer"));
+    ro.observe(document.querySelector(".meter-bench"));
+  }
+
+  // =========================================================================
+  // 14. Boot Sequence
+  // =========================================================================
+  function init() {
+    renderFilterBar();
+    renderMarkers();
+    setupCanvasInteractions();
+    bindEvents();
+    updateTransportUI();
+    updateCueStrip();
+
+    // Paint chassis immediately, then synthesize full 90s dual-host buffer cleanly
+    setTimeout(() => {
+      synthesizeMasterBuffer();
+      $("#valIntegrated").textContent = state.programIntegrated.toFixed(1);
+      $("#valTruePeak").textContent = `+${state.programTruePeak.toFixed(1)}`;
+      updateLoudnessReadouts(state.programTruePeak);
+      updateTransportUI();
+      renderTimelineAll();
+    }, 20);
+
+    requestAnimationFrame(rafLoop);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

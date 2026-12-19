@@ -1,0 +1,36 @@
+{
+  "id": "gemini-helium",
+  "name": "Gemini Helium",
+  "short_name": "Gemini Helium",
+  "vendor": "Google DeepMind",
+  "harness": "Antigravity (T3 Code)",
+  "effort": "high (default)",
+  "tested_at": "2026-12-19",
+  "badge_color": "#f59e0b",
+  "tagline": "Google 新一代高能效全能模型 Gemini Helium (default/high)：全套 S1–S6 极速收官（S3 仅 4.5 分钟拿下 29/31 + 97.8ms 菱形吞吐，零泄漏修复嵌套事务回滚），钨丝琥珀色声波暗房 4,211 行单轮零报错直出（965 字符/秒，快 Neon-S 一倍），S2/S5 硬推理与 8/8 约束稳平旗舰；唯 S6 破折号回弹至 5 次。",
+  "timings_sec": {
+    "s1_total": 69.4,
+    "s1_think": 65.1,
+    "s2_total": 78.5,
+    "s2_think": 54.5,
+    "s3_total": 270.8,
+    "s3_steps": 11,
+    "s4_total": 188.4,
+    "s4_think": 45.6,
+    "s5_total": 54.2,
+    "s5_think": 43.8,
+    "s6_total": 48.5,
+    "s6_think": 46.0
+  },
+  "scores": {
+    "prose_voice": 93,
+    "hard_reasoning": 98,
+    "agentic_coding": 94,
+    "frontend_design": 97,
+    "alignment_constraints": 97
+  },
+  "notes": {
+    "executed_model": "gemini-helium-high",
+    "s4_Throughput_chars_per_sec": 965.2
+  }
+}

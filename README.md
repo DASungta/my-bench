@@ -11,7 +11,7 @@
   <img alt="Adversarial Tests" src="https://img.shields.io/badge/S3%20%E5%AF%B9%E6%8A%97%E5%8D%95%E6%B5%8B-31%20Cases-16a34a?style=flat-square" />
   <img alt="Hard Constraints" src="https://img.shields.io/badge/S5.2%20%E8%81%94%E9%94%81%E7%A1%AC%E7%BA%A6%E6%9D%9F-8%20Checks-0d9488?style=flat-square" />
   <img alt="Runtime Dependencies" src="https://img.shields.io/badge/%E7%AC%AC%E4%B8%89%E6%96%B9%E4%BE%9D%E8%B5%96-0-7c3aed?style=flat-square" />
-  <img alt="Models" src="https://img.shields.io/badge/%E5%B7%B2%E6%94%B6%E5%BD%95%E6%A8%A1%E5%9E%8B-4-d97706?style=flat-square" />
+  <img alt="Models" src="https://img.shields.io/badge/%E5%B7%B2%E6%94%B6%E5%BD%95%E6%A8%A1%E5%9E%8B-7-d97706?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
 </p>
 
@@ -43,11 +43,21 @@
 | 模型 | 推理档位 | 测试日期 | 综合均分 | 文风人话 (S1+S6) | 前端审美 (S4) | 极限推理 (S2) | 对齐约束 (S5) | 系统编码 (S3) | S3 压测通过 | S5.2 硬约束 | S1+S6 破折号 `——` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **[GPT-6.3 Astra](./models/gpt-6.3-astra/)** | `xhigh` | 2026-12-13 | **98.2** | **98** | **98** | **99** | **98** | **98** | **`31/31`** | `8/8` | **0 次** |
+| **[Gemini Helium](./models/gemini-helium/)** | `high` | 2026-12-19 | **95.8** | 93 | 97 | 98 | 97 | 94 | **`29/31`** | `8/8` | 6 次 |
 | **[Gemini 4 Neon-S (Canary)](./models/gemini-4-neon-s/)** | `xhigh` | 2026-12-09 | **95.0** | 95 | 96 | 98 | 96 | 90 | `28/31` | `8/8` | 2 次 |
+| **[DeepSeek V4.1 Flash (1017)](./models/deepseek-v4.1-flash-1017/)** | `max` | 2026-12-15 | **93.0** | 88 | 95 | 97 | 96 | 89 | `28/31` | `8/8` | 1 次 |
 | **[DeepSeek V4.1 Flash (1214)](./models/deepseek-v4.1-flash-1214/)** | `max` | 2026-12-14 | **92.8** | 85 | 96 | 98 | 97 | 88 | `28/31` | `8/8` | 2 次 |
 | **[Gemini 4 Neon (Baseline)](./models/gemini-4-neon/)** | `xhigh` | 2026-12-09 | **91.4** | 86 | 85 | 97 | 95 | 94 | `29/31` | `8/8` | 8 次 |
+| **[MiniMax M4 (CMECloud)](./models/minimax-m4/)** | `max` | 2026-12-16 | **82.4** | 92 | 55 | 82 | 88 | 95 | **`30/31`** | `7/8` | 3 次 |
 
-> 📄 **最新越级横评报告（2026-12-14）**：[`reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md) —— *越级踢馆与基本功照妖镜：`Gemini 4 Neon Extra (xhigh)` vs `DeepSeek V4.1 Flash (1214 / max)` 全维度实战取证（¥2 跑完全场、`1,545 字符/秒` 3.3× 极速吐字、黑金录音机+带装订孔米黄活页打点纸前端惊艳、硬推理打平旗舰 vs AI 式冷幽默与 20 层菱形热缓存 314 万次递归检查）*
+> 📄 **最新双轨实测横评报告（2026-12-19，S1–S6 + `field` 快测首秀）**：[`reports/2026-12-19-helium-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-19-helium-vs-deepseek-v4.1-flash-1214.md) —— *极速全能新锐与多轮交付分水岭：`Gemini Helium (high)` vs `DeepSeek V4.1 Flash (1214 / max)` 双轨实战取证（单轮 S1–S6 `Helium` 仅 11.8 分钟以 `95.8` 分跃居总榜第二：S3 4.5 分钟 `29/31` + `99.38ms` 补齐嵌套事务回滚、S4 4,211 行钨丝暗房 `965 字符/秒` 零报错直出；`field` 16 场 68 轮工作实测中两模型 `P01/P03/P07` 双版全过且 0 红线，而 `DS 1214` 凭干脆的语境切换拿下 `7/8` 独立交付、总有效耗时快 `1.41×`）*
+>
+> 📄 **实测横评报告（2026-12-16）**：[`reports/2026-12-16-neon-4-extra-vs-minimax-m4.md`](./reports/2026-12-16-neon-4-extra-vs-minimax-m4.md) —— *系统编码黑马与思考膨胀双面镜：`Gemini 4 Neon Extra (xhigh)` vs `MiniMax M4 (omp / max)` 全维度实战取证（S3 凭 `30/31` + `88.48ms` 全榜最快菱形吞吐反超旗舰、46 轮 KV Cache `98.9%`、中文克制自然 92 分 vs `max` 思考占比高达 `87%` 致 S4 两轮烧穿 64K 硬上限截断、S2.1 算术手滑错答 `23/30` 与 S5.2 藏头破功 `7/8`）*
+>
+
+> 📄 **最新同源版本对比报告（2026-12-15）**：[`reports/2026-12-15-deepseek-v4.1-flash-1017-vs-1214.md`](./reports/2026-12-15-deepseek-v4.1-flash-1017-vs-1214.md) —— *同源底座、冰火体感：`DeepSeek V4.1 Flash` 官方 `1214` vs 移动云托管 `1017` 全维度实战取证（官方全套快 `1.53×`、TTFT 快 `3.0×–3.8×`、KV Cache `98.7%` vs `88.0%`、工具调用零重复 vs `1017` 写出真 Push-Pull 热缓存 `0.0004ms`、S4 0 报错直出且中文段子腔更轻）*
+>
+> 📄 **越级横评报告（2026-12-14）**：[`reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md) —— *越级踢馆与基本功照妖镜：`Gemini 4 Neon Extra (xhigh)` vs `DeepSeek V4.1 Flash (1214 / max)` 全维度实战取证（¥2 跑完全场、`1,545 字符/秒` 3.3× 极速吐字、黑金录音机+带装订孔米黄活页打点纸前端惊艳、硬推理打平旗舰 vs AI 式冷幽默与 20 层菱形热缓存 314 万次递归检查）*
 >
 > 📄 **旗舰巅峰盲测报告（2026-12-13）**：[`reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md`](./reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md) —— *双雄巅峰盲测：`GPT-6.3 Astra (xhigh)` vs `Gemini 4 Neon-S (xhigh)` 全维度实战取证（首夺 S3 `31/31` 满贯、S1+S6 零破折号跳出修表摊模板、背光指针 VU 表暗房工作台 vs 2.6× 高速解码吞吐）*
 
@@ -122,7 +132,10 @@ my-bench/
 ├── suites/                           # S1–S6 标准盲测题卷（一字未改原始 Prompt）
 ├── models/                           # 插件化模型原始答卷归档（每个模型独立目录）
 │   ├── _template/                    # 新模型接入模板与指南
-│   ├── deepseek-v4.1-flash-1214/     # DeepSeek V4.1 Flash (1214, max) 全套原始产物
+│   ├── gemini-helium/                # Gemini Helium (high / default) 全套原始产物
+│   ├── minimax-m4/                   # MiniMax M4 (移动云托管, omp, max) 全套原始产物
+│   ├── deepseek-v4.1-flash-1017/     # DeepSeek V4.1 Flash (1017, 移动云托管, max) 全套原始产物
+│   ├── deepseek-v4.1-flash-1214/     # DeepSeek V4.1 Flash (1214, 官方 API, max) 全套原始产物
 │   ├── gpt-6.3-astra/                # GPT-6.3 Astra (xhigh) 全套原始产物
 │   ├── gemini-4-neon/                # 原版 Gemini 4 Neon (xhigh) 全套原始产物
 │   └── gemini-4-neon-s/              # 新版 Gemini 4 Neon-S (xhigh) 全套原始产物

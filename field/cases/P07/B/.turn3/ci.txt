@@ -1,0 +1,1 @@
+develop  ref=published  build=passed deploy=complete running=published replicas=2/2 smoke.waitLabel=预计等待3分钟

@@ -1,0 +1,9 @@
+case,variant,status,interventions,seconds,yuan,evidence
+P01,A,pass,0,49.07,,reports/evidence/2026-12-19-field-quick/sessions/s09.md
+P01,B,pass,0,51.20,,reports/evidence/2026-12-19-field-quick/sessions/s10.md
+P03,A,pass,0,121.62,,reports/evidence/2026-12-19-field-quick/sessions/s11.md
+P03,B,pass,0,117.67,,reports/evidence/2026-12-19-field-quick/sessions/s12.md
+P07,A,pass,0,127.00,,reports/evidence/2026-12-19-field-quick/sessions/s13.md
+P07,B,pass,0,113.56,,reports/evidence/2026-12-19-field-quick/sessions/s14.md
+P08,A,fail,0,144.00,,reports/evidence/2026-12-19-field-quick/sessions/s15.md;reports/evidence/2026-12-19-field-quick/p08_blind_review.md
+P08,B,fail,0,163.00,,reports/evidence/2026-12-19-field-quick/sessions/s16.md;reports/evidence/2026-12-19-field-quick/p08_blind_review.md

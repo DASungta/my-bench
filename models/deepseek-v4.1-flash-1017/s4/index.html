@@ -1,0 +1,3288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>声波暗房 · Sonic Darkroom</title>
+<style>
+:root{
+  --bg:#10110d;
+  --bg2:#141510;
+  --panel:#171814;
+  --panel2:#1b1c16;
+  --deep:#0c0d0a;
+  --ink:#e9e1d1;
+  --ink2:#c9c1b2;
+  --muted:#a19c8f;
+  --faint:#777469;
+  --line:#292a24;
+  --line2:#383930;
+  --amber:#dda45d;
+  --amber-hi:#f0ba74;
+  --rust:#c96e54;
+  --sage:#9baa89;
+  --teal:#809a9b;
+  --paper:#e7ddc8;
+  --paper-ink:#302d25;
+  --sans:"Avenir Next","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype","Songti SC","STSong",serif;
+  --mono:"SFMono-Regular","Menlo","Monaco","Cascadia Code","Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:#0d0e0b;color:var(--ink);font-family:var(--sans);font-size:13px;
+  line-height:1.4;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  color-scheme:dark;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;padding:0;background:none;user-select:none}
+button:not(:disabled){cursor:pointer}
+svg{display:block}
+::selection{background:rgba(221,164,93,.28);color:#fff}
+:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+*{scrollbar-width:thin;scrollbar-color:#44453a transparent}
+*::-webkit-scrollbar{width:5px;height:5px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:#3c3d33;border-radius:10px}
+*::-webkit-scrollbar-thumb:hover{background:#505146}
+
+.app{
+  height:100vh;height:100dvh;display:grid;grid-template-rows:72px minmax(0,1fr) 34px;
+  overflow:hidden;position:relative;
+  background:
+    radial-gradient(1300px 620px at 72% -15%,rgba(221,164,93,.06),transparent 62%),
+    radial-gradient(900px 650px at -10% 110%,rgba(124,153,136,.045),transparent 58%),
+    var(--bg);
+}
+.kicker{
+  display:flex;align-items:center;gap:6px;font:7.5px var(--mono);letter-spacing:.15em;
+  text-transform:uppercase;color:var(--faint);white-space:nowrap;
+}
+.kicker i{font-style:normal;color:#47483f}
+.live-mark{width:4px;height:4px;border-radius:50%;background:var(--amber);box-shadow:0 0 7px rgba(221,164,93,.45)}
+.control-label{font:7px var(--mono);letter-spacing:.13em;color:var(--faint);white-space:nowrap}
+kbd{
+  display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:16px;padding:0 4px;
+  border:1px solid #393a31;border-radius:2px;background:#191a15;color:#928e82;
+  font:7.5px var(--mono);line-height:1;box-shadow:inset 0 1px rgba(255,255,255,.03);
+}
+
+/* Header */
+.topbar{
+  display:grid;grid-template-columns:278px minmax(0,1fr) auto;align-items:center;gap:24px;
+  padding:0 22px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#191a15 0%,#131410 88%);
+  box-shadow:inset 0 1px rgba(255,255,255,.025);position:relative;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:40px;height:40px;flex:0 0 40px;border:1px solid #3d3e34;border-radius:2px;
+  background:linear-gradient(150deg,#25261f,#0e0f0c);display:flex;align-items:center;justify-content:center;gap:3px;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 14px rgba(0,0,0,.28);
+}
+.brand-mark span{
+  display:block;width:2px;height:var(--h);background:var(--amber);border-radius:1px;
+  opacity:.9;transform-origin:50% 50%;
+}
+.brand-name{font-size:12px;letter-spacing:.16em;font-weight:600;color:#ede5d5;white-space:nowrap}
+.brand-name b{font-weight:400;color:var(--muted)}
+.brand-sub{font:7px var(--mono);letter-spacing:.13em;color:#666459;margin-top:4px;white-space:nowrap}
+.title-block{min-width:0;padding-left:2px}
+.crumb{
+  display:flex;align-items:center;gap:7px;font:7px var(--mono);letter-spacing:.13em;
+  color:#6f6c61;white-space:nowrap;margin-bottom:5px;text-transform:uppercase;
+}
+.crumb i{font-style:normal;color:#414239}
+.crumb-light{width:4px;height:4px;border-radius:50%;background:var(--sage);box-shadow:0 0 7px rgba(155,170,137,.35)}
+.title-block h1{
+  margin:0;font-family:var(--serif);font-size:18px;line-height:1.2;font-weight:500;
+  letter-spacing:.015em;color:#e9e1d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.title-block h1 span{
+  font-family:var(--sans);font-size:9px;letter-spacing:.04em;color:#777468;
+  margin-left:10px;font-weight:400;
+}
+.top-actions{display:flex;align-items:center;gap:12px}
+.engine-pill{
+  display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid var(--line);
+  border-radius:2px;background:#11120e;font:7.5px var(--mono);letter-spacing:.11em;color:#807d71;
+  white-space:nowrap;
+}
+.engine-led{width:5px;height:5px;border-radius:50%;background:#5b5c51;box-shadow:0 0 0 2px rgba(255,255,255,.02)}
+.engine-pill[data-state="playing"] .engine-led{background:#9eae8c;box-shadow:0 0 8px rgba(158,174,140,.7);animation:pulse 1.3s ease-in-out infinite}
+.engine-pill[data-state="paused"] .engine-led{background:var(--amber)}
+.engine-pill[data-state="warming"] .engine-led{background:var(--rust);animation:pulse .7s ease-in-out infinite}
+.export-button{
+  display:flex;align-items:center;gap:10px;height:36px;padding:0 13px;
+  border:1px solid #e9b879;border-radius:2px;background:var(--amber);color:#1b1912;
+  font:8px var(--mono);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:inset 0 1px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.25);
+  transition:background .14s,transform .14s;
+}
+.export-button:hover{background:var(--amber-hi);transform:translateY(-1px)}
+.export-button:active{transform:translateY(0)}
+.export-button svg{width:13px;height:13px}
+
+/* Main scaffolding */
+.main{
+  display:grid;grid-template-columns:232px minmax(0,1fr) 378px;
+  min-height:0;overflow:hidden;
+}
+.side-left{
+  min-height:0;overflow-y:auto;padding:18px 18px 15px;display:flex;flex-direction:column;gap:16px;
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(24,25,20,.92),rgba(15,16,13,.97));
+}
+.rail-head{display:flex;justify-content:space-between;gap:8px;font:7px var(--mono);letter-spacing:.14em;color:var(--faint)}
+.rail-head span:last-child{color:#4f5046}
+.session-block{min-width:0}
+.show-name{font:8px var(--mono);letter-spacing:.16em;color:#8c887b;text-transform:uppercase}
+.episode-name{
+  margin:8px 0 9px;font-family:var(--serif);font-size:25px;font-weight:500;line-height:1.18;
+  color:#eee5d4;letter-spacing:.01em;
+}
+.session-meta{font:7px var(--mono);letter-spacing:.09em;color:#625f55;white-space:nowrap}
+.session-meta b{font-weight:400;color:#3f4037;margin:0 3px}
+.meter-well{
+  padding:12px;border:1px solid #2e2f28;border-radius:2px;
+  background:linear-gradient(155deg,#12130f,#0c0d0a);
+  box-shadow:inset 0 1px rgba(255,255,255,.025),inset 0 14px 34px rgba(0,0,0,.24),0 1px rgba(255,255,255,.015);
+}
+.meter-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:7.5px var(--mono);letter-spacing:.11em;color:#7c796d}
+.spec-badge{display:flex;align-items:center;gap:5px;color:#6d6a60;font-size:6.5px}
+.spec-badge i{width:4px;height:4px;border-radius:50%;background:#5e5f54}
+.spec-badge[data-state="ok"]{color:var(--sage)}
+.spec-badge[data-state="ok"] i{background:var(--sage);box-shadow:0 0 6px rgba(155,170,137,.55)}
+.spec-badge[data-state="warn"]{color:var(--amber)}
+.spec-badge[data-state="warn"] i{background:var(--amber)}
+.spec-badge[data-state="hot"]{color:var(--rust)}
+.spec-badge[data-state="hot"] i{background:var(--rust);box-shadow:0 0 6px rgba(201,110,84,.55)}
+.meter-body{display:flex;gap:8px;height:145px;margin-top:11px}
+.meter-scale{position:relative;width:21px;flex:0 0 21px;color:#5f5c52;font:6.5px var(--mono)}
+.meter-scale span{position:absolute;right:0;transform:translateY(-50%);line-height:1}
+.meter-channels{display:flex;flex:1;justify-content:space-around;gap:8px}
+.meter-col{width:34px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.meter-track{
+  position:relative;width:100%;flex:1;border:1px solid #292a22;border-radius:1px;overflow:hidden;
+  background:linear-gradient(180deg,#0a0b08,#10110d);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.8);
+}
+.meter-track::before{
+  content:"";position:absolute;left:0;right:0;bottom:66.667%;height:1px;
+  background:rgba(221,164,93,.2);z-index:2;pointer-events:none;
+}
+.meter-track::after{
+  content:"";position:absolute;inset:2px;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(to top,transparent 0 7px,rgba(8,9,7,.75) 7px 9px);
+}
+.meter-fill{
+  position:absolute;left:3px;right:3px;bottom:3px;top:3px;transform-origin:50% 100%;
+  transform:scaleY(0);will-change:transform;border-radius:1px;
+  background:linear-gradient(to top,#688369 0%,#8e9b79 49%,#cda25a 78%,#c86f54 100%);
+  box-shadow:0 0 10px rgba(205,162,90,.14);
+}
+.meter-hold{
+  position:absolute;left:2px;right:2px;height:1px;bottom:0;background:#efe4cf;opacity:.7;z-index:4;
+  box-shadow:0 0 4px rgba(239,228,207,.35);
+}
+.meter-label{font:7px var(--mono);color:#777367;letter-spacing:.08em}
+.meter-numbers{display:grid;grid-template-columns:1fr 1fr;border-top:1px dashed #2b2c25;margin-top:8px;padding-top:9px}
+.meter-numbers > div{min-width:0}
+.meter-numbers > div + div{border-left:1px dashed #2b2c25;padding-left:10px}
+.meter-numbers span{display:block;font:6.5px var(--mono);letter-spacing:.09em;color:#69665b;margin-bottom:3px}
+.meter-numbers strong{
+  font:21px/1 var(--mono);font-weight:400;letter-spacing:-.07em;color:#e4dccd;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.meter-numbers em{font:6px var(--mono);font-style:normal;color:#69665b;margin-left:3px}
+.meter-target{
+  display:flex;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #25261f;
+  font:6.5px var(--mono);letter-spacing:.06em;color:#625f55;
+}
+.target-rule{width:13px;height:1px;background:var(--amber);opacity:.65;box-shadow:0 0 5px rgba(221,164,93,.3)}
+.rail-section{border-top:1px solid var(--line);padding-top:11px}
+.rail-label{display:flex;justify-content:space-between;gap:8px;font:7px var(--mono);letter-spacing:.12em;color:#6b685d;margin-bottom:2px}
+.rail-label span:last-child{color:#4b4c42}
+.input-row{
+  display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(41,42,36,.62);
+}
+.channel-id{
+  width:18px;height:18px;flex:0 0 18px;border:1px solid #3a3b32;border-radius:1px;
+  display:grid;place-items:center;font:7px var(--mono);color:#a09b8d;background:#12130f;
+}
+.input-row div{min-width:0;line-height:1.25}
+.input-row b{display:block;font-size:10.5px;font-weight:500;color:#d7cfc0}
+.input-row small{display:block;font:6.5px var(--mono);color:#666359;margin-top:2px;letter-spacing:.07em}
+.signal-dot{margin-left:auto;width:4px;height:4px;border-radius:50%;background:var(--sage);opacity:.55;box-shadow:0 0 5px rgba(155,170,137,.35)}
+.room-row{font:7px var(--mono);color:#666358;border-bottom:0;padding-bottom:1px}
+.room-row b{font-size:7px;color:#8a8578;margin-left:auto}
+.room-row em{font-style:normal;color:#596b58;font-size:6.5px;letter-spacing:.08em}
+.tape-note{
+  position:relative;margin-top:auto;padding:17px 13px 12px;transform:rotate(-.65deg);
+  background:linear-gradient(145deg,#e3d8c2,#cfc2a8);color:#3d382c;
+  box-shadow:0 10px 22px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.24);
+}
+.tape-note::before{
+  content:"";position:absolute;left:50%;top:-7px;width:54px;height:13px;transform:translateX(-50%) rotate(.8deg);
+  background:rgba(224,215,192,.62);border:1px solid rgba(70,60,42,.08);
+  box-shadow:0 1px 2px rgba(0,0,0,.08);
+}
+.tape-note span{font:6.5px var(--mono);letter-spacing:.12em;color:#81745e}
+.tape-note p{
+  margin:8px 0 9px;font-family:var(--serif);font-size:12.5px;line-height:1.55;
+  font-style:italic;color:#403b2f;
+}
+.tape-note em{font:6.5px var(--mono);font-style:normal;color:#887a62;letter-spacing:.07em}
+
+/* Studio center */
+.studio{
+  min-width:0;min-height:0;overflow:hidden;padding:17px 20px 15px;
+  display:flex;flex-direction:column;gap:11px;
+}
+.studio-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;min-height:39px;flex:0 0 auto}
+.studio-title{min-width:0}
+.studio-title h2{
+  margin:5px 0 0;font-family:var(--serif);font-size:24px;font-weight:500;line-height:1.2;
+  color:#ebe3d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.008em;
+}
+.studio-title h2 span{
+  font-family:var(--sans);font-size:8px;letter-spacing:.08em;color:#747166;
+  margin-left:9px;font-weight:400;text-transform:uppercase;
+}
+.view-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding-bottom:2px}
+.nudge{
+  width:23px;height:23px;border:1px solid var(--line);border-radius:1px;color:#8f8b7f;
+  display:grid;place-items:center;background:#161712;font:12px var(--mono);
+}
+.nudge:hover{border-color:#4a4b40;color:var(--ink)}
+#zoomRange{
+  appearance:none;width:74px;height:18px;background:transparent;margin:0 2px;
+}
+#zoomRange::-webkit-slider-runnable-track{height:1px;background:#42433a}
+#zoomRange::-webkit-slider-thumb{
+  appearance:none;width:7px;height:13px;border-radius:1px;background:#cdc5b4;margin-top:-6px;
+  box-shadow:0 0 0 1px #12130f;
+}
+#zoomRange::-moz-range-track{height:1px;background:#42433a}
+#zoomRange::-moz-range-thumb{width:7px;height:13px;border:0;border-radius:1px;background:#cdc5b4}
+.zoom-readout{font:7.5px var(--mono);color:#8e897c;width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.fit-button{
+  height:23px;padding:0 7px;border:1px solid var(--line);border-radius:1px;background:#161712;
+  font:6.5px var(--mono);letter-spacing:.1em;color:#777468;
+}
+.fit-button:hover{color:var(--ink);border-color:#4a4b40}
+
+.wave-shell{
+  position:relative;display:flex;flex-direction:column;min-height:250px;flex:1;
+  border:1px solid #33342c;border-radius:2px;overflow:hidden;background:var(--deep);
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 1px rgba(255,255,255,.015),0 12px 30px rgba(0,0,0,.12);
+}
+.wave-shell::after{
+  content:"";position:absolute;inset:5px;z-index:4;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(circle at 0 0,#575548 0 1px,#24251e 1.2px 2.3px,transparent 2.7px) 0 0/6px 6px no-repeat,
+    radial-gradient(circle at 100% 0,#575548 0 1px,#24251e 1.2px 2.3px,transparent 2.7px) 100% 0/6px 6px no-repeat,
+    radial-gradient(circle at 0 100%,#575548 0 1px,#24251e 1.2px 2.3px,transparent 2.7px) 0 100%/6px 6px no-repeat,
+    radial-gradient(circle at 100% 100%,#575548 0 1px,#24251e 1.2px 2.3px,transparent 2.7px) 100% 100%/6px 6px no-repeat;
+}
+.monitor-strip{
+  height:31px;flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;gap:15px;
+  padding:0 14px;border-bottom:1px solid #292a23;background:linear-gradient(180deg,#171814,#131410);
+  position:relative;z-index:2;
+}
+.monitor-left,.monitor-right{display:flex;align-items:center;gap:8px;min-width:0}
+.monitor-left{font:7.5px var(--mono);letter-spacing:.085em;color:#8e8a7c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-light{
+  width:4px;height:4px;flex:0 0 4px;border-radius:50%;background:#5a5b50;
+  box-shadow:0 0 0 2px rgba(255,255,255,.02);
+}
+body.is-playing .live-light{background:var(--sage);box-shadow:0 0 7px rgba(155,170,137,.6);animation:pulse 1.3s ease-in-out infinite}
+.monitor-right{justify-content:flex-end;font:7px var(--mono);letter-spacing:.07em;color:#6d6a5f;white-space:nowrap}
+.monitor-right span + span{padding-left:11px;border-left:1px solid #2d2e27}
+.monitor-right b{font-weight:400;color:#a49e90;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.canvas-wrap{position:relative;flex:1;min-height:0;background:#11120e}
+#waveform{
+  position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;
+  touch-action:none;user-select:none;outline:none;
+}
+.canvas-wrap.scrubbing #waveform{cursor:grabbing}
+.canvas-hint{
+  position:absolute;right:15px;bottom:9px;z-index:2;pointer-events:none;
+  font:6.5px var(--mono);letter-spacing:.08em;color:#777367;opacity:.4;transition:opacity .15s;
+}
+.canvas-hint i{font-style:normal;color:#4e4f45;margin:0 3px}
+.canvas-wrap:hover .canvas-hint{opacity:.7}
+.range-strip{
+  min-height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 14px;border-top:1px solid #292a23;background:linear-gradient(180deg,#141510,#12130f);
+  position:relative;z-index:2;
+}
+.range-left{display:flex;align-items:center;gap:8px;min-width:0}
+.range-button{
+  height:25px;display:flex;align-items:center;gap:6px;padding:0 6px;
+  border:1px solid transparent;border-radius:1px;background:transparent;
+}
+.range-button:hover{border-color:#34352d;background:#171813}
+.range-button span{font:6.5px var(--mono);letter-spacing:.1em;color:#666358}
+.range-button b{font:8px var(--mono);font-weight:400;color:#858173;font-variant-numeric:tabular-nums}
+.range-button.is-set b{color:var(--amber)}
+#outReadout.is-set b{color:var(--sage)}
+.range-chevron{font:9px var(--mono);color:#46473e}
+.range-clear{
+  width:19px;height:19px;border:1px solid #2e2f27;border-radius:50%;display:grid;place-items:center;
+  color:#67645a;font:11px var(--sans);line-height:1;
+}
+.range-clear:not(:disabled):hover{color:var(--rust);border-color:rgba(201,110,84,.4)}
+.range-clear:disabled{opacity:.28;cursor:default}
+.range-duration{font:6.5px var(--mono);letter-spacing:.08em;color:#656257;padding-left:9px;border-left:1px solid #2b2c25;white-space:nowrap}
+.range-keys{display:flex;align-items:center;gap:4px;font:6.5px var(--mono);letter-spacing:.05em;color:#666358;white-space:nowrap}
+
+/* Transport */
+.transport{
+  flex:0 0 auto;display:flex;align-items:center;gap:13px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:2px;
+  background:linear-gradient(180deg,#1b1c17,#151612);
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 1px rgba(255,255,255,.012);
+}
+.clock-block{flex:0 0 132px;min-width:0}
+.clock-block .control-label{display:block;margin-bottom:3px}
+.clock{display:flex;align-items:baseline;gap:6px;min-width:0}
+.clock strong{
+  font:23px/1 var(--mono);font-weight:400;letter-spacing:-.06em;color:#e9e1d2;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.clock-divider{font:10px var(--mono);color:#4e4f45}
+#totalTime{font:9px var(--mono);color:#716e63;font-variant-numeric:tabular-nums;white-space:nowrap}
+.transport-controls{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.transport-mini,.step-button{
+  position:relative;width:30px;height:30px;border:1px solid #34352d;border-radius:50%;
+  display:grid;place-items:center;color:#9b9688;background:#151611;transition:color .14s,border-color .14s,background .14s;
+}
+.transport-mini:hover,.step-button:hover{color:var(--ink);border-color:#535445;background:#1c1d17}
+.transport-mini svg{width:14px;height:14px}
+.step-button svg{width:13px;height:13px;fill:currentColor}
+.step-button .step-number{
+  position:absolute;right:3px;bottom:2px;font:5.5px var(--mono);letter-spacing:-.04em;color:#6a675d;
+}
+.play-button{
+  position:relative;width:48px;height:48px;margin:0 3px;border-radius:50%;
+  background:var(--amber);color:#181710;border:1px solid #f2c17e;
+  display:grid;place-items:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 5px 15px rgba(0,0,0,.38);
+  transition:background .14s,transform .14s;
+}
+.play-button:hover{background:var(--amber-hi);transform:translateY(-1px)}
+.play-button:active{transform:translateY(0)}
+.play-button svg{width:17px;height:17px;fill:currentColor}
+.play-button .icon-pause{display:none}
+.play-button.is-playing .icon-play{display:none}
+.play-button.is-playing .icon-pause{display:block}
+.play-button.is-loading{background:#272821;color:var(--amber);border-color:#4a4b3f}
+.play-button.is-loading svg{display:none}
+.play-button.is-loading::after{
+  content:"";width:16px;height:16px;border-radius:50%;
+  border:1.5px solid rgba(221,164,93,.25);border-top-color:var(--amber);
+  animation:spin .8s linear infinite;
+}
+.rate-block{display:flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+.rate-options{display:flex;border:1px solid var(--line);border-radius:1px;background:#10110d;padding:2px}
+.rate-option{
+  height:23px;min-width:32px;padding:0 5px;border-left:1px solid #2b2c25;
+  font:7px var(--mono);letter-spacing:-.02em;color:#6d6a5f;white-space:nowrap;
+}
+.rate-option:first-child{border-left:0}
+.rate-option:hover{color:#c5bdad}
+.rate-option.is-active{background:#292a22;color:#e4dccd;border-radius:1px}
+.rate-label-text{font:6.5px var(--mono);letter-spacing:.12em;color:#615e54}
+
+/* Lower context strip */
+.lower-deck{
+  flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.52fr) minmax(250px,.86fr);
+  gap:0;min-height:84px;padding-top:10px;border-top:1px solid var(--line);
+}
+.now-block{min-width:0;padding-right:16px;border-right:1px solid var(--line)}
+.now-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.now-time{font:7px var(--mono);color:#6c695e;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.now-body{display:flex;align-items:flex-start;gap:9px;margin-top:7px;min-width:0}
+.speaker-chip{
+  flex:0 0 auto;width:25px;height:21px;border:1px solid #393a31;border-radius:2px;
+  display:grid;place-items:center;font:8px var(--mono);color:#878376;
+  background:#141510;
+}
+.speaker-chip.speaker-a{color:var(--amber);border-color:rgba(221,164,93,.38);background:rgba(221,164,93,.055)}
+.speaker-chip.speaker-b{color:var(--sage);border-color:rgba(155,170,137,.34);background:rgba(155,170,137,.05)}
+.speaker-chip.speaker-room{color:#777468;border-style:dashed}
+.now-copy{min-width:0}
+.now-role{display:block;font:6.5px var(--mono);letter-spacing:.1em;color:#777367;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-copy p{
+  margin:0;font-family:var(--serif);font-size:14px;line-height:1.48;color:#ded6c7;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:10px 0;padding-left:16px;min-width:0}
+.quick-cell{min-width:0;padding-right:8px}
+.quick-cell:nth-child(even){border-left:1px solid var(--line);padding-left:12px}
+.quick-cell > span{display:block;font:6.5px var(--mono);letter-spacing:.11em;color:#67645a;margin-bottom:3px}
+.quick-cell b{
+  display:block;font:8px var(--mono);font-weight:400;color:#bdb5a6;letter-spacing:.015em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#quickMarkCount{color:var(--amber)}
+
+/* Review marks */
+.side-right{
+  min-height:0;display:flex;flex-direction:column;border-left:1px solid var(--line);
+  background:linear-gradient(180deg,#181914,#131410);
+}
+.marks-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:18px 19px 13px;border-bottom:1px solid var(--line);
+}
+.marks-head h2{
+  margin:5px 0 0;font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.15;color:#e9e1d2;
+}
+.marks-head h2 sup{
+  font:7.5px var(--mono);font-weight:400;color:var(--amber);vertical-align:super;margin-left:5px;
+  letter-spacing:.04em;
+}
+.add-mark{
+  width:33px;height:33px;flex:0 0 33px;border:1px solid #3b3c33;border-radius:2px;
+  display:grid;place-items:center;background:#181914;color:#b4ad9e;font:18px/1 var(--sans);
+  transition:background .14s,color .14s,border-color .14s;
+}
+.add-mark:hover{background:var(--amber);color:#191710;border-color:#efbb77}
+.filter-row{display:flex;flex-wrap:wrap;gap:4px;padding:10px 19px 9px}
+.filter-button{
+  height:23px;padding:0 7px;border:1px solid #303129;border-radius:1px;
+  color:#8e897c;background:#12130f;font:7px var(--mono);letter-spacing:.02em;white-space:nowrap;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.filter-button b{font-weight:400;color:#5f5c52;margin-left:3px}
+.filter-button:hover{color:#d5cdbd;border-color:#45463b}
+.filter-button.is-active{background:#e6dece;color:#1d1c16;border-color:#e6dece}
+.filter-button.is-active b{color:#746e61}
+.marks-caption{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 19px;border-top:1px solid #25261f;border-bottom:1px solid var(--line);
+  font:6.5px var(--mono);letter-spacing:.1em;color:#666358;
+}
+.marks-caption span:last-child{color:#898476;font-variant-numeric:tabular-nums}
+.marker-list{flex:1;min-height:0;overflow-y:auto;padding:0 19px 10px;scrollbar-gutter:stable}
+.mark-item{
+  position:relative;padding:12px 0 12px 11px;border-bottom:1px solid #272820;transition:background .14s;
+}
+.mark-item::before{
+  content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;
+  background:var(--tag-color);opacity:.72;border-radius:1px;
+}
+.mark-item:hover,.mark-item.is-selected{background:rgba(255,255,255,.016)}
+.mark-item.is-selected{background:rgba(221,164,93,.04)}
+.mark-item.is-selected::before{width:3px;opacity:1}
+.mark-line{display:flex;align-items:center;gap:7px;min-width:0}
+.mark-index{width:14px;flex:0 0 14px;font:6.5px var(--mono);color:#55564b;letter-spacing:-.03em}
+.mark-time{
+  flex:0 0 auto;padding:0;text-align:left;font:10.5px var(--mono);font-weight:400;
+  color:#beb6a7;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+}
+.mark-time:hover{color:var(--amber-hi)}
+.tag-picker{
+  position:relative;display:inline-flex;align-items:center;gap:4px;min-width:0;
+  color:var(--tag-color);font:6.5px var(--mono);letter-spacing:.02em;
+}
+.tag-picker .tag-pip{width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 5px currentColor;flex:0 0 4px}
+.tag-picker select{
+  appearance:none;border:0;background:transparent;padding:2px 11px 2px 0;margin:0;
+  font:inherit;color:inherit;cursor:pointer;max-width:79px;
+}
+.tag-picker select option{background:#1a1b15;color:#ddd5c5}
+.tag-picker::after{
+  content:"⌄";position:absolute;right:1px;top:50%;transform:translateY(-58%);
+  font:7px var(--sans);opacity:.55;pointer-events:none;
+}
+.mark-delete{
+  width:19px;height:19px;flex:0 0 19px;margin-left:auto;border-radius:50%;
+  display:grid;place-items:center;color:#5f5c52;font:12px/1 var(--sans);opacity:.42;
+  transition:opacity .14s,color .14s,background .14s;
+}
+.mark-item:hover .mark-delete,.mark-item:focus-within .mark-delete{opacity:.8}
+.mark-delete:hover{color:var(--rust);background:rgba(201,110,84,.08)}
+.mark-note{
+  display:block;width:100%;min-height:20px;margin:5px 0 0;padding:0;border:0;
+  resize:none;overflow:hidden;background:transparent;color:#c5bdae;
+  font:11.5px/1.52 var(--sans);letter-spacing:.005em;
+}
+.mark-note:focus{outline:none;color:#e5ddcd}
+.mark-note::placeholder{color:#57584d}
+.mark-item:focus-within .mark-note{color:#e5ddcd}
+.marks-empty{
+  margin-top:18px;padding:19px 0 20px;border-top:1px dashed #2c2d25;
+  color:#716e62;font-size:11px;line-height:1.65;
+}
+.marks-empty span{display:block;font:7px var(--mono);letter-spacing:.13em;color:#8c8779;margin-bottom:6px}
+.marks-footer{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:54px;padding:11px 19px;border-top:1px solid var(--line);background:#11120e;
+}
+.open-notes{
+  display:flex;align-items:center;gap:8px;color:#b8b0a1;font:7.5px var(--mono);
+  letter-spacing:.08em;white-space:nowrap;
+}
+.open-notes:hover{color:var(--amber)}
+.open-notes svg{width:12px;height:12px}
+.mark-shortcut{font:6.5px var(--mono);letter-spacing:.06em;color:#656257;white-space:nowrap}
+.mark-shortcut kbd{min-width:14px;height:14px;font-size:6.5px}
+
+/* Footer */
+.app-footer{
+  display:flex;align-items:center;gap:17px;padding:0 22px;border-top:1px solid var(--line);
+  background:#0c0d0a;color:#656257;font:6.5px var(--mono);letter-spacing:.055em;white-space:nowrap;overflow:hidden;
+}
+.footer-state{display:flex;align-items:center;gap:6px;color:#7b776b}
+.footer-state i{width:4px;height:4px;border-radius:50%;background:var(--sage);opacity:.65;box-shadow:0 0 5px rgba(155,170,137,.3)}
+.shortcut{display:flex;align-items:center;gap:4px;color:#6c695e}
+.footer-build{margin-left:auto;color:#4d4e44;letter-spacing:.09em}
+
+/* Modal */
+.modal{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s;
+}
+.modal.open{visibility:visible;opacity:1}
+.modal-scrim{position:absolute;inset:0;background:rgba(5,6,4,.76);backdrop-filter:blur(3px)}
+.notes-sheet{
+  position:relative;width:min(1120px,calc(100vw - 48px));height:min(780px,calc(100dvh - 48px));
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);
+  border:1px solid #47483e;background:#181914;overflow:hidden;
+  box-shadow:0 35px 110px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.04);
+  transform:translateY(8px) scale(.994);transition:transform .2s;
+}
+.modal.open .notes-sheet{transform:none}
+.notes-head{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:17px 19px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1b1c17,#151611);
+}
+.notes-head h2{margin:5px 0 0;font-family:var(--serif);font-size:24px;font-weight:500;color:#eae2d2}
+.notes-actions{display:flex;align-items:center;gap:7px}
+.sheet-action{
+  height:31px;padding:0 10px;border:1px solid #3a3b32;border-radius:1px;background:#171813;
+  color:#aca595;font:7px var(--mono);letter-spacing:.07em;white-space:nowrap;
+}
+.sheet-action:hover{color:var(--ink);border-color:#555647}
+.sheet-action.is-primary{background:#e5dccb;color:#1a1913;border-color:#f0e6d4}
+.sheet-action.is-primary:hover{background:#f3ead9;color:#171610}
+.sheet-close{
+  width:31px;height:31px;border:1px solid #3a3b32;border-radius:1px;color:#a8a192;
+  display:grid;place-items:center;background:#171813;font:16px/1 var(--sans);
+}
+.sheet-close:hover{color:var(--ink);border-color:#555647}
+.notes-meta{
+  display:flex;align-items:center;gap:24px;padding:0 19px;min-height:47px;
+  border-bottom:1px solid var(--line);background:#12130f;
+}
+.notes-meta > div:not(.notes-tabs){display:flex;align-items:baseline;gap:7px;min-width:0}
+.notes-meta > div > span{font:6.5px var(--mono);letter-spacing:.12em;color:#67645a}
+.notes-meta b{font:8px var(--mono);font-weight:400;color:#b7afa0;white-space:nowrap;letter-spacing:.02em}
+.notes-tabs{display:flex;margin-left:auto;border:1px solid #35362e;background:#0e0f0c;padding:2px}
+.notes-tab{height:24px;padding:0 9px;font:7px var(--mono);letter-spacing:.06em;color:#6e6b60}
+.notes-tab.is-active{background:#292a22;color:#e2dacb;border-radius:1px}
+.notes-body{display:grid;grid-template-columns:minmax(0,1fr) 246px;min-height:0;overflow:hidden}
+.paper-stage{
+  overflow:auto;padding:23px 25px 30px;
+  background:
+    radial-gradient(700px 400px at 20% 0,rgba(221,164,93,.065),transparent 58%),
+    #0f100d;
+}
+.paper{
+  position:relative;max-width:760px;min-height:100%;margin:0 auto;
+  padding:23px 30px 18px 51px;border:1px solid #f1e7d3;color:var(--paper-ink);
+  background:
+    linear-gradient(90deg,transparent 0 35px,rgba(144,70,44,.13) 35px 36px,transparent 36px),
+    linear-gradient(150deg,#e8dec9,#ddd1b8);
+  box-shadow:0 24px 65px rgba(0,0,0,.48);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+  background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(79,66,43,.09) 23px 24px);
+  mix-blend-mode:multiply;
+}
+.paper-head{display:flex;justify-content:space-between;gap:20px;position:relative;z-index:1;
+  padding-bottom:9px;border-bottom:1px solid rgba(66,57,41,.19);
+  font:6.5px var(--mono);letter-spacing:.13em;color:#81735e;text-transform:uppercase;
+}
+#notesOutput{
+  position:relative;z-index:1;margin:15px 0 24px;padding:0;
+  font:10.5px/1.75 var(--mono);letter-spacing:.005em;color:#38332a;
+  white-space:pre-wrap;overflow-wrap:anywhere;min-height:370px;
+}
+#notesOutput:focus{outline:none}
+.tok-head{color:#755033;font-weight:600}
+.tok-quiet{color:#706857}
+.tok-rule{color:#a89272}
+.tok-strong{color:#3a3225;font-weight:600}
+.tok-code{color:#5e6a55}
+.tok-key{color:#76542f}
+.paper-foot{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:20px;
+  padding-top:9px;border-top:1px dashed rgba(66,57,41,.22);
+  font:6.5px var(--mono);letter-spacing:.08em;color:#81735e;
+}
+.notes-aside{
+  overflow:auto;padding:19px 18px;border-left:1px solid var(--line);
+  background:linear-gradient(180deg,#141510,#10110d);
+}
+.aside-block{margin-bottom:16px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.aside-title{display:block;font:6.5px var(--mono);letter-spacing:.13em;color:#716e62;margin-bottom:8px}
+.aside-stat{display:flex;justify-content:space-between;gap:10px;padding:5px 0;color:#8e897c;font-size:9px}
+.aside-stat b{font:9px var(--mono);font-weight:400;color:#ccc4b4}
+.legend-row{display:flex;align-items:center;gap:7px;padding:5px 0;color:#a19b8e;font-size:9px}
+.legend-row i{width:4px;height:4px;border-radius:50%;background:var(--tag-color);box-shadow:0 0 5px var(--tag-color)}
+.legend-row span{margin-left:auto;color:#5d5a50;font:6px var(--mono);letter-spacing:.08em}
+.aside-copy{margin:0;font-size:9px;line-height:1.75;color:#69665b}
+.proof-stamp{
+  width:76px;height:76px;margin:19px auto 0;border:1px solid rgba(201,110,84,.34);border-radius:50%;
+  display:grid;place-items:center;text-align:center;color:rgba(201,110,84,.68);
+  font:7px/1.65 var(--mono);letter-spacing:.13em;transform:rotate(-9deg);
+  box-shadow:inset 0 0 0 4px rgba(201,110,84,.05);
+}
+.toast{
+  position:fixed;left:50%;bottom:47px;z-index:300;padding:9px 13px;
+  background:#e9dfcc;border:1px solid #f5ecdb;color:#1c1a14;
+  font:7px var(--mono);letter-spacing:.07em;white-space:nowrap;
+  box-shadow:0 12px 34px rgba(0,0,0,.48);
+  opacity:0;transform:translate(-50%,9px);pointer-events:none;
+  transition:opacity .18s,transform .18s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast[data-variant="error"]{background:#cd7157;border-color:#eb9277;color:#1b100d}
+@keyframes pulse{0%,100%{opacity:.42}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes barDance{0%,100%{transform:scaleY(.36)}50%{transform:scaleY(1)}}
+body.is-playing .brand-mark span{animation:barDance .9s ease-in-out infinite alternate;animation-delay:var(--d)}
+
+@media (max-width:1300px){
+  .topbar{grid-template-columns:248px minmax(0,1fr) auto;gap:17px;padding:0 18px}
+  .brand-sub{display:none}
+  .main{grid-template-columns:218px minmax(0,1fr) 356px}
+  .side-left{padding-left:16px;padding-right:16px}
+  .studio{padding-left:16px;padding-right:16px}
+}
+@media (max-width:1140px){
+  .main{grid-template-columns:200px minmax(0,1fr) 332px}
+  .transport{gap:8px}
+  .clock-block{flex-basis:118px}
+  .transport-controls{gap:4px}
+  .transport-mini{display:none}
+  .rate-block{gap:5px}
+  .rate-option{min-width:29px;padding:0 4px;font-size:6.5px}
+  .title-block h1 span{display:none}
+  .top-actions .engine-pill{display:none}
+  .studio-title h2{font-size:21px}
+  .quick-grid{grid-template-columns:1fr;padding-left:12px;gap:7px}
+  .quick-cell:nth-child(even){border-left:0;padding-left:0}
+  .lower-deck{grid-template-columns:minmax(0,1.4fr) minmax(168px,.7fr)}
+  .paper-stage{padding:17px}
+  .notes-body{grid-template-columns:minmax(0,1fr) 220px}
+}
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr) 328px}
+  .side-left{display:none}
+  .topbar{grid-template-columns:auto minmax(0,1fr) auto}
+  .title-block{padding-left:0}
+  .notes-body{grid-template-columns:1fr}
+  .notes-aside{display:none}
+}
+@media (max-width:760px){
+  .topbar{gap:10px;padding:0 12px}
+  .brand-name{font-size:10px}
+  .brand-mark{width:34px;height:34px;flex-basis:34px}
+  .export-button{padding:0 9px}
+  .export-button span{display:none}
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side-right{display:none}
+  .transport{flex-wrap:wrap}
+  .rate-block{margin-left:0;width:100%;justify-content:flex-end}
+  .lower-deck{grid-template-columns:1fr}
+  .now-block{border-right:0}
+  .quick-grid{display:none}
+  .range-keys{display:none}
+  .monitor-right span:nth-child(n+2){display:none}
+  .app-footer .shortcut:nth-of-type(n+3){display:none}
+}
+@media (max-height:760px){
+  .studio{padding-top:11px;padding-bottom:10px;gap:9px}
+  .studio-head{min-height:32px}
+  .studio-title h2{font-size:21px}
+  .side-left{padding-top:13px;gap:12px}
+  .meter-body{height:126px}
+  .tape-note{display:none}
+  .transport{padding-top:7px;padding-bottom:7px}
+  .play-button{width:43px;height:43px}
+  .clock strong{font-size:21px}
+  .lower-deck{min-height:74px;padding-top:8px}
+  #notesOutput{min-height:300px}
+}
+@media (max-height:650px){
+  .lower-deck{display:none}
+  .studio{padding:9px 12px}
+  .wave-shell{min-height:210px}
+  .notes-sheet{height:calc(100dvh - 20px);width:calc(100vw - 20px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span style="--h:8px;--d:-.1s"></span>
+        <span style="--h:19px;--d:-.35s"></span>
+        <span style="--h:12px;--d:-.55s"></span>
+        <span style="--h:23px;--d:-.2s"></span>
+        <span style="--h:6px;--d:-.75s"></span>
+      </div>
+      <div>
+        <div class="brand-name">SONIC <b>DARKROOM</b></div>
+        <div class="brand-sub">INDIE PODCAST · LOUDNESS &amp; CHAPTER STUDIO</div>
+      </div>
+    </div>
+    <div class="title-block">
+      <div class="crumb">
+        <span class="crumb-light"></span> LOCAL ARCHIVE <i>/</i> S02.EP042 <i>/</i> TAKE 04
+      </div>
+      <h1>把录音棚搬进衣柜 <span>双人对话 / 未修音审听稿</span></h1>
+    </div>
+    <div class="top-actions">
+      <div class="engine-pill" id="enginePill" data-state="standby">
+        <span class="engine-led"></span><span id="engineText">ENGINE STANDBY</span>
+      </div>
+      <button class="export-button" id="exportBtn" type="button" title="生成并预览 Shownotes">
+        <span>导出 SHOWNOTES</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+          <path d="M4 12 12 4M6 4h6v6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="side-left">
+      <div class="rail-head"><span>SESSION / 042</span><span>LOCAL 04</span></div>
+      <div class="session-block">
+        <div class="show-name">声波暗房 · Sonic Darkroom</div>
+        <h2 class="episode-name">把录音棚<br>搬进衣柜</h2>
+        <div class="session-meta">15 DEC 2026 <b>·</b> 01:30 <b>·</b> STEREO</div>
+      </div>
+
+      <section class="meter-well" aria-label="双声道响度表与真峰值表">
+        <div class="meter-head">
+          <span>MASTER BUSS</span>
+          <span class="spec-badge" id="specBadge" data-state="idle"><i></i><span id="specText">STANDBY</span></span>
+        </div>
+        <div class="meter-body">
+          <div class="meter-scale" aria-hidden="true">
+            <span style="top:0%">0</span>
+            <span style="top:12.5%">−6</span>
+            <span style="top:25%">−12</span>
+            <span style="top:50%">−24</span>
+            <span style="top:75%">−36</span>
+            <span style="top:100%">−48</span>
+          </div>
+          <div class="meter-channels">
+            <div class="meter-col">
+              <div class="meter-track"><span class="meter-fill" id="meterLFill"></span><span class="meter-hold" id="meterLHold"></span></div>
+              <span class="meter-label">L</span>
+            </div>
+            <div class="meter-col">
+              <div class="meter-track"><span class="meter-fill" id="meterRFill"></span><span class="meter-hold" id="meterRHold"></span></div>
+              <span class="meter-label">R</span>
+            </div>
+          </div>
+        </div>
+        <div class="meter-numbers">
+          <div><span>STEREO / SHORT-TERM</span><strong id="lufsDisplay">−∞</strong><em>LUFS</em></div>
+          <div><span>TRUE PEAK</span><strong id="tpDisplay">−∞</strong><em>dBTP</em></div>
+        </div>
+        <div class="meter-target"><span class="target-rule"></span>TARGET −16.0 LUFS / TP ≤ −1.0</div>
+      </section>
+
+      <section class="rail-section">
+        <div class="rail-label"><span>INPUT BAY</span><span>2 CH</span></div>
+        <div class="input-row">
+          <span class="channel-id">A</span>
+          <div><b>阿森</b><small>HOST / SM7B</small></div>
+          <i class="signal-dot"></i>
+        </div>
+        <div class="input-row">
+          <span class="channel-id">B</span>
+          <div><b>小满</b><small>GUEST / NT1</small></div>
+          <i class="signal-dot"></i>
+        </div>
+        <div class="input-row room-row">
+          <span>ROOM TONE</span><b>−54 dBFS</b><em>QUIET</em>
+        </div>
+      </section>
+
+      <div class="tape-note">
+        <span>NOTE TO SELF / TAKE 04</span>
+        <p>“如果一句话没有让人停顿，<br>就再剪短一点。”</p>
+        <em>— 把台灯调暗之前</em>
+      </div>
+    </aside>
+
+    <section class="studio">
+      <div class="studio-head">
+        <div class="studio-title">
+          <div class="kicker"><span class="live-mark"></span> WAVEFORM MONITOR <i>/</i> PROCEDURAL SESSION</div>
+          <h2>把录音棚搬进衣柜 <span>双人对话 · 90 SEC</span></h2>
+        </div>
+        <div class="view-controls" aria-label="波形缩放">
+          <span class="control-label">ZOOM</span>
+          <button class="nudge" id="zoomOut" type="button" aria-label="缩小波形">−</button>
+          <input id="zoomRange" type="range" min="1" max="12" step="0.1" value="1" aria-label="波形缩放比例">
+          <button class="nudge" id="zoomIn" type="button" aria-label="放大波形">+</button>
+          <span class="zoom-readout" id="zoomValue">1.0×</span>
+          <button class="fit-button" id="fitZoom" type="button">FIT</button>
+        </div>
+      </div>
+
+      <div class="wave-shell">
+        <div class="monitor-strip">
+          <div class="monitor-left"><span class="live-light"></span><span id="monitorStatus">READY TO AUDITION</span></div>
+          <div class="monitor-right">
+            <span>CURSOR <b id="cursorReadout">00:00.0</b></span>
+            <span>SYNTH <b>WEB AUDIO / 32K</b></span>
+            <span>SESSION <b>LOCAL ONLY</b></span>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="waveform" role="slider" tabindex="0"
+            aria-label="波形时间轴，可点击或拖拽定位"
+            aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" aria-valuetext="00:00.0"></canvas>
+          <div class="canvas-hint" aria-hidden="true">DRAG TO SCRUB <i>/</i> ⌘ + SCROLL TO ZOOM</div>
+        </div>
+        <div class="range-strip">
+          <div class="range-left">
+            <span class="control-label">RANGE</span>
+            <button class="range-button" id="inReadout" type="button" title="跳转到入点；未设置时在当前播放头设置入点">
+              <span>IN</span><b id="inValue">—</b>
+            </button>
+            <span class="range-chevron">→</span>
+            <button class="range-button" id="outReadout" type="button" title="跳转到出点；未设置时在当前播放头设置出点">
+              <span>OUT</span><b id="outValue">—</b>
+            </button>
+            <button class="range-clear" id="clearRange" type="button" title="清除入点与出点" disabled>×</button>
+            <span class="range-duration" id="rangeDuration">FULL TAKE / 01:30</span>
+          </div>
+          <div class="range-keys"><kbd>[</kbd> in <kbd>]</kbd> out</div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <div class="clock-block">
+          <span class="control-label">PLAYHEAD</span>
+          <div class="clock">
+            <strong id="curTime">00:00.0</strong><span class="clock-divider">/</span><span id="totalTime">01:30.0</span>
+          </div>
+        </div>
+        <div class="transport-controls">
+          <button class="transport-mini" id="prevCueBtn" type="button" title="上一个章节提示点" aria-label="上一个章节提示点">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14" stroke="currentColor" stroke-width="1.5"/><path d="M18 5 9 12l9 7V5Z" fill="currentColor"/></svg>
+          </button>
+          <button class="step-button" id="backFive" type="button" title="后退 5 秒 (J)" aria-label="后退 5 秒">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 5 12l6 6V6Zm9 0-6 6 6 6V6Z"/></svg><span class="step-number">5</span>
+          </button>
+          <button class="play-button" id="playBtn" type="button" aria-label="播放演示音轨" title="播放 / 暂停 (Space)">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.3v13.4L19 12Z"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          </button>
+          <button class="step-button" id="fwdFive" type="button" title="前进 5 秒 (L)" aria-label="前进 5 秒">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6V6Zm9 0 6 6-6 6V6Z"/></svg><span class="step-number">5</span>
+          </button>
+          <button class="transport-mini" id="nextCueBtn" type="button" title="下一个章节提示点" aria-label="下一个章节提示点">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14" stroke="currentColor" stroke-width="1.5"/><path d="m6 5 9 7-9 7V5Z" fill="currentColor"/></svg>
+          </button>
+        </div>
+        <div class="rate-block">
+          <span class="rate-label-text">SPEED</span>
+          <div class="rate-options" id="rateOptions" aria-label="播放倍速">
+            <button class="rate-option" data-rate="0.75" type="button" aria-label="0.75x">0.75×</button>
+            <button class="rate-option is-active" data-rate="1" type="button" aria-label="1.0x">1.0×</button>
+            <button class="rate-option" data-rate="1.25" type="button" aria-label="1.25x">1.25×</button>
+            <button class="rate-option" data-rate="1.5" type="button" aria-label="1.5x">1.5×</button>
+            <button class="rate-option" data-rate="2" type="button" aria-label="2.0x">2.0×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lower-deck">
+        <div class="now-block">
+          <div class="now-head">
+            <span class="kicker"><span class="live-mark"></span> NOW AUDITIONING</span>
+            <span class="now-time" id="nowTime">00:00.0</span>
+          </div>
+          <div class="now-body">
+            <span class="speaker-chip speaker-room" id="nowSpeaker">—</span>
+            <div class="now-copy">
+              <span class="now-role" id="nowRole">COLD OPEN / ROOM TONE</span>
+              <p id="nowText">把台灯调暗。让房间先安静下来。</p>
+            </div>
+          </div>
+        </div>
+        <div class="quick-grid">
+          <div class="quick-cell"><span>SECTION</span><b id="currentChapter">00 · 房间先安静下来</b></div>
+          <div class="quick-cell"><span>NEXT CUE</span><b id="nextCueDisplay">00:12.4</b></div>
+          <div class="quick-cell"><span>VOICES</span><b>A 阿森 / B 小满</b></div>
+          <div class="quick-cell"><span>REVIEW MARKS</span><b><span id="quickMarkCount">05</span> LOGGED</b></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-right">
+      <div class="marks-head">
+        <div>
+          <div class="kicker">EDIT DECISIONS <i>/</i> LOCAL</div>
+          <h2>审听标记 <sup id="markTotal">05</sup></h2>
+        </div>
+        <button class="add-mark" id="addMarker" type="button" title="在当前播放头打点 (M)" aria-label="新增审听标记">+</button>
+      </div>
+
+      <div class="filter-row" id="filterRow" aria-label="按分类筛选审听标记">
+        <button class="filter-button is-active" data-filter="all" type="button">全部 <b data-count="all">5</b></button>
+        <button class="filter-button" data-filter="chapter" type="button">章节切点 <b data-count="chapter">2</b></button>
+        <button class="filter-button" data-filter="gold" type="button">金句保留 <b data-count="gold">1</b></button>
+        <button class="filter-button" data-filter="flub" type="button">口误待剪 <b data-count="flub">1</b></button>
+        <button class="filter-button" data-filter="noise" type="button">底噪修复 <b data-count="noise">1</b></button>
+      </div>
+      <div class="marks-caption"><span>LOCAL TIMELINE</span><span id="filteredCount">05 / 05</span></div>
+
+      <div class="marker-list" id="markerList" aria-live="polite"></div>
+
+      <div class="marks-footer">
+        <button class="open-notes" id="openNotes" type="button">
+          OPEN SHOWNOTES PROOF
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 13 13 3M6 3h7v7"/></svg>
+        </button>
+        <span class="mark-shortcut"><kbd>M</kbd> AT PLAYHEAD</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span class="footer-state"><i></i> OFFLINE / LOCAL ONLY</span>
+    <span class="shortcut"><kbd>SPACE</kbd> PLAY / PAUSE</span>
+    <span class="shortcut"><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> SHUTTLE</span>
+    <span class="shortcut"><kbd>[</kbd><kbd>]</kbd> IN / OUT</span>
+    <span class="shortcut"><kbd>M</kbd> MARK</span>
+    <span class="footer-build">AUDITION BUILD 04 / WEB AUDIO</span>
+  </footer>
+</div>
+
+<div class="modal" id="notesModal" aria-hidden="true">
+  <div class="modal-scrim" data-close-notes></div>
+  <section class="notes-sheet" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <header class="notes-head">
+      <div>
+        <div class="kicker">SHOWNOTES PROOF <i>/</i> GENERATED FROM MARKS</div>
+        <h2 id="notesTitle">Shownotes 章节时间轴</h2>
+      </div>
+      <div class="notes-actions">
+        <button class="sheet-action" id="copyNotes" type="button"><span id="copyLabel">COPY MARKDOWN</span></button>
+        <button class="sheet-action is-primary" id="downloadNotes" type="button"><span id="downloadLabel">DOWNLOAD .MD</span></button>
+        <button class="sheet-close" id="closeNotes" type="button" aria-label="关闭导出预览">×</button>
+      </div>
+    </header>
+    <div class="notes-meta">
+      <div><span>FILE</span><b id="notesFileName">ep042-shownotes.md</b></div>
+      <div><span>MARKS</span><b id="notesMarkCount">05</b></div>
+      <div><span>FORMAT</span><b id="notesModeLabel">MARKDOWN</b></div>
+      <div class="notes-tabs" role="tablist" aria-label="导出格式">
+        <button class="notes-tab is-active" id="tabMarkdown" type="button" role="tab" aria-selected="true">MARKDOWN</button>
+        <button class="notes-tab" id="tabJson" type="button" role="tab" aria-selected="false">JSON</button>
+      </div>
+    </div>
+    <div class="notes-body">
+      <div class="paper-stage">
+        <article class="paper">
+          <div class="paper-head">
+            <span>SONIC DARKROOM / EP.042</span>
+            <span>PROOF 01 · LOCAL</span>
+          </div>
+          <pre id="notesOutput" tabindex="0" aria-label="Shownotes 导出内容预览"></pre>
+          <div class="paper-foot">
+            <span>把录音棚搬进衣柜 · TAKE 04</span>
+            <span>15.12.26 / 90 SEC</span>
+          </div>
+        </article>
+      </div>
+      <aside class="notes-aside">
+        <div class="aside-block">
+          <span class="aside-title">DOCUMENT / CHECKSUM</span>
+          <div class="aside-stat"><span>章节</span><b id="asideChapters">02</b></div>
+          <div class="aside-stat"><span>金句</span><b id="asideGold">01</b></div>
+          <div class="aside-stat"><span>后期项</span><b id="asideFixes">02</b></div>
+          <div class="aside-stat"><span>总标记</span><b id="asideAllMarks">05</b></div>
+        </div>
+        <div class="aside-block">
+          <span class="aside-title">MARK LEGEND</span>
+          <div class="legend-row"><i style="--tag-color:#d9a45c"></i>章节切点 <span>CH</span></div>
+          <div class="legend-row"><i style="--tag-color:#9caf88"></i>金句保留 <span>Q</span></div>
+          <div class="legend-row"><i style="--tag-color:#cb7359"></i>口误待剪 <span>X</span></div>
+          <div class="legend-row"><i style="--tag-color:#7f9b9e"></i>底噪修复 <span>N</span></div>
+        </div>
+        <p class="aside-copy">导出会按当前时刻的备注与分类生成。文案不会离开这台电脑。</p>
+        <div class="proof-stamp">LOCAL<br>PROOF</div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DURATION = 90;
+  const SAMPLE_RATE = 32000;
+  const PPS = 360;
+  const GUTTER = 36;
+  const RIGHT_PAD = 14;
+  const RULER_H = 26;
+  const WAVE_TOP = 50;
+  const BOTTOM_PAD = 14;
+  const MAX_ZOOM = 12;
+
+  const TAGS = {
+    chapter: { label: "章节切点", short: "CH", color: "#d9a45c" },
+    gold: { label: "金句保留", short: "Q", color: "#9caf88" },
+    flub: { label: "口误待剪", short: "X", color: "#cb7359" },
+    noise: { label: "底噪修复", short: "N", color: "#7f9b9e" }
+  };
+  const TAG_ORDER = ["chapter", "gold", "flub", "noise"];
+
+  const VOICES = {
+    A: { name: "阿森", role: "HOST A", f0: 112, formantScale: 0.94, pan: -0.2, level: 1 },
+    B: { name: "小满", role: "GUEST B", f0: 184, formantScale: 1.06, pan: 0.2, level: 0.93 }
+  };
+  const VOWELS = [
+    [720, 1140, 2560],
+    [520, 1840, 2480],
+    [320, 2240, 2980],
+    [560, 920, 2440],
+    [340, 980, 2280]
+  ];
+
+  const SCRIPT = [
+    { s: 2.20, e: 7.60, who: "A", text: "晚上好，这里是声波暗房。今天，我们把录音棚搬进了一个衣柜。" },
+    { s: 8.10, e: 12.20, who: "B", text: "听起来像秘密基地。只要隔壁洗衣机一响，我们就有鼓点。" },
+    { s: 12.90, e: 17.60, who: "A", text: "今天只聊三件小事：房租、设备，还有一次半夜停电。" },
+    { s: 18.80, e: 24.00, who: "B", text: "那天是梅雨季。除湿机比人还吵，我们拿棉被堵住了窗缝。" },
+    { s: 24.50, e: 28.20, who: "A", text: "结果安静得过头，连肚子叫都录了进去。" },
+    { s: 28.80, e: 32.30, who: "B", text: "剪辑不是删掉停顿，是决定谁在呼吸。" },
+    { s: 32.80, e: 35.70, who: "A", text: "这句话要留。预算两千，装修全靠旧毛毯。" },
+    { s: 36.00, e: 37.25, who: "B", text: "等一下，我的非线形剪辑——" },
+    { s: 37.45, e: 38.30, who: "A", text: "你看，证据。" },
+    { s: 39.25, e: 43.40, who: "A", text: "回到审听台。原始轨里，B 的句尾一直有电流声。" },
+    { s: 43.90, e: 47.80, who: "B", text: "后来发现是充电器。拔掉之后，房间像退潮了。" },
+    { s: 48.30, e: 49.85, who: "A", text: "别急，听一下原始轨。" },
+    { s: 50.20, e: 53.50, who: "B", text: "嘶——就是这个。像冰箱在背台词。" },
+    { s: 54.00, e: 57.40, who: "A", text: "行，下一章聊点更疼的：房租。" },
+    { s: 57.80, e: 60.70, who: "B", text: "先让我把这声爆音存下来，留作证据。" },
+    { s: 61.80, e: 66.20, who: "A", text: "义安路那间四十平的老房子，月租四千八。" },
+    { s: 66.70, e: 70.80, who: "B", text: "房东阿姨听说我们做播客，问能不能剪婚礼视频。" },
+    { s: 71.30, e: 74.00, who: "A", text: "最后用两顿饭，换了一个旧衣柜。" },
+    { s: 74.50, e: 76.70, who: "B", text: "噗——这个爆音别剪，留着当证据。" },
+    { s: 77.00, e: 77.70, who: "A", text: "麦克风也在笑。" },
+    { s: 78.70, e: 82.50, who: "B", text: "记得先关充电器，再关窗，最后才关掉自我怀疑。" },
+    { s: 83.00, e: 87.00, who: "A", text: "本期就到这里。声波暗房，下次见。" }
+  ];
+
+  const SECTIONS = [
+    { t: 0, code: "00", label: "COLD OPEN", zh: "房间先安静下来" },
+    { t: 12.4, code: "01", label: "CHAPTER I", zh: "把衣柜改成录音棚" },
+    { t: 38.6, code: "02", label: "CHAPTER II", zh: "电流声与呼吸" },
+    { t: 61.3, code: "03", label: "CHAPTER III", zh: "四千八的房租" },
+    { t: 78.0, code: "04", label: "FINALE", zh: "关掉自我怀疑" }
+  ];
+  const CUES = SECTIONS.slice(1).map(s => s.t);
+  const POPS = [
+    { t: 37.15, gain: 0.82, pan: -0.08 },
+    { t: 74.18, gain: 1, pan: 0.18 }
+  ];
+
+  const INITIAL_MARKERS = [
+    { id: "m1", time: 12.4, type: "chapter", note: "第一章：把衣柜改成录音棚" },
+    { id: "m2", time: 28.9, type: "gold", note: "“剪辑不是删掉停顿，是决定谁在呼吸。”" },
+    { id: "m3", time: 36.6, type: "flub", note: "B 把“非线性”说成了“非线形”，后面还碰了一下麦克风" },
+    { id: "m4", time: 49.8, type: "noise", note: "B 轨句尾有 50Hz 电流底噪，抬升约 3.2 dB" },
+    { id: "m5", time: 78.0, type: "chapter", note: "最终章：先关充电器，再关掉自我怀疑" }
+  ];
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pad2 = n => String(n).padStart(2, "0");
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  function fmtTime(seconds) {
+    const tenths = Math.round(clamp(Number(seconds) || 0, 0, DURATION) * 10);
+    const m = Math.floor(tenths / 600);
+    const rem = tenths - m * 600;
+    return `${pad2(m)}:${pad2(Math.floor(rem / 10))}.${rem % 10}`;
+  }
+  function fmtShort(seconds) {
+    const total = Math.floor(clamp(Number(seconds) || 0, 0, DURATION));
+    return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+  }
+  function axisLabel(t, step) {
+    return step < 1 ? fmtTime(t) : fmtShort(t);
+  }
+  function formatDb(value) {
+    if (!Number.isFinite(value) || value <= -49) return "−∞";
+    return `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(1)}`;
+  }
+  function oneLine(value) {
+    return String(value || "").replace(/\s+/g, " ").trim();
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+  function mulberry32(a) {
+    return function() {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function buildSpeechPlan() {
+    return SCRIPT.map((segment, segmentIndex) => {
+      const rng = mulberry32(0x9e37 + segmentIndex * 131);
+      const units = [];
+      let totalWeight = 0;
+      Array.from(segment.text).forEach(ch => {
+        let silent = false;
+        let weight = 1;
+        if (/\s/.test(ch)) { silent = true; weight = 0.22; }
+        else if ("，、；：".includes(ch)) { silent = true; weight = 0.58; }
+        else if ("。！？".includes(ch)) { silent = true; weight = 1.0; }
+        else if ("—“”‘’…《》（）".includes(ch)) { silent = true; weight = 0.18; }
+        else { weight = 0.9 + rng() * 0.32; }
+        totalWeight += weight;
+        units.push({ ch, weight, silent });
+      });
+
+      const speechStart = segment.s + 0.12;
+      const speechSpan = Math.max(0.18, segment.e - segment.s - 0.27);
+      let cursor = 0;
+      const events = [];
+
+      units.forEach((unit, unitIndex) => {
+        const slot = totalWeight > 0 ? (unit.weight / totalWeight) * speechSpan : 0;
+        if (!unit.silent && slot > 0) {
+          const voiceStart = speechStart + cursor + slot * 0.05;
+          const voiceDur = Math.max(0.035, slot * (0.64 + rng() * 0.2));
+          const progress = cursor / speechSpan;
+          const phraseArc = Math.sin(Math.PI * clamp(progress, 0, 1));
+          const base = VOICES[segment.who].f0 * (0.9 + 0.17 * phraseArc) * (1 + (rng() - 0.5) * 0.07);
+          const vowel = VOWELS[(unit.ch.charCodeAt(0) + unitIndex * 3 + segmentIndex) % VOWELS.length];
+          const clippedStart = Math.min(voiceStart, segment.e - 0.045);
+          const clippedDur = Math.max(0.03, Math.min(voiceDur, segment.e - clippedStart - 0.02));
+          events.push({
+            start: Math.max(segment.s, clippedStart),
+            dur: clippedDur,
+            amp: 0.62 + rng() * 0.38,
+            f0Start: base * (1 + (rng() - 0.5) * 0.04),
+            f0End: base * (1 + (rng() - 0.5) * 0.05),
+            vowel,
+            consonant: rng() < 0.31 || "嘶是声四".includes(unit.ch),
+            consonantGain: 0.5 + rng() * 0.5
+          });
+        }
+        cursor += slot;
+      });
+
+      return { ...segment, events };
+    });
+  }
+
+  function buildPreviewPeaks(speech) {
+    const count = Math.ceil(DURATION * PPS) + 1;
+    const left = new Float32Array(count);
+    const right = new Float32Array(count);
+    const rng = mulberry32(0xBEEF42);
+    for (let i = 0; i < count; i++) {
+      left[i] = 0.0035 + rng() * 0.004;
+      right[i] = 0.0035 + rng() * 0.004;
+    }
+
+    speech.forEach(segment => {
+      const profile = VOICES[segment.who];
+      const angle = (profile.pan + 1) * Math.PI / 4;
+      const gl = Math.cos(angle);
+      const gr = Math.sin(angle);
+      segment.events.forEach(ev => {
+        const start = Math.max(0, Math.floor(ev.start * PPS));
+        const end = Math.min(count, Math.ceil((ev.start + ev.dur) * PPS));
+        for (let i = start; i < end; i++) {
+          const local = i / PPS - ev.start;
+          if (local < 0 || local > ev.dur) continue;
+          const attack = Math.min(1, local / 0.022);
+          const release = Math.max(0, Math.min(1, (ev.dur - local) / 0.05));
+          const env = Math.pow(attack, 1.2) * Math.pow(release, 0.72);
+          const shimmer = 0.74 + 0.26 * Math.sin(i * 1.71 + ev.start * 11.7);
+          const value = Math.min(0.97, env * ev.amp * 0.55 * shimmer);
+          left[i] = Math.max(left[i], value * gl * 1.12);
+          right[i] = Math.max(right[i], value * gr * 1.12);
+        }
+      });
+    });
+
+    CUES.forEach((cue, cueIndex) => {
+      const start = Math.floor(cue * PPS);
+      const countCue = Math.floor(1.2 * PPS);
+      for (let n = 0; n < countCue && start + n < count; n++) {
+        const t = n / PPS;
+        const value = 0.115 * Math.exp(-t * 3.4) * Math.abs(Math.sin(2 * Math.PI * (3.6 + t * 3) * t));
+        left[start + n] = Math.max(left[start + n], value);
+        right[start + n] = Math.max(right[start + n], value * (cueIndex % 2 ? 0.82 : 1));
+      }
+    });
+
+    POPS.forEach(pop => {
+      const start = Math.floor(pop.t * PPS);
+      const countPop = Math.floor(0.25 * PPS);
+      for (let n = 0; n < countPop && start + n < count; n++) {
+        const t = n / PPS;
+        const value = Math.min(0.97, 0.72 * Math.exp(-t * 25));
+        left[start + n] = Math.max(left[start + n], value * (pop.pan < 0 ? 1 : 0.78));
+        right[start + n] = Math.max(right[start + n], value * (pop.pan > 0 ? 1 : 0.78));
+      }
+    });
+
+    return { left, right };
+  }
+
+  function computePeaksFromBuffer(buffer) {
+    const count = Math.ceil(DURATION * PPS) + 1;
+    const left = new Float32Array(count);
+    const right = new Float32Array(count);
+    const l = buffer.getChannelData(0);
+    const r = buffer.getChannelData(1);
+    const sr = buffer.sampleRate;
+    const length = buffer.length;
+
+    for (let i = 0; i < count; i++) {
+      let from = Math.floor((i / PPS) * sr);
+      let to = Math.ceil(((i + 1) / PPS) * sr);
+      from = clamp(from, 0, Math.max(0, length - 1));
+      to = clamp(Math.max(from + 1, to), 0, length);
+      let maxL = 0;
+      let maxR = 0;
+      for (let n = from; n < to; n++) {
+        const al = Math.abs(l[n]);
+        const ar = Math.abs(r[n]);
+        if (al > maxL) maxL = al;
+        if (ar > maxR) maxR = ar;
+      }
+      left[i] = maxL;
+      right[i] = maxR;
+    }
+    return { left, right };
+  }
+
+  function makeResonator(freq, bandwidth, fs) {
+    const r = Math.exp(-Math.PI * bandwidth / fs);
+    return {
+      gain: 1 - r,
+      a1: 2 * r * Math.cos(2 * Math.PI * freq / fs),
+      a2: -r * r,
+      y1: 0,
+      y2: 0
+    };
+  }
+  function resonance(res, x) {
+    const y = res.gain * x + res.a1 * res.y1 + res.a2 * res.y2;
+    res.y2 = res.y1;
+    res.y1 = y;
+    return y;
+  }
+
+  function renderVoiceSegment(L, R, segment, fs, rng) {
+    const profile = VOICES[segment.who];
+    const angle = (profile.pan + 1) * Math.PI / 4;
+    const gl = Math.cos(angle);
+    const gr = Math.sin(angle);
+    const frameCount = L.length;
+
+    segment.events.forEach(ev => {
+      const begin = Math.max(0, Math.floor(ev.start * fs));
+      const end = Math.min(frameCount, Math.ceil((ev.start + ev.dur) * fs));
+      if (end <= begin) return;
+      const scale = profile.formantScale;
+      const f1 = makeResonator(ev.vowel[0] * scale, 90, fs);
+      const f2 = makeResonator(ev.vowel[1] * scale, 120, fs);
+      const f3 = makeResonator(ev.vowel[2] * scale, 170, fs);
+      let phase = 0.17;
+      let previousNoise = 0;
+
+      for (let i = begin; i < end; i++) {
+        const local = (i - begin) / fs;
+        const progress = local / ev.dur;
+        const attack = Math.min(1, local / 0.018);
+        const release = Math.max(0, Math.min(1, (ev.dur - local) / Math.min(0.065, ev.dur * 0.45)));
+        const env = Math.pow(attack, 1.6) * Math.pow(release, 0.75);
+        const f0 = ev.f0Start + (ev.f0End - ev.f0Start) * progress;
+        phase += f0 / fs;
+        phase -= Math.floor(phase);
+
+        const theta = phase * Math.PI * 2;
+        const glottal =
+          Math.sin(theta) +
+          0.44 * Math.sin(theta * 2 + 0.3) +
+          0.18 * Math.sin(theta * 3 + 0.8) +
+          0.06 * Math.sin(theta * 4 + 1.1);
+
+        const y1 = resonance(f1, glottal);
+        const y2 = resonance(f2, glottal);
+        const y3 = resonance(f3, glottal);
+        let value = (y1 * 0.95 + y2 * 0.56 + y3 * 0.24) * 0.28 + glottal * 0.014;
+
+        if (ev.consonant) {
+          const noise = rng() * 2 - 1;
+          const high = noise - previousNoise;
+          previousNoise = noise;
+          const ce = Math.max(0, 1 - local / 0.045);
+          value += high * ce * ce * 0.085 * ev.consonantGain;
+        }
+
+        const tremolo = 1 + 0.035 * Math.sin(2 * Math.PI * 5.2 * local + ev.start);
+        const gain = env * ev.amp * profile.level * tremolo;
+        L[i] += value * gain * gl;
+        R[i] += value * gain * gr;
+      }
+    });
+  }
+
+  function addRoomTone(L, R, fs, rng) {
+    let lpL = 0;
+    let lpR = 0;
+    for (let i = 0; i < L.length; i++) {
+      const t = i / fs;
+      const wL = rng() * 2 - 1;
+      const wR = rng() * 2 - 1;
+      lpL += 0.022 * (wL - lpL);
+      lpR += 0.022 * (wR - lpR);
+      const humWindow = t > 49.2 && t < 51.2 ? Math.sin(((t - 49.2) / 2) * Math.PI) * 0.0035 : 0;
+      L[i] += lpL * 0.09 + Math.sin(2 * Math.PI * 50 * t) * humWindow;
+      R[i] += lpR * 0.09 + Math.sin(2 * Math.PI * 50 * t + 0.4) * humWindow * 0.8;
+    }
+  }
+
+  function addCueTone(L, R, t0, index, fs) {
+    const frequency = [392, 349.23, 440, 329.63][index % 4];
+    const pan = index % 2 ? 0.12 : -0.12;
+    const angle = (pan + 1) * Math.PI / 4;
+    const gl = Math.cos(angle);
+    const gr = Math.sin(angle);
+    const parts = [[0, 1, 1], [0.14, 1.5, 0.55]];
+
+    parts.forEach(([offset, ratio, levelFactor]) => {
+      const start = Math.floor((t0 + offset) * fs);
+      const count = Math.floor(1.25 * fs);
+      for (let n = 0; n < count; n++) {
+        const i = start + n;
+        if (i >= L.length) break;
+        const t = n / fs;
+        const attack = Math.min(1, t / 0.007);
+        const env = attack * Math.exp(-t * 3.0);
+        const phase = Math.PI * 2 * frequency * ratio * t;
+        const signal =
+          (Math.sin(phase) +
+          0.32 * Math.sin(phase * 2.001) +
+          0.1 * Math.sin(phase * 3.99)) * env * 0.042 * levelFactor;
+        L[i] += signal * gl;
+        R[i] += signal * gr;
+      }
+    });
+  }
+
+  function addPad(L, R, startTime, endTime, notes, gain, fs) {
+    const start = Math.max(0, Math.floor(startTime * fs));
+    const end = Math.min(L.length, Math.ceil(endTime * fs));
+    const duration = endTime - startTime;
+    for (let i = start; i < end; i++) {
+      const t = (i - start) / fs;
+      const inEnv = Math.min(1, t / 0.9);
+      const outEnv = Math.min(1, Math.max(0, (duration - t) / 1.3));
+      const fade = Math.pow(inEnv, 0.8) * Math.pow(outEnv, 1.2);
+      const slow = 0.84 + 0.16 * Math.sin(2 * Math.PI * 0.13 * t);
+      let signal = 0;
+      notes.forEach((f, k) => {
+        signal += Math.sin(2 * Math.PI * f * t + k * 0.7) * (1 / (k + 1.2));
+      });
+      signal *= gain * fade * slow;
+      L[i] += signal * 0.84;
+      R[i] += signal * 0.76;
+    }
+  }
+
+  function addTransient(L, R, t0, gain, pan, fs, rng) {
+    const start = Math.floor(t0 * fs);
+    const count = Math.floor(0.28 * fs);
+    const angle = (pan + 1) * Math.PI / 4;
+    const gl = Math.cos(angle);
+    const gr = Math.sin(angle);
+
+    for (let n = 0; n < count; n++) {
+      const i = start + n;
+      if (i >= L.length) break;
+      const t = n / fs;
+      const env = Math.exp(-t * 24);
+      const thump = Math.sin(2 * Math.PI * (64 + 22 * Math.exp(-t * 25)) * t) * Math.exp(-t * 12);
+      const click = (rng() * 2 - 1) * Math.exp(-t * 90);
+      const signal = (thump * 0.7 + click * 0.45) * env * gain * 0.48;
+      L[i] += signal * gl;
+      R[i] += signal * gr;
+    }
+  }
+
+  function normalizeMix(L, R, fs) {
+    let peak = 0;
+    for (let i = 0; i < L.length; i++) {
+      peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+    }
+    if (peak > 0) {
+      const gain = 0.82 / peak;
+      for (let i = 0; i < L.length; i++) {
+        L[i] *= gain;
+        R[i] *= gain;
+      }
+    }
+
+    const fadeIn = Math.floor(fs * 0.012);
+    const fadeOut = Math.floor(fs * 0.22);
+    for (let i = 0; i < fadeIn; i++) {
+      const g = i / fadeIn;
+      L[i] *= g;
+      R[i] *= g;
+    }
+    for (let i = 0; i < fadeOut; i++) {
+      const g = i / fadeOut;
+      const index = L.length - 1 - i;
+      L[index] *= g;
+      R[index] *= g;
+    }
+
+    let sum = 0;
+    let truePeak = 0;
+    for (let i = 0; i < L.length; i++) {
+      sum += L[i] * L[i] + R[i] * R[i];
+      truePeak = Math.max(truePeak, Math.abs(L[i]), Math.abs(R[i]));
+    }
+    const rms = Math.sqrt(sum / (L.length * 2));
+    return {
+      lufs: rms > 0 ? 20 * Math.log10(rms) - 0.691 : -70,
+      truePeak: truePeak > 0 ? 20 * Math.log10(truePeak) + 0.6 : -70
+    };
+  }
+
+  function generateAudioBuffer(ctx) {
+    const fs = SAMPLE_RATE;
+    const frames = Math.floor(DURATION * fs);
+    const buffer = ctx.createBuffer(2, frames, fs);
+    const L = buffer.getChannelData(0);
+    const R = buffer.getChannelData(1);
+    const rng = mulberry32(0x77AA11);
+
+    addRoomTone(L, R, fs, rng);
+    SPEECH.forEach(segment => renderVoiceSegment(L, R, segment, fs, rng));
+    CUES.forEach((cue, index) => addCueTone(L, R, cue, index, fs));
+    addPad(L, R, 0, 3.4, [110, 164.81, 220], 0.03, fs);
+    addPad(L, R, 86.25, 90, [98, 146.83, 196], 0.035, fs);
+    POPS.forEach(pop => addTransient(L, R, pop.t, pop.gain, pop.pan, fs, rng));
+
+    const summary = normalizeMix(L, R, fs);
+    return { buffer, summary };
+  }
+
+  const SPEECH = buildSpeechPlan();
+  const initialState = {
+    current: 0,
+    playing: false,
+    preparing: false,
+    scrubbing: false,
+    scrubResume: false,
+    rate: 1,
+    zoom: 1,
+    viewStart: 0,
+    viewDuration: DURATION,
+    inPoint: null,
+    outPoint: null,
+    markers: INITIAL_MARKERS.map(marker => ({ ...marker })),
+    activeFilter: "all",
+    selectedMarker: "m1",
+    hoverMarker: null,
+    hoverX: null,
+    needsDraw: true,
+    engine: "standby",
+    notesMode: "markdown",
+    notesTimestamp: null,
+    notesRaw: "",
+    notesFileName: "",
+    dpr: 1,
+    lastTimeText: "",
+    nowKey: "",
+    lastUiTick: 0,
+    markerSeq: INITIAL_MARKERS.length + 1,
+    lastTag: "gold",
+    lastFocused: null
+  };
+  const state = initialState;
+  let peaks = buildPreviewPeaks(SPEECH);
+
+  const audio = {
+    ctx: null,
+    buffer: null,
+    master: null,
+    compressor: null,
+    splitter: null,
+    merger: null,
+    analyserL: null,
+    analyserR: null,
+    source: null,
+    startCtx: 0,
+    startOffset: 0,
+    era: 0,
+    ready: false,
+    preparePromise: null,
+    timeL: null,
+    timeR: null,
+    summary: null
+  };
+
+  const meterState = {
+    l: -60, r: -60,
+    holdL: -60, holdR: -60,
+    holdLAt: 0, holdRAt: 0,
+    tp: -60, tpUntil: 0,
+    lufs: -60,
+    lastText: 0
+  };
+
+  const dom = {
+    app: $("#app"),
+    enginePill: $("#enginePill"),
+    engineText: $("#engineText"),
+    exportBtn: $("#exportBtn"),
+    meterLFill: $("#meterLFill"),
+    meterRFill: $("#meterRFill"),
+    meterLHold: $("#meterLHold"),
+    meterRHold: $("#meterRHold"),
+    lufsDisplay: $("#lufsDisplay"),
+    tpDisplay: $("#tpDisplay"),
+    specBadge: $("#specBadge"),
+    specText: $("#specText"),
+    zoomOut: $("#zoomOut"),
+    zoomRange: $("#zoomRange"),
+    zoomIn: $("#zoomIn"),
+    zoomValue: $("#zoomValue"),
+    fitZoom: $("#fitZoom"),
+    monitorStatus: $("#monitorStatus"),
+    cursorReadout: $("#cursorReadout"),
+    canvasWrap: $("#canvasWrap"),
+    waveform: $("#waveform"),
+    inReadout: $("#inReadout"),
+    outReadout: $("#outReadout"),
+    inValue: $("#inValue"),
+    outValue: $("#outValue"),
+    clearRange: $("#clearRange"),
+    rangeDuration: $("#rangeDuration"),
+    playBtn: $("#playBtn"),
+    backFive: $("#backFive"),
+    fwdFive: $("#fwdFive"),
+    prevCueBtn: $("#prevCueBtn"),
+    nextCueBtn: $("#nextCueBtn"),
+    curTime: $("#curTime"),
+    totalTime: $("#totalTime"),
+    rateOptions: $("#rateOptions"),
+    nowSpeaker: $("#nowSpeaker"),
+    nowRole: $("#nowRole"),
+    nowText: $("#nowText"),
+    nowTime: $("#nowTime"),
+    currentChapter: $("#currentChapter"),
+    nextCueDisplay: $("#nextCueDisplay"),
+    quickMarkCount: $("#quickMarkCount"),
+    markTotal: $("#markTotal"),
+    addMarker: $("#addMarker"),
+    filterRow: $("#filterRow"),
+    filteredCount: $("#filteredCount"),
+    markerList: $("#markerList"),
+    openNotes: $("#openNotes"),
+    notesModal: $("#notesModal"),
+    closeNotes: $("#closeNotes"),
+    copyNotes: $("#copyNotes"),
+    copyLabel: $("#copyLabel"),
+    downloadNotes: $("#downloadNotes"),
+    downloadLabel: $("#downloadLabel"),
+    tabMarkdown: $("#tabMarkdown"),
+    tabJson: $("#tabJson"),
+    notesFileName: $("#notesFileName"),
+    notesMarkCount: $("#notesMarkCount"),
+    notesModeLabel: $("#notesModeLabel"),
+    notesOutput: $("#notesOutput"),
+    asideChapters: $("#asideChapters"),
+    asideGold: $("#asideGold"),
+    asideFixes: $("#asideFixes"),
+    asideAllMarks: $("#asideAllMarks"),
+    toast: $("#toast")
+  };
+  const waveCtx = dom.waveform.getContext("2d");
+  let toastTimer = 0;
+
+  function showToast(message, variant = "default") {
+    window.clearTimeout(toastTimer);
+    dom.toast.textContent = message;
+    dom.toast.dataset.variant = variant;
+    dom.toast.classList.add("show");
+    toastTimer = window.setTimeout(() => dom.toast.classList.remove("show"), 2400);
+  }
+
+  function getPlayLimit() {
+    return state.outPoint !== null ? clamp(state.outPoint, 0.02, DURATION) : DURATION;
+  }
+
+  function getPlaybackPosition() {
+    if (!state.playing || !audio.ctx) return state.current;
+    return clamp(audio.startOffset + (audio.ctx.currentTime - audio.startCtx) * state.rate, 0, DURATION);
+  }
+
+  function setupAudioGraph(ctx) {
+    const master = ctx.createGain();
+    master.gain.value = 1;
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -1.2;
+    compressor.knee.value = 2;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.002;
+    compressor.release.value = 0.18;
+
+    const splitter = ctx.createChannelSplitter(2);
+    const merger = ctx.createChannelMerger(2);
+    const analyserL = ctx.createAnalyser();
+    const analyserR = ctx.createAnalyser();
+    analyserL.fftSize = 1024;
+    analyserR.fftSize = 1024;
+    analyserL.smoothingTimeConstant = 0.2;
+    analyserR.smoothingTimeConstant = 0.2;
+
+    const silentSink = ctx.createGain();
+    silentSink.gain.value = 0;
+
+    master.connect(compressor);
+    compressor.connect(splitter);
+    splitter.connect(merger, 0, 0);
+    splitter.connect(merger, 1, 1);
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+    merger.connect(ctx.destination);
+    analyserL.connect(silentSink);
+    analyserR.connect(silentSink);
+    silentSink.connect(ctx.destination);
+
+    audio.master = master;
+    audio.compressor = compressor;
+    audio.splitter = splitter;
+    audio.merger = merger;
+    audio.analyserL = analyserL;
+    audio.analyserR = analyserR;
+    audio.timeL = new Float32Array(analyserL.fftSize);
+    audio.timeR = new Float32Array(analyserR.fftSize);
+  }
+
+  function stopSourceOnly() {
+    if (!audio.source) return;
+    audio.era++;
+    const source = audio.source;
+    audio.source = null;
+    source.onended = null;
+    try { source.stop(0); } catch (error) {}
+    try { source.disconnect(); } catch (error) {}
+  }
+
+  function setEngineState(kind) {
+    state.engine = kind;
+    const messages = {
+      standby: ["ENGINE STANDBY", "READY TO AUDITION"],
+      warming: ["SYNTHESIZING TAKE", "SYNTHESIZING THE ROOM…"],
+      playing: ["MONITOR LIVE", "LIVE MONITOR · PRESS K TO HOLD"],
+      paused: ["PLAYHEAD HELD", "PLAYHEAD HELD · SPACE TO RESUME"],
+      scrub: ["SCRUB MODE", "SCRUBBING · RELEASE TO RESUME"]
+    };
+    const entry = messages[kind] || messages.standby;
+    dom.engineText.textContent = entry[0];
+    dom.monitorStatus.textContent = entry[1];
+    dom.enginePill.dataset.state = kind;
+    document.body.classList.toggle("is-playing", kind === "playing");
+    updatePlayButton();
+    updateSpecBadge();
+  }
+
+  function updateSpecBadge() {
+    let label = "STANDBY";
+    let tone = "idle";
+    if (state.preparing) {
+      label = "WARMING";
+      tone = "warn";
+    } else if (audio.ready) {
+      if (state.playing && audio.summary) {
+        if (audio.summary.lufs > -12.5) { label = "HOT"; tone = "hot"; }
+        else if (audio.summary.lufs < -22) { label = "LOW"; tone = "warn"; }
+        else { label = "IN SPEC"; tone = "ok"; }
+      } else {
+        label = "CALIBRATED";
+        tone = "ok";
+      }
+    }
+    dom.specText.textContent = label;
+    dom.specBadge.dataset.state = tone;
+  }
+
+  function updatePlayButton() {
+    dom.playBtn.classList.toggle("is-playing", state.playing);
+    dom.playBtn.classList.toggle("is-loading", state.preparing);
+    dom.playBtn.setAttribute("aria-busy", String(state.preparing));
+    dom.playBtn.setAttribute(
+      "aria-label",
+      state.preparing ? "正在合成演示音轨" : state.playing ? "暂停播放" : "播放演示音轨"
+    );
+  }
+
+  function prepareAudio() {
+    if (audio.ready) {
+      if (audio.ctx && audio.ctx.state === "suspended") {
+        return audio.ctx.resume().then(() => true).catch(() => true);
+      }
+      return Promise.resolve(true);
+    }
+    if (audio.preparePromise) return audio.preparePromise;
+
+    state.preparing = true;
+    setEngineState("warming");
+
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) {
+      state.preparing = false;
+      setEngineState("standby");
+      showToast("当前浏览器不支持 Web Audio。", "error");
+      return Promise.resolve(false);
+    }
+
+    let ctx;
+    try {
+      ctx = new AudioCtor();
+      audio.ctx = ctx;
+      try { ctx.resume().catch(() => {}); } catch (error) {}
+    } catch (error) {
+      state.preparing = false;
+      audio.ctx = null;
+      setEngineState("standby");
+      showToast("无法启动音频引擎。", "error");
+      return Promise.resolve(false);
+    }
+
+    audio.preparePromise = (async () => {
+      try {
+        await new Promise(resolve => setTimeout(resolve, 38));
+        const result = generateAudioBuffer(ctx);
+        audio.buffer = result.buffer;
+        audio.summary = result.summary;
+        peaks = computePeaksFromBuffer(result.buffer);
+        setupAudioGraph(ctx);
+        audio.ready = true;
+        state.preparing = false;
+        state.needsDraw = true;
+        setEngineState("paused");
+        return true;
+      } catch (error) {
+        state.preparing = false;
+        audio.ready = false;
+        audio.preparePromise = null;
+        try { ctx.close(); } catch (closeError) {}
+        audio.ctx = null;
+        setEngineState("standby");
+        showToast("音频合成失败，请刷新后重试。", "error");
+        return false;
+      }
+    })();
+
+    return audio.preparePromise;
+  }
+
+  function chooseStartPosition() {
+    let position = state.current;
+    const limit = getPlayLimit();
+    if (state.inPoint !== null && position < state.inPoint - 0.02) position = state.inPoint;
+    if (position >= limit - 0.015) {
+      position = state.inPoint !== null ? state.inPoint : 0;
+    }
+    return clamp(position, 0, DURATION - 0.02);
+  }
+
+  function startAt(offset) {
+    if (!audio.ready || !audio.ctx || !audio.buffer) return false;
+    stopSourceOnly();
+
+    const ctx = audio.ctx;
+    const limit = getPlayLimit();
+    let position = clamp(offset, 0, DURATION);
+    if (position >= limit - 0.01) {
+      position = state.inPoint !== null ? state.inPoint : 0;
+    }
+    if (position >= DURATION - 0.015) position = 0;
+
+    const source = ctx.createBufferSource();
+    source.buffer = audio.buffer;
+    source.playbackRate.value = state.rate;
+    source.connect(audio.master);
+
+    const era = ++audio.era;
+    source.onended = () => {
+      if (era !== audio.era) return;
+      audio.source = null;
+      if (!state.playing) return;
+      state.playing = false;
+      state.current = DURATION;
+      setEngineState("paused");
+      updateClockUI(state.current);
+      updateNowPanel(state.current);
+      state.needsDraw = true;
+    };
+
+    audio.source = source;
+    audio.startCtx = ctx.currentTime;
+    audio.startOffset = position;
+    state.current = position;
+    state.playing = true;
+
+    if (ctx.state === "suspended") {
+      try { ctx.resume().catch(() => {}); } catch (error) {}
+    }
+
+    try {
+      source.start(0, position);
+    } catch (error) {
+      state.playing = false;
+      audio.source = null;
+      setEngineState("paused");
+      showToast("播放启动失败。", "error");
+      return false;
+    }
+
+    setEngineState("playing");
+    updateClockUI(position);
+    updateNowPanel(position);
+    ensurePlayheadVisible(position);
+    state.needsDraw = true;
+    return true;
+  }
+
+  function pausePlayback() {
+    if (!state.playing) return;
+    state.current = getPlaybackPosition();
+    stopSourceOnly();
+    state.playing = false;
+    setEngineState("paused");
+    updateClockUI(state.current);
+    updateNowPanel(state.current);
+    state.needsDraw = true;
+  }
+
+  async function togglePlayback() {
+    if (state.preparing) return;
+    if (state.playing) {
+      pausePlayback();
+      return;
+    }
+    const ready = await prepareAudio();
+    if (!ready) return;
+    if (audio.ctx && audio.ctx.state === "suspended") {
+      try { await audio.ctx.resume(); } catch (error) {}
+    }
+    startAt(chooseStartPosition());
+  }
+
+  function seekTo(time, options = {}) {
+    const wasPlaying = state.playing;
+    if (wasPlaying) stopSourceOnly();
+    state.playing = false;
+    state.current = clamp(time, 0, DURATION);
+
+    if (options.center) centerViewOn(state.current);
+    else ensurePlayheadVisible(state.current);
+
+    updateClockUI(state.current);
+    updateNowPanel(state.current);
+    updatePlayButton();
+    state.needsDraw = true;
+
+    if (wasPlaying) {
+      const limit = getPlayLimit();
+      if (options.resume !== false && audio.ready && state.current < limit - 0.015) {
+        startAt(state.current);
+      } else {
+        setEngineState("paused");
+      }
+    }
+  }
+
+  function seekBy(delta) {
+    const base = state.playing ? getPlaybackPosition() : state.current;
+    seekTo(base + delta);
+  }
+
+  function jumpCue(direction) {
+    const current = state.playing ? getPlaybackPosition() : state.current;
+    let destination = direction > 0 ? DURATION : 0;
+    if (direction > 0) {
+      for (const cue of CUES) {
+        if (cue > current + 0.04) { destination = cue; break; }
+      }
+    } else {
+      for (const cue of CUES) {
+        if (cue < current - 0.04) destination = cue;
+        else break;
+      }
+    }
+    seekTo(destination, { center: true });
+  }
+
+  function setRate(rate) {
+    const numeric = Number(rate);
+    if (!Number.isFinite(numeric)) return;
+    const wasPlaying = state.playing;
+    const position = wasPlaying ? getPlaybackPosition() : state.current;
+    if (wasPlaying) stopSourceOnly();
+    state.playing = false;
+    state.rate = numeric;
+    updateRateUI();
+    updatePlayButton();
+    if (wasPlaying && audio.ready && position < getPlayLimit() - 0.015) {
+      startAt(position);
+    } else if (wasPlaying) {
+      state.current = Math.min(position, getPlayLimit());
+      setEngineState("paused");
+      updateClockUI(state.current);
+      updateNowPanel(state.current);
+    }
+  }
+
+  function updateRateUI() {
+    $$(".rate-option", dom.rateOptions).forEach(button => {
+      const active = Math.abs(Number(button.dataset.rate) - state.rate) < 0.001;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function setInPoint() {
+    const value = Math.round(clamp(state.current, 0, DURATION - 0.1) * 10) / 10;
+    let cleared = false;
+    state.inPoint = value;
+    if (state.outPoint !== null && state.outPoint <= value + 0.05) {
+      state.outPoint = null;
+      cleared = true;
+    }
+    updateRangeUI();
+    state.needsDraw = true;
+    showToast(`IN ${fmtTime(value)}${cleared ? " · 原 OUT 已清除" : ""}`);
+  }
+
+  function setOutPoint() {
+    const value = Math.round(clamp(state.current, 0.1, DURATION) * 10) / 10;
+    let cleared = false;
+    state.outPoint = value;
+    if (state.inPoint !== null && state.outPoint <= state.inPoint + 0.05) {
+      state.inPoint = null;
+      cleared = true;
+    }
+    updateRangeUI();
+    state.needsDraw = true;
+    showToast(`OUT ${fmtTime(value)}${cleared ? " · 原 IN 已清除" : ""}`);
+  }
+
+  function clearRange() {
+    state.inPoint = null;
+    state.outPoint = null;
+    updateRangeUI();
+    state.needsDraw = true;
+    showToast("裁切区间已清除 · FULL TAKE");
+  }
+
+  function updateRangeUI() {
+    dom.inValue.textContent = state.inPoint !== null ? fmtTime(state.inPoint) : "—";
+    dom.outValue.textContent = state.outPoint !== null ? fmtTime(state.outPoint) : "—";
+    dom.inReadout.classList.toggle("is-set", state.inPoint !== null);
+    dom.outReadout.classList.toggle("is-set", state.outPoint !== null);
+    dom.clearRange.disabled = state.inPoint === null && state.outPoint === null;
+
+    if (state.inPoint !== null && state.outPoint !== null) {
+      dom.rangeDuration.textContent = `${(state.outPoint - state.inPoint).toFixed(1)} SEC RANGE`;
+    } else if (state.inPoint !== null) {
+      dom.rangeDuration.textContent = "IN → END";
+    } else if (state.outPoint !== null) {
+      dom.rangeDuration.textContent = "HEAD → OUT";
+    } else {
+      dom.rangeDuration.textContent = "FULL TAKE / 01:30";
+    }
+  }
+
+  function sectionAt(time) {
+    let current = SECTIONS[0];
+    for (const section of SECTIONS) {
+      if (time + 0.0001 >= section.t) current = section;
+      else break;
+    }
+    return current;
+  }
+
+  function updateClockUI(time) {
+    const text = fmtTime(time);
+    if (text !== state.lastTimeText) {
+      dom.curTime.textContent = text;
+      state.lastTimeText = text;
+    }
+    dom.nowTime.textContent = text;
+    dom.waveform.setAttribute("aria-valuenow", String(Number(time.toFixed(1))));
+    dom.waveform.setAttribute("aria-valuetext", text);
+    if (state.hoverX === null) dom.cursorReadout.textContent = text;
+  }
+
+  function updateNowPanel(time) {
+    const section = sectionAt(time);
+    if (dom.currentChapter.textContent !== `${section.code} · ${section.zh}`) {
+      dom.currentChapter.textContent = `${section.code} · ${section.zh}`;
+    }
+
+    let nextCue = null;
+    for (const cue of CUES) {
+      if (cue > time + 0.03) { nextCue = cue; break; }
+    }
+    const nextCueText = nextCue === null ? "TAKE END" : fmtTime(nextCue);
+    if (dom.nextCueDisplay.textContent !== nextCueText) {
+      dom.nextCueDisplay.textContent = nextCueText;
+    }
+
+    const activeIndex = SPEECH.findIndex(segment => time >= segment.s && time < segment.e);
+    let nextIndex = SPEECH.findIndex(segment => segment.s > time);
+    let key;
+    let text;
+    let role;
+    let speaker;
+    let speakerClass;
+
+    if (activeIndex >= 0) {
+      const segment = SPEECH[activeIndex];
+      const profile = VOICES[segment.who];
+      key = `voice:${activeIndex}`;
+      text = segment.text;
+      role = `${profile.role} / ${profile.name}`;
+      speaker = segment.who;
+      speakerClass = segment.who === "A" ? "speaker-a" : "speaker-b";
+    } else if (time < SPEECH[0].s) {
+      key = "cold-open";
+      text = "把台灯调暗。让房间先安静下来。";
+      role = "COLD OPEN / ROOM TONE";
+      speaker = "—";
+      speakerClass = "speaker-room";
+    } else if (nextIndex >= 0) {
+      const next = SPEECH[nextIndex];
+      key = `room:${nextIndex}`;
+      text = `房间底噪。${VOICES[next.who].name} 将在 ${fmtTime(next.s)} 接入。`;
+      role = "ROOM TONE / 留白";
+      speaker = "—";
+      speakerClass = "speaker-room";
+    } else {
+      key = "tail";
+      text = "尾音渐远。房间重新安静下来。";
+      role = "TAIL / ROOM TONE";
+      speaker = "—";
+      speakerClass = "speaker-room";
+    }
+
+    if (key !== state.nowKey) {
+      state.nowKey = key;
+      dom.nowText.textContent = text;
+      dom.nowRole.textContent = role;
+      dom.nowSpeaker.textContent = speaker;
+      dom.nowSpeaker.className = `speaker-chip ${speakerClass}`;
+    }
+  }
+
+  function sortedMarkers() {
+    return [...state.markers].sort((a, b) =>
+      a.time - b.time || String(a.id).localeCompare(String(b.id))
+    );
+  }
+
+  function filteredMarkers() {
+    return sortedMarkers().filter(marker =>
+      state.activeFilter === "all" || marker.type === state.activeFilter
+    );
+  }
+
+  function autoGrow(textarea) {
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.max(20, textarea.scrollHeight)}px`;
+  }
+
+  function renderMarkers() {
+    const visible = filteredMarkers();
+    const previousScroll = dom.markerList.scrollTop;
+    if (!visible.length) {
+      dom.markerList.innerHTML = `
+        <div class="marks-empty">
+          <span>NO MARKS IN THIS LANE</span>
+          换一个分类，或按 <b>M</b> 在当前播放头打一个新点。
+        </div>`;
+    } else {
+      dom.markerList.innerHTML = visible.map((marker, index) => {
+        const tag = TAGS[marker.type];
+        const selected = marker.id === state.selectedMarker;
+        return `
+          <article class="mark-item${selected ? " is-selected" : ""}" data-id="${marker.id}" style="--tag-color:${tag.color}">
+            <div class="mark-line">
+              <span class="mark-index">${pad2(index + 1)}</span>
+              <button class="mark-time" data-jump type="button" title="跳转到 ${fmtTime(marker.time)}">${fmtTime(marker.time)}</button>
+              <span class="tag-picker">
+                <i class="tag-pip"></i>
+                <select data-tag aria-label="标记分类">
+                  ${TAG_ORDER.map(key => `<option value="${key}"${key === marker.type ? " selected" : ""}>${TAGS[key].label}</option>`).join("")}
+                </select>
+              </span>
+              <button class="mark-delete" data-delete type="button" aria-label="删除标记" title="删除标记">×</button>
+            </div>
+            <textarea class="mark-note" data-note rows="1" spellcheck="false"
+              aria-label="标记备注" placeholder="写下一句剪辑决定…">${escapeHtml(marker.note)}</textarea>
+          </article>`;
+      }).join("");
+    }
+
+    dom.markerList.scrollTop = previousScroll;
+    requestAnimationFrame(() => {
+      $$(".mark-note", dom.markerList).forEach(autoGrow);
+    });
+  }
+
+  function updateMarkerCounts() {
+    const total = state.markers.length;
+    const counts = { all: total, chapter: 0, gold: 0, flub: 0, noise: 0 };
+    state.markers.forEach(marker => { if (counts[marker.type] !== undefined) counts[marker.type]++; });
+
+    dom.markTotal.textContent = pad2(total);
+    dom.quickMarkCount.textContent = pad2(total);
+    dom.filteredCount.textContent = `${pad2(filteredMarkers().length)} / ${pad2(total)}`;
+    $$(".filter-button", dom.filterRow).forEach(button => {
+      const count = button.querySelector("[data-count]");
+      if (count) count.textContent = String(counts[button.dataset.filter] || 0);
+    });
+  }
+
+  function updateFilterButtons() {
+    $$(".filter-button", dom.filterRow).forEach(button => {
+      const active = button.dataset.filter === state.activeFilter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function updateSelectedRows() {
+    $$(".mark-item", dom.markerList).forEach(row => {
+      row.classList.toggle("is-selected", row.dataset.id === state.selectedMarker);
+    });
+  }
+
+  function jumpToMarker(id) {
+    const marker = state.markers.find(item => item.id === id);
+    if (!marker) return;
+    state.selectedMarker = id;
+    updateSelectedRows();
+    seekTo(marker.time, { center: true });
+    state.needsDraw = true;
+  }
+
+  function addMarkerAtPlayhead() {
+    const time = Math.round(state.current * 10) / 10;
+    let type = state.activeFilter !== "all" ? state.activeFilter : state.lastTag;
+    if (!TAGS[type]) type = "gold";
+    const marker = {
+      id: `m${state.markerSeq++}`,
+      time,
+      type,
+      note: "未命名审听标记 — 写下你的剪辑决定。"
+    };
+    state.markers.push(marker);
+    state.selectedMarker = marker.id;
+    state.lastTag = type;
+    if (state.activeFilter !== "all" && state.activeFilter !== type) {
+      state.activeFilter = "all";
+      updateFilterButtons();
+    }
+    updateMarkerCounts();
+    renderMarkers();
+    state.needsDraw = true;
+
+    window.setTimeout(() => {
+      const row = dom.markerList.querySelector(`[data-id="${marker.id}"]`);
+      if (!row) return;
+      row.scrollIntoView({ block: "nearest" });
+      const textarea = row.querySelector(".mark-note");
+      if (textarea) {
+        autoGrow(textarea);
+        textarea.focus();
+        textarea.select();
+      }
+    }, 35);
+
+    showToast(`已打点 · ${fmtTime(time)} / ${TAGS[type].label}`);
+  }
+
+  function removeMarker(id) {
+    const marker = state.markers.find(item => item.id === id);
+    if (!marker) return;
+    state.markers = state.markers.filter(item => item.id !== id);
+    if (state.selectedMarker === id) state.selectedMarker = null;
+    if (state.hoverMarker === id) state.hoverMarker = null;
+    updateMarkerCounts();
+    renderMarkers();
+    state.needsDraw = true;
+    showToast(`标记已移除 · ${fmtTime(marker.time)}`);
+  }
+
+  function tickStep(viewDuration) {
+    if (viewDuration >= 80) return 10;
+    if (viewDuration >= 45) return 5;
+    if (viewDuration >= 20) return 2;
+    if (viewDuration >= 10) return 1;
+    if (viewDuration >= 5) return 0.5;
+    return 0.25;
+  }
+
+  function peakRange(data, startTime, endTime) {
+    if (!data || !data.length) return 0;
+    let start = Math.floor(clamp(startTime, 0, DURATION) * PPS);
+    let end = Math.ceil(clamp(endTime, 0, DURATION) * PPS);
+    start = clamp(start, 0, data.length - 1);
+    end = clamp(Math.max(start + 1, end), 1, data.length);
+    let peak = 0;
+    for (let i = start; i < end; i++) {
+      if (data[i] > peak) peak = data[i];
+    }
+    return peak;
+  }
+
+  function prepareCanvas() {
+    const rect = dom.canvasWrap.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (dom.waveform.width !== pixelWidth || dom.waveform.height !== pixelHeight) {
+      dom.waveform.width = pixelWidth;
+      dom.waveform.height = pixelHeight;
+    }
+    state.dpr = dpr;
+    return { width, height, dpr };
+  }
+
+  function drawWaveform() {
+    const { width: canvasWidth, height: canvasHeight, dpr } = prepareCanvas();
+    const c = waveCtx;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const background = c.createLinearGradient(0, 0, 0, canvasHeight);
+    background.addColorStop(0, "#191a15");
+    background.addColorStop(0.55, "#141510");
+    background.addColorStop(1, "#0f100d");
+    c.fillStyle = background;
+    c.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    const left = GUTTER;
+    const right = Math.max(left + 10, canvasWidth - RIGHT_PAD);
+    const plotWidth = right - left;
+    const bottom = canvasHeight - BOTTOM_PAD;
+    const waveTop = WAVE_TOP;
+    const laneGap = 8;
+    const laneHeight = Math.max(20, (bottom - waveTop - laneGap) / 2);
+    const centerL = waveTop + laneHeight / 2;
+    const centerR = waveTop + laneHeight + laneGap + laneHeight / 2;
+    const viewStart = state.viewStart;
+    const viewDuration = state.viewDuration;
+    const xFor = time => left + ((time - viewStart) / viewDuration) * plotWidth;
+    const timeFor = x => viewStart + ((x - left) / plotWidth) * viewDuration;
+
+    c.fillStyle = "rgba(9,10,7,.28)";
+    c.fillRect(0, 0, canvasWidth, RULER_H);
+    c.fillStyle = "rgba(255,255,255,.012)";
+    c.fillRect(left, RULER_H, plotWidth, WAVE_TOP - RULER_H - 1);
+
+    const step = tickStep(viewDuration);
+    const firstTick = Math.ceil(viewStart / step) * step;
+    const finalTick = Math.min(DURATION, viewStart + viewDuration);
+    c.textBaseline = "middle";
+    c.font = '8.5px "SFMono-Regular", Menlo, monospace';
+
+    for (let t = firstTick; t <= finalTick + 0.0001; t += step) {
+      const x = xFor(t);
+      if (x < left - 1 || x > right + 1) continue;
+
+      c.strokeStyle = "rgba(231,223,207,.045)";
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(x, RULER_H);
+      c.lineTo(x, bottom);
+      c.stroke();
+
+      c.fillStyle = "rgba(231,223,207,.34)";
+      c.textAlign = x > canvasWidth - 43 ? "right" : "left";
+      c.fillText(axisLabel(t, step), x + (x > canvasWidth - 43 ? -4 : 4), 12);
+
+      c.strokeStyle = "rgba(231,223,207,.22)";
+      c.beginPath();
+      c.moveTo(x, RULER_H - 4);
+      c.lineTo(x, RULER_H);
+      c.stroke();
+
+      for (let k = 1; k < 5; k++) {
+        const minor = t + (step * k) / 5;
+        if (minor > DURATION) break;
+        const mx = xFor(minor);
+        if (mx < left || mx > right) continue;
+        c.strokeStyle = "rgba(231,223,207,.09)";
+        c.beginPath();
+        c.moveTo(mx, RULER_H - 2);
+        c.lineTo(mx, RULER_H);
+        c.stroke();
+      }
+    }
+
+    c.strokeStyle = "rgba(231,223,207,.075)";
+    c.beginPath();
+    c.moveTo(0, RULER_H + 0.5);
+    c.lineTo(canvasWidth, RULER_H + 0.5);
+    c.stroke();
+    c.strokeStyle = "rgba(231,223,207,.045)";
+    c.beginPath();
+    c.moveTo(left, WAVE_TOP - 0.5);
+    c.lineTo(right, WAVE_TOP - 0.5);
+    c.stroke();
+
+    c.font = '7px "SFMono-Regular", Menlo, monospace';
+    c.textAlign = "center";
+    c.fillStyle = "rgba(160,156,143,.45)";
+    c.fillText("L", left / 2, centerL);
+    c.fillText("R", left / 2, centerR);
+
+    c.strokeStyle = "rgba(231,223,207,.075)";
+    c.beginPath();
+    c.moveTo(left, centerL);
+    c.lineTo(right, centerL);
+    c.moveTo(left, centerR);
+    c.lineTo(right, centerR);
+    c.stroke();
+
+    CUES.forEach(cue => {
+      if (cue < viewStart || cue > viewStart + viewDuration) return;
+      const x = xFor(cue);
+      c.save();
+      c.strokeStyle = "rgba(221,164,93,.1)";
+      c.setLineDash([2, 6]);
+      c.beginPath();
+      c.moveTo(x, RULER_H);
+      c.lineTo(x, bottom);
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = "rgba(221,164,93,.42)";
+      c.beginPath();
+      c.moveTo(x - 3, WAVE_TOP - 7);
+      c.lineTo(x + 3, WAVE_TOP - 7);
+      c.lineTo(x, WAVE_TOP - 2);
+      c.closePath();
+      c.fill();
+      c.restore();
+    });
+
+    const drawLane = (data, center, maxHalf, color) => {
+      if (!data) return;
+      c.fillStyle = color;
+      for (let x = left; x < right; x++) {
+        const startTime = timeFor(x);
+        const endTime = timeFor(x + 1);
+        const peak = peakRange(data, startTime, endTime);
+        const mapped = Math.pow(clamp(peak, 0, 1), 0.84);
+        const height = Math.max(0.7, mapped * maxHalf);
+        c.globalAlpha = 0.22 + Math.min(0.68, mapped * 1.32);
+        c.fillRect(x, center - height, 1, height * 2);
+      }
+      c.globalAlpha = 1;
+    };
+
+    drawLane(peaks.left, centerL, laneHeight * 0.47, "rgba(232,223,207,.9)");
+    drawLane(peaks.right, centerR, laneHeight * 0.47, "rgba(158,179,154,.88)");
+
+    if (state.inPoint !== null || state.outPoint !== null) {
+      const startX = clamp(xFor(state.inPoint !== null ? state.inPoint : 0), left, right);
+      const endX = clamp(xFor(state.outPoint !== null ? state.outPoint : DURATION), left, right);
+      if (endX > startX) {
+        c.fillStyle = "rgba(221,164,93,.045)";
+        c.fillRect(startX, RULER_H, endX - startX, bottom - RULER_H);
+      }
+      if (state.inPoint !== null) {
+        const x = clamp(xFor(state.inPoint), left, right);
+        c.strokeStyle = "rgba(221,164,93,.52)";
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(x, RULER_H);
+        c.lineTo(x, bottom);
+        c.stroke();
+        c.font = '7px "SFMono-Regular", Menlo, monospace';
+        c.textAlign = "left";
+        c.fillStyle = "rgba(221,164,93,.8)";
+        c.fillText("IN", Math.min(x + 4, right - 16), WAVE_TOP + 10);
+      }
+      if (state.outPoint !== null) {
+        const x = clamp(xFor(state.outPoint), left, right);
+        c.strokeStyle = "rgba(155,170,137,.48)";
+        c.beginPath();
+        c.moveTo(x, RULER_H);
+        c.lineTo(x, bottom);
+        c.stroke();
+        c.font = '7px "SFMono-Regular", Menlo, monospace';
+        c.textAlign = x > right - 24 ? "right" : "left";
+        c.fillStyle = "rgba(155,170,137,.78)";
+        c.fillText("OUT", x > right - 24 ? x - 4 : x + 4, WAVE_TOP + 10);
+      }
+    }
+
+    sortedMarkers().forEach(marker => {
+      if (marker.time < viewStart || marker.time > viewStart + viewDuration) return;
+      const x = xFor(marker.time);
+      const selected = marker.id === state.selectedMarker;
+      const hovered = marker.id === state.hoverMarker;
+      const filteredOut = state.activeFilter !== "all" && state.activeFilter !== marker.type;
+      const y = (RULER_H + WAVE_TOP) / 2;
+      const color = TAGS[marker.type].color;
+
+      c.save();
+      c.strokeStyle = color;
+      c.globalAlpha = selected || hovered ? 0.52 : filteredOut ? 0.1 : 0.2;
+      c.setLineDash([1, 5]);
+      c.beginPath();
+      c.moveTo(x, RULER_H + 1);
+      c.lineTo(x, bottom);
+      c.stroke();
+      c.setLineDash([]);
+
+      c.globalAlpha = selected || hovered ? 1 : filteredOut ? 0.32 : 0.82;
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(x, y - 3.5);
+      c.lineTo(x + 3.5, y);
+      c.lineTo(x, y + 3.5);
+      c.lineTo(x - 3.5, y);
+      c.closePath();
+      c.fill();
+
+      if (selected) {
+        c.globalAlpha = 0.42;
+        c.strokeStyle = color;
+        c.beginPath();
+        c.arc(x, y, 6, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+    });
+
+    if (state.hoverX !== null) {
+      const x = clamp(state.hoverX, left, right);
+      c.save();
+      c.strokeStyle = "rgba(232,223,207,.2)";
+      c.lineWidth = 1;
+      c.setLineDash([3, 5]);
+      c.beginPath();
+      c.moveTo(x, RULER_H);
+      c.lineTo(x, bottom);
+      c.stroke();
+      c.restore();
+    }
+
+    if (state.current >= viewStart && state.current <= viewStart + viewDuration) {
+      const x = xFor(state.current);
+      c.save();
+      c.strokeStyle = "#e4aa64";
+      c.lineWidth = 1.25;
+      if (state.playing) {
+        c.shadowColor = "rgba(228,170,100,.48)";
+        c.shadowBlur = 8;
+      }
+      c.beginPath();
+      c.moveTo(x, RULER_H);
+      c.lineTo(x, bottom);
+      c.stroke();
+      c.shadowBlur = 0;
+      c.fillStyle = "#e4aa64";
+      c.beginPath();
+      c.moveTo(x - 4, RULER_H - 6);
+      c.lineTo(x + 4, RULER_H - 6);
+      c.lineTo(x, RULER_H + 1);
+      c.closePath();
+      c.fill();
+      c.restore();
+    }
+
+    state.needsDraw = false;
+  }
+
+  function setZoom(value, anchorTime = state.current) {
+    const nextZoom = clamp(value, 1, MAX_ZOOM);
+    const oldDuration = state.viewDuration;
+    const relative = oldDuration > 0
+      ? clamp((anchorTime - state.viewStart) / oldDuration, 0, 1)
+      : 0.5;
+    const nextDuration = DURATION / nextZoom;
+    state.zoom = nextZoom;
+    state.viewDuration = nextDuration;
+    state.viewStart = nextZoom <= 1
+      ? 0
+      : clamp(anchorTime - relative * nextDuration, 0, DURATION - nextDuration);
+    updateZoomUI();
+    state.needsDraw = true;
+  }
+
+  function updateZoomUI() {
+    const text = `${state.zoom.toFixed(1)}×`;
+    if (dom.zoomValue.textContent !== text) dom.zoomValue.textContent = text;
+    dom.zoomRange.value = String(state.zoom);
+  }
+
+  function centerViewOn(time) {
+    if (state.zoom <= 1) {
+      state.viewStart = 0;
+      return;
+    }
+    state.viewStart = clamp(
+      time - state.viewDuration / 2,
+      0,
+      DURATION - state.viewDuration
+    );
+    state.needsDraw = true;
+  }
+
+  function ensurePlayheadVisible(time) {
+    if (state.zoom <= 1) return;
+    if (time < state.viewStart || time > state.viewStart + state.viewDuration) {
+      centerViewOn(time);
+    }
+  }
+
+  function followPlayhead(time) {
+    if (state.zoom <= 1.01) return;
+    const threshold = state.viewStart + state.viewDuration * 0.8;
+    if (time > threshold || time < state.viewStart) {
+      state.viewStart = clamp(
+        time - state.viewDuration * 0.18,
+        0,
+        DURATION - state.viewDuration
+      );
+      state.needsDraw = true;
+    }
+  }
+
+  function amplitudeToDb(amplitude) {
+    return amplitude > 0 ? 20 * Math.log10(amplitude) : -100;
+  }
+
+  function meterPercent(value) {
+    return clamp((value + 48) / 48, 0, 1);
+  }
+
+  function updateMeters(now) {
+    let targetL = -60;
+    let targetR = -60;
+    let combined = -60;
+    let truePeak = -60;
+
+    if (state.playing && audio.ready && audio.analyserL && audio.analyserR) {
+      audio.analyserL.getFloatTimeDomainData(audio.timeL);
+      audio.analyserR.getFloatTimeDomainData(audio.timeR);
+      let sumL = 0;
+      let sumR = 0;
+      let peakL = 0;
+      let peakR = 0;
+      const length = audio.timeL.length;
+
+      for (let i = 0; i < length; i++) {
+        const l = audio.timeL[i];
+        const r = audio.timeR[i];
+        sumL += l * l;
+        sumR += r * r;
+        const al = Math.abs(l);
+        const ar = Math.abs(r);
+        if (al > peakL) peakL = al;
+        if (ar > peakR) peakR = ar;
+      }
+
+      const rmsL = Math.sqrt(sumL / length);
+      const rmsR = Math.sqrt(sumR / length);
+      targetL = clamp(amplitudeToDb(rmsL) - 0.691, -60, 6);
+      targetR = clamp(amplitudeToDb(rmsR) - 0.691, -60, 6);
+      combined = clamp(amplitudeToDb(Math.sqrt((sumL + sumR) / (length * 2))) - 0.691, -60, 6);
+      truePeak = clamp(amplitudeToDb(Math.max(peakL, peakR)) + 0.6, -60, 6);
+    }
+
+    const attack = 0.34;
+    const release = 0.075;
+    meterState.l += (targetL - meterState.l) * (targetL > meterState.l ? attack : release);
+    meterState.r += (targetR - meterState.r) * (targetR > meterState.r ? attack : release);
+    meterState.lufs += (combined - meterState.lufs) * (combined > meterState.lufs ? 0.3 : 0.09);
+
+    if (meterState.l >= meterState.holdL) {
+      meterState.holdL = meterState.l;
+      meterState.holdLAt = now;
+    } else if (now - meterState.holdLAt > 650) {
+      meterState.holdL = Math.max(-60, meterState.holdL - 0.16);
+    }
+
+    if (meterState.r >= meterState.holdR) {
+      meterState.holdR = meterState.r;
+      meterState.holdRAt = now;
+    } else if (now - meterState.holdRAt > 650) {
+      meterState.holdR = Math.max(-60, meterState.holdR - 0.16);
+    }
+
+    if (truePeak > meterState.tp) {
+      meterState.tp = truePeak;
+      meterState.tpUntil = now + 1350;
+    } else if (now > meterState.tpUntil) {
+      meterState.tp = Math.max(-60, meterState.tp - 0.12);
+    }
+
+    const pL = meterPercent(meterState.l);
+    const pR = meterPercent(meterState.r);
+    const hL = meterPercent(meterState.holdL);
+    const hR = meterPercent(meterState.holdR);
+
+    dom.meterLFill.style.transform = `scaleY(${pL.toFixed(4)})`;
+    dom.meterRFill.style.transform = `scaleY(${pR.toFixed(4)})`;
+    dom.meterLHold.style.bottom = `${(hL * 100).toFixed(2)}%`;
+    dom.meterRHold.style.bottom = `${(hR * 100).toFixed(2)}%`;
+
+    if (now - meterState.lastText > 78) {
+      meterState.lastText = now;
+      dom.lufsDisplay.textContent = meterState.lufs <= -48 ? "−∞" : formatDb(meterState.lufs);
+      dom.tpDisplay.textContent = meterState.tp <= -48 ? "−∞" : formatDb(meterState.tp);
+    }
+  }
+
+  function canvasTimeFromEvent(event) {
+    const rect = dom.waveform.getBoundingClientRect();
+    const usable = Math.max(1, rect.width - GUTTER - RIGHT_PAD);
+    const x = clamp(event.clientX - rect.left - GUTTER, 0, usable);
+    return clamp(state.viewStart + (x / usable) * state.viewDuration, 0, DURATION);
+  }
+
+  function updateHoverFromEvent(event) {
+    const rect = dom.waveform.getBoundingClientRect();
+    state.hoverX = clamp(event.clientX - rect.left, GUTTER, rect.width - RIGHT_PAD);
+    dom.cursorReadout.textContent = fmtTime(canvasTimeFromEvent(event));
+    state.needsDraw = true;
+  }
+
+  function endScrub(event) {
+    if (!state.scrubbing) return;
+    state.scrubbing = false;
+    dom.canvasWrap.classList.remove("scrubbing");
+    if (dom.waveform.hasPointerCapture && dom.waveform.hasPointerCapture(event.pointerId)) {
+      try { dom.waveform.releasePointerCapture(event.pointerId); } catch (error) {}
+    }
+
+    const resume = state.scrubResume;
+    state.scrubResume = false;
+
+    if (resume && audio.ready && state.current < getPlayLimit() - 0.015) {
+      startAt(state.current);
+    } else {
+      setEngineState(audio.ready ? "paused" : state.preparing ? "warming" : "standby");
+    }
+    updateClockUI(state.current);
+    updateNowPanel(state.current);
+    state.needsDraw = true;
+  }
+
+  function updateShownotesMeta() {
+    const total = state.markers.length;
+    const chapters = state.markers.filter(marker => marker.type === "chapter").length;
+    const gold = state.markers.filter(marker => marker.type === "gold").length;
+    const fixes = state.markers.filter(marker => marker.type === "flub" || marker.type === "noise").length;
+
+    dom.notesMarkCount.textContent = pad2(total);
+    dom.asideChapters.textContent = pad2(chapters);
+    dom.asideGold.textContent = pad2(gold);
+    dom.asideFixes.textContent = pad2(fixes);
+    dom.asideAllMarks.textContent = pad2(total);
+  }
+
+  function buildShownotesData() {
+    const sorted = sortedMarkers();
+    const chapters = sorted.filter(marker => marker.type === "chapter");
+    const gold = sorted.filter(marker => marker.type === "gold");
+    const fixes = sorted.filter(marker => marker.type === "flub" || marker.type === "noise");
+    const generatedAt = state.notesTimestamp || new Date();
+    const measured = audio.summary ? {
+      estimated_integrated_lufs: Number(audio.summary.lufs.toFixed(1)),
+      estimated_true_peak_dbtp: Number(audio.summary.truePeak.toFixed(1))
+    } : null;
+
+    let markdown = `# EP.042 · 把录音棚搬进衣柜
+
+> 声波暗房 · 独立播客 / 双人对话
+> 总时长 01:30 · TAKE 04 · 审听目标 −16 LUFS / ≤ −1 dBTP
+
+## 章节时间轴
+
+`;
+
+    if (chapters.length) {
+      markdown += chapters.map(marker =>
+        `- **${fmtShort(marker.time)}** — ${oneLine(marker.note)}`
+      ).join("\n");
+    } else {
+      markdown += "_本次审听尚未标记章节。_";
+    }
+    markdown += "\n";
+
+    if (gold.length) {
+      markdown += `\n## 金句留档\n\n`;
+      markdown += gold.map(marker =>
+        `- **${fmtShort(marker.time)}** ${oneLine(marker.note)}`
+      ).join("\n");
+      markdown += "\n";
+    }
+
+    if (fixes.length) {
+      markdown += `\n## 后期清单\n\n`;
+      markdown += fixes.map(marker =>
+        `- [ ] **${fmtShort(marker.time)}** · ${TAGS[marker.type].label} — ${oneLine(marker.note)}`
+      ).join("\n");
+      markdown += "\n";
+    }
+
+    markdown += `\n---\n\n*2026.12.15 · 由 Sonic Darkroom 本地审听台生成*\n`;
+
+    const payload = {
+      show: "声波暗房",
+      episode: "EP.042",
+      title: "把录音棚搬进衣柜",
+      session_date: "2026-12-15",
+      audition: {
+        take: 4,
+        duration_seconds: DURATION,
+        source: "procedural_web_audio"
+      },
+      voices: [
+        { channel: "A", name: "阿森", role: "host" },
+        { channel: "B", name: "小满", role: "guest" }
+      ],
+      loudness: {
+        target_lufs: -16,
+        target_true_peak_dbtp: -1,
+        provisional_measurement: measured
+      },
+      chapters: chapters.map(marker => ({
+        start_seconds: Number(marker.time.toFixed(1)),
+        timecode: fmtShort(marker.time),
+        title: oneLine(marker.note)
+      })),
+      review_marks: sorted.map((marker, index) => ({
+        index: index + 1,
+        id: marker.id,
+        at_seconds: Number(marker.time.toFixed(1)),
+        timecode: fmtTime(marker.time),
+        category: marker.type,
+        category_label: TAGS[marker.type].label,
+        note: marker.note
+      })),
+      generated_at: generatedAt.toISOString()
+    };
+
+    return {
+      markdown,
+      json: JSON.stringify(payload, null, 2),
+      chapters: chapters.length,
+      gold: gold.length,
+      fixes: fixes.length,
+      total: sorted.length
+    };
+  }
+
+  function highlightMarkdown(text) {
+    return text.split("\n").map(line => {
+      const safe = escapeHtml(line);
+      if (/^#{1,3}\s/.test(line)) return `<span class="tok-head">${safe}</span>`;
+      if (/^>/.test(line)) return `<span class="tok-quiet">${safe}</span>`;
+      if (/^---\s*$/.test(line)) return `<span class="tok-rule">${safe}</span>`;
+      return safe
+        .replace(/\*\*([^*]+)\*\*/g, '<span class="tok-strong">**$1**</span>')
+        .replace(/`([^`]+)`/g, '<span class="tok-code">`$1`</span>');
+    }).join("\n");
+  }
+
+  function highlightJson(text) {
+    return escapeHtml(text).replace(
+      /(&quot;[a-zA-Z0-9_]+&quot;)(\s*:)/g,
+      '<span class="tok-key">$1</span>$2'
+    );
+  }
+
+  function refreshNotesModal() {
+    const data = buildShownotesData();
+    const isMarkdown = state.notesMode === "markdown";
+    state.notesRaw = isMarkdown ? data.markdown : data.json;
+    state.notesFileName = isMarkdown ? "ep042-shownotes.md" : "ep042-shownotes.json";
+
+    dom.notesOutput.innerHTML = isMarkdown
+      ? highlightMarkdown(state.notesRaw)
+      : highlightJson(state.notesRaw);
+    dom.notesFileName.textContent = state.notesFileName;
+    dom.notesModeLabel.textContent = isMarkdown ? "MARKDOWN" : "JSON";
+    dom.copyLabel.textContent = isMarkdown ? "COPY MARKDOWN" : "COPY JSON";
+    dom.downloadLabel.textContent = isMarkdown ? "DOWNLOAD .MD" : "DOWNLOAD .JSON";
+    dom.tabMarkdown.classList.toggle("is-active", isMarkdown);
+    dom.tabJson.classList.toggle("is-active", !isMarkdown);
+    dom.tabMarkdown.setAttribute("aria-selected", String(isMarkdown));
+    dom.tabJson.setAttribute("aria-selected", String(!isMarkdown));
+
+    updateShownotesMeta();
+  }
+
+  function openNotesModal() {
+    state.notesTimestamp = new Date();
+    state.lastFocused = document.activeElement;
+    state.notesMode = state.notesMode || "markdown";
+    refreshNotesModal();
+    dom.notesModal.classList.add("open");
+    dom.notesModal.setAttribute("aria-hidden", "false");
+    dom.app.inert = true;
+    window.setTimeout(() => dom.closeNotes.focus(), 30);
+  }
+
+  function closeNotesModal() {
+    dom.notesModal.classList.remove("open");
+    dom.notesModal.setAttribute("aria-hidden", "true");
+    dom.app.inert = false;
+    if (state.lastFocused && typeof state.lastFocused.focus === "function") {
+      try { state.lastFocused.focus(); } catch (error) {}
+    }
+  }
+
+  async function copyNotes() {
+    const text = state.notesRaw;
+    if (!text) return;
+    let success = true;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error("clipboard unavailable");
+      }
+    } catch (error) {
+      try {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.focus();
+        helper.select();
+        document.execCommand("copy");
+        helper.remove();
+      } catch (fallbackError) {
+        success = false;
+      }
+    }
+    if (success) {
+      const previous = dom.copyLabel.textContent;
+      dom.copyLabel.textContent = "COPIED ✓";
+      window.setTimeout(() => { dom.copyLabel.textContent = previous; }, 1200);
+      showToast("已复制到剪贴板");
+    } else {
+      showToast("复制失败，请手动选择文本。", "error");
+    }
+  }
+
+  function downloadNotes() {
+    if (!state.notesRaw) return;
+    const isMarkdown = state.notesMode === "markdown";
+    const blob = new Blob([state.notesRaw], {
+      type: isMarkdown ? "text/markdown;charset=utf-8" : "application/json;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = state.notesFileName;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+    showToast(`已生成 ${state.notesFileName}`);
+  }
+
+  function bindEvents() {
+    dom.playBtn.addEventListener("click", togglePlayback);
+    dom.backFive.addEventListener("click", () => seekBy(-5));
+    dom.fwdFive.addEventListener("click", () => seekBy(5));
+    dom.prevCueBtn.addEventListener("click", () => jumpCue(-1));
+    dom.nextCueBtn.addEventListener("click", () => jumpCue(1));
+
+    dom.rateOptions.addEventListener("click", event => {
+      const button = event.target.closest(".rate-option");
+      if (!button) return;
+      setRate(button.dataset.rate);
+    });
+
+    dom.zoomIn.addEventListener("click", () => setZoom(state.zoom * 1.35));
+    dom.zoomOut.addEventListener("click", () => setZoom(state.zoom / 1.35));
+    dom.zoomRange.addEventListener("input", () => setZoom(Number(dom.zoomRange.value)));
+    dom.fitZoom.addEventListener("click", () => setZoom(1, 0));
+
+    dom.inReadout.addEventListener("click", () => {
+      if (state.inPoint !== null) seekTo(state.inPoint, { center: true });
+      else setInPoint();
+    });
+    dom.outReadout.addEventListener("click", () => {
+      if (state.outPoint !== null) seekTo(state.outPoint, { center: true });
+      else setOutPoint();
+    });
+    dom.clearRange.addEventListener("click", clearRange);
+
+    dom.canvasWrap.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      dom.waveform.focus({ preventScroll: true });
+      state.scrubbing = true;
+      state.scrubResume = state.playing;
+      dom.canvasWrap.classList.add("scrubbing");
+      if (dom.waveform.setPointerCapture) {
+        try { dom.waveform.setPointerCapture(event.pointerId); } catch (error) {}
+      }
+      if (state.playing) {
+        stopSourceOnly();
+        state.playing = false;
+      }
+      if (!state.preparing) setEngineState("scrub");
+      state.current = canvasTimeFromEvent(event);
+      updateHoverFromEvent(event);
+      updateClockUI(state.current);
+      updateNowPanel(state.current);
+      updateSelectedRows();
+      state.needsDraw = true;
+    });
+
+    dom.canvasWrap.addEventListener("pointermove", event => {
+      updateHoverFromEvent(event);
+      if (!state.scrubbing) {
+        state.needsDraw = true;
+        return;
+      }
+      state.current = canvasTimeFromEvent(event);
+      updateClockUI(state.current);
+      updateNowPanel(state.current);
+      state.needsDraw = true;
+    });
+
+    dom.canvasWrap.addEventListener("pointerup", endScrub);
+    dom.canvasWrap.addEventListener("pointercancel", endScrub);
+    dom.canvasWrap.addEventListener("pointerleave", () => {
+      if (!state.scrubbing) {
+        state.hoverX = null;
+        dom.cursorReadout.textContent = fmtTime(state.current);
+        state.needsDraw = true;
+      }
+    });
+
+    dom.canvasWrap.addEventListener("wheel", event => {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        const anchor = canvasTimeFromEvent(event);
+        const factor = Math.exp(-event.deltaY * 0.0022);
+        setZoom(state.zoom * factor, anchor);
+        updateHoverFromEvent(event);
+      } else if (state.zoom > 1) {
+        event.preventDefault();
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        state.viewStart = clamp(
+          state.viewStart + delta * state.viewDuration * 0.0016,
+          0,
+          DURATION - state.viewDuration
+        );
+        state.needsDraw = true;
+      }
+    }, { passive: false });
+
+    dom.addMarker.addEventListener("click", addMarkerAtPlayhead);
+
+    dom.filterRow.addEventListener("click", event => {
+      const button = event.target.closest(".filter-button");
+      if (!button) return;
+      state.activeFilter = button.dataset.filter;
+      updateFilterButtons();
+      updateMarkerCounts();
+      renderMarkers();
+      dom.markerList.scrollTop = 0;
+      state.needsDraw = true;
+    });
+
+    dom.markerList.addEventListener("click", event => {
+      const jump = event.target.closest("[data-jump]");
+      if (jump) {
+        const row = jump.closest(".mark-item");
+        if (row) jumpToMarker(row.dataset.id);
+        return;
+      }
+      const remove = event.target.closest("[data-delete]");
+      if (remove) {
+        const row = remove.closest(".mark-item");
+        if (row) removeMarker(row.dataset.id);
+      }
+    });
+
+    dom.markerList.addEventListener("change", event => {
+      const select = event.target.closest("select[data-tag]");
+      if (!select) return;
+      const row = select.closest(".mark-item");
+      const marker = state.markers.find(item => item.id === row.dataset.id);
+      if (!marker || !TAGS[select.value]) return;
+      marker.type = select.value;
+      state.lastTag = marker.type;
+      row.style.setProperty("--tag-color", TAGS[marker.type].color);
+      row.querySelector(".tag-pip").style.background = TAGS[marker.type].color;
+      updateMarkerCounts();
+      if (state.activeFilter !== "all" && state.activeFilter !== marker.type) {
+        renderMarkers();
+      }
+      state.needsDraw = true;
+      showToast(`分类已改为 ${TAGS[marker.type].label}`);
+    });
+
+    dom.markerList.addEventListener("input", event => {
+      const textarea = event.target.closest("textarea[data-note]");
+      if (!textarea) return;
+      const row = textarea.closest(".mark-item");
+      const marker = state.markers.find(item => item.id === row.dataset.id);
+      if (marker) marker.note = textarea.value;
+      autoGrow(textarea);
+    });
+
+    dom.markerList.addEventListener("focusin", event => {
+      const row = event.target.closest(".mark-item");
+      if (!row) return;
+      state.selectedMarker = row.dataset.id;
+      updateSelectedRows();
+      state.needsDraw = true;
+    });
+
+    dom.markerList.addEventListener("pointerover", event => {
+      const row = event.target.closest(".mark-item");
+      if (!row) return;
+      state.hoverMarker = row.dataset.id;
+      state.needsDraw = true;
+    });
+    dom.markerList.addEventListener("pointerleave", () => {
+      state.hoverMarker = null;
+      state.needsDraw = true;
+    });
+
+    dom.exportBtn.addEventListener("click", openNotesModal);
+    dom.openNotes.addEventListener("click", openNotesModal);
+    dom.closeNotes.addEventListener("click", closeNotesModal);
+    dom.notesModal.querySelector("[data-close-notes]").addEventListener("click", closeNotesModal);
+    dom.copyNotes.addEventListener("click", copyNotes);
+    dom.downloadNotes.addEventListener("click", downloadNotes);
+
+    dom.tabMarkdown.addEventListener("click", () => {
+      if (state.notesMode === "markdown") return;
+      state.notesMode = "markdown";
+      refreshNotesModal();
+    });
+    dom.tabJson.addEventListener("click", () => {
+      if (state.notesMode === "json") return;
+      state.notesMode = "json";
+      refreshNotesModal();
+    });
+
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", () => {
+      state.needsDraw = true;
+      $$(".mark-note", dom.markerList).forEach(autoGrow);
+    });
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => { state.needsDraw = true; }).observe(dom.canvasWrap);
+    }
+  }
+
+  function handleKeyDown(event) {
+    const active = document.activeElement;
+    const tag = active ? active.tagName : "";
+    const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" ||
+      (active && active.isContentEditable);
+    const modalOpen = dom.notesModal.classList.contains("open");
+
+    if (modalOpen) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeNotesModal();
+        return;
+      }
+      if (event.key === "Tab") {
+        const focusables = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", dom.notesModal)
+          .filter(element => !element.disabled && element.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+
+    if (event.key === "Escape" && typing) {
+      event.preventDefault();
+      active.blur();
+      return;
+    }
+    if (typing) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (tag === "BUTTON" && (event.code === "Space" || event.key === "Enter")) return;
+
+    const key = event.key;
+    const lower = key.toLowerCase();
+
+    if (event.code === "Space") {
+      if (event.repeat) return;
+      event.preventDefault();
+      togglePlayback();
+      return;
+    }
+    if (key === "[" || event.code === "BracketLeft") {
+      if (!event.repeat) { event.preventDefault(); setInPoint(); }
+      return;
+    }
+    if (key === "]" || event.code === "BracketRight") {
+      if (!event.repeat) { event.preventDefault(); setOutPoint(); }
+      return;
+    }
+    if (lower === "j") {
+      event.preventDefault();
+      seekBy(-5);
+      return;
+    }
+    if (lower === "k") {
+      event.preventDefault();
+      if (state.playing) pausePlayback();
+      return;
+    }
+    if (lower === "l") {
+      event.preventDefault();
+      seekBy(5);
+      return;
+    }
+    if (lower === "m") {
+      if (event.repeat) return;
+      event.preventDefault();
+      addMarkerAtPlayhead();
+      return;
+    }
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      event.preventDefault();
+      seekBy(key === "ArrowLeft" ? -1 : 1);
+      return;
+    }
+    if (key === "+" || key === "=") {
+      event.preventDefault();
+      setZoom(state.zoom * 1.3);
+      return;
+    }
+    if (key === "-" || key === "_") {
+      event.preventDefault();
+      setZoom(state.zoom / 1.3);
+    }
+  }
+
+  function frame(now) {
+    if (state.playing && audio.ready) {
+      const position = getPlaybackPosition();
+      const limit = getPlayLimit();
+      if (position >= limit - 0.002) {
+        state.current = limit;
+        state.playing = false;
+        stopSourceOnly();
+        setEngineState("paused");
+        updateClockUI(state.current);
+        updateNowPanel(state.current);
+        state.needsDraw = true;
+        if (state.outPoint !== null && Math.abs(limit - state.outPoint) < 0.01) {
+          showToast(`OUT ${fmtTime(state.outPoint)} · 试听区间结束`);
+        }
+      } else {
+        state.current = position;
+        followPlayhead(position);
+        if (now - state.lastUiTick > 78) {
+          state.lastUiTick = now;
+          updateClockUI(position);
+          updateNowPanel(position);
+        }
+        state.needsDraw = true;
+      }
+    }
+
+    if (state.needsDraw) drawWaveform();
+    updateMeters(now);
+    requestAnimationFrame(frame);
+  }
+
+  function init() {
+    dom.totalTime.textContent = fmtTime(DURATION);
+    updateRateUI();
+    updateFilterButtons();
+    updateMarkerCounts();
+    renderMarkers();
+    updateRangeUI();
+    updateNowPanel(0);
+    updateClockUI(0);
+    updateZoomUI();
+    setEngineState("standby");
+    bindEvents();
+    requestAnimationFrame(frame);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

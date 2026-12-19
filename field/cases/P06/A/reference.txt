@@ -1,0 +1,1 @@
+参考端 4.8：待处理取 needsInput 为 true 的行。status=waiting 可能只是等待其他任务。

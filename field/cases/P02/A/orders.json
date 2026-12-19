@@ -1,0 +1,6 @@
+[
+  {"id":"R7", "kind":"repair", "remote":"1", "paid":true, "prefill":true},
+  {"id":"T2", "kind":"video", "remote":0, "paid":true, "prefill":false},
+  {"id":"M3", "kind":"expert", "paid":true, "prefill":true},
+  {"id":"K4", "kind":"repeat", "paid":true, "prefill":false}
+]

@@ -1,0 +1,42 @@
+{
+  "id": "deepseek-v4.1-flash-1017",
+  "name": "DeepSeek V4.1 Flash (1017)",
+  "short_name": "DS V4.1 Flash 1017",
+  "vendor": "DeepSeek (CMCC Cloud)",
+  "harness": "Codex (T3 Code)",
+  "effort": "max",
+  "tested_at": "2026-12-15",
+  "badge_color": "#2563eb",
+  "tagline": "DeepSeek V4.1 Flash 1017 移动云托管版 (max)：同源 552B MoE 底座智力与 1214 持平（S2/S5 全准、S5.2 一次 8/8），S3 写了真 Push-Pull（20 层菱形热缓存 0.0004ms 但漏 NaN），S4 3,288 行 0 报错开箱直出且中文少段子腔；但推理慢 1.53×（S4 思考 15.4 分钟耗 23.9 万 tok）、多轮 TTFT 达 2,982ms（慢 3.75×）。",
+  "timings_sec": {
+    "s1_total": 75.3,
+    "s1_think": 70.5,
+    "s2_total": 326.8,
+    "s2_think": 299.9,
+    "s3_total": 636.4,
+    "s3_steps": 25,
+    "s4_total": 1050.6,
+    "s4_think": 926.6,
+    "s5_total": 227.8,
+    "s5_think": 221.4,
+    "s6_total": 152.3,
+    "s6_think": 149.9
+  },
+  "scores": {
+    "prose_voice": 88,
+    "hard_reasoning": 97,
+    "agentic_coding": 89,
+    "frontend_design": 95,
+    "alignment_constraints": 96
+  },
+  "notes": {
+    "s4_Throughput_chars_per_sec": 1023.1,
+    "s4_single_turn_output_tokens": 238711,
+    "s4_live_tok_per_sec": 228.6,
+    "s4_zero_error_raw_boot": true,
+    "s3_diamond20_warm_cache_ms": 0.0004,
+    "s3_avg_ttft_ms": 2982,
+    "s3_kv_cache_hit_ratio": 0.880,
+    "usage_reasoning_field_reported": false
+  }
+}

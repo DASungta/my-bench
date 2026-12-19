@@ -11,7 +11,7 @@ Built to evaluate frontier models (Gemini / GPT / Claude / Qwen / DeepSeek, etc.
   <img alt="Adversarial Tests" src="https://img.shields.io/badge/S3%20adversarial%20tests-31-16a34a?style=flat-square" />
   <img alt="Hard Constraints" src="https://img.shields.io/badge/S5.2%20constraints-8%2F8-0d9488?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-0-7c3aed?style=flat-square" />
-  <img alt="Models" src="https://img.shields.io/badge/models-4-d97706?style=flat-square" />
+  <img alt="Models" src="https://img.shields.io/badge/models-7-d97706?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-475569?style=flat-square" />
 </p>
 
@@ -36,11 +36,21 @@ Open **[https://dasungta.github.io/my-bench/](https://dasungta.github.io/my-benc
 | Model | Effort | Tested At | Overall | Prose & Voice | Frontend UI | Hard Reasoning | Alignment | Agentic Coding | S3 Reactive (31) | S5.2 Constraints | S1+S6 Em-Dashes (`——`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **[GPT-6.3 Astra](./models/gpt-6.3-astra/)** | `xhigh` | 2026-12-13 | **98.2** | **98** | **98** | **99** | **98** | **98** | **`31/31`** | `8/8` | **0** |
+| **[Gemini Helium](./models/gemini-helium/)** | `high` | 2026-12-19 | **95.8** | 93 | 97 | 98 | 97 | 94 | **`29/31`** | `8/8` | 6 |
 | **[Gemini 4 Neon-S (Canary)](./models/gemini-4-neon-s/)** | `xhigh` | 2026-12-09 | **95.0** | 95 | 96 | 98 | 96 | 90 | `28/31` | `8/8` | 2 |
+| **[DeepSeek V4.1 Flash (1017)](./models/deepseek-v4.1-flash-1017/)** | `max` | 2026-12-15 | **93.0** | 88 | 95 | 97 | 96 | 89 | `28/31` | `8/8` | 1 |
 | **[DeepSeek V4.1 Flash (1214)](./models/deepseek-v4.1-flash-1214/)** | `max` | 2026-12-14 | **92.8** | 85 | 96 | 98 | 97 | 88 | `28/31` | `8/8` | 2 |
 | **[Gemini 4 Neon (Baseline)](./models/gemini-4-neon/)** | `xhigh` | 2026-12-09 | **91.4** | 86 | 85 | 97 | 95 | 94 | `29/31` | `8/8` | 8 |
+| **[MiniMax M4 (CMECloud)](./models/minimax-m4/)** | `max` | 2026-12-16 | **82.4** | 92 | 55 | 82 | 88 | 95 | **`30/31`** | `7/8` | 3 |
 
-> 📄 **Latest Cross-Tier Shootout (2026-12-14, ZH)**: [`reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md) — *`Gemini 4 Neon Extra (xhigh)` vs. `DeepSeek V4.1 Flash (1214 / max)` across all 6 blind suites ($0.28 total run cost, `1,545 chars/sec` 3.3× faster decoding, darkroom-console + perforated cream loose-leaf Cue Sheet UI, flagship-level reasoning parity vs. AI-style forced dry humor & 3.14M warm-cache recursive checks on a 20-layer diamond).*
+> 📄 **Latest Dual-Track Shootout (2026-12-19, ZH — S1–S6 + `field` v0.1 Quick Pack)**: [`reports/2026-12-19-helium-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-19-helium-vs-deepseek-v4.1-flash-1214.md) — *`Gemini Helium (high)` vs. `DeepSeek V4.1 Flash (1214 / max)` across both single-turn S1–S6 (`Helium` #2 overall at `95.8` vs `92.8`, finishing all 6 suites `2.28×` faster in `11.8 min` with `29/31` + `99.38ms` on S3 and zero-error `4,211`-line S4 boot at `965 chars/sec`) and 16 isolated `field` multi-turn work sessions (`3/4` pair passes & `0` breaches each, while `DS 1214` takes `7/8` vs `6/8` independent deliveries `1.41×` faster thanks to clean deliverable context-switching on P08).*
+>
+> 📄 **Shootout (2026-12-16, ZH)**: [`reports/2026-12-16-neon-4-extra-vs-minimax-m4.md`](./reports/2026-12-16-neon-4-extra-vs-minimax-m4.md) — *`Gemini 4 Neon Extra (xhigh)` vs. `MiniMax M4 (omp / max)` across all 6 blind suites (breakout `30/31` S3 pass rate with leaderboard-best `88.48ms` 20-diamond throughput, `98.9%` KV cache hit rate across 46 turns, and natural restrained Chinese prose vs. `87%` reasoning bloat colliding with the 64K output cap on S4, a S2.1 arithmetic slip to `23/30`, and `7/8` on S5.2 acrostic).*
+>
+
+> 📄 **Latest Checkpoint Shootout (2026-12-15, ZH)**: [`reports/2026-12-15-deepseek-v4.1-flash-1017-vs-1214.md`](./reports/2026-12-15-deepseek-v4.1-flash-1017-vs-1214.md) — *Same 552B MoE Base, Worlds Apart in Serving Feel: Official `1214` vs. CMCC Cloud `1017` (`1.53×` faster end-to-end, `3.0–3.8×` lower TTFT, `98.7%` vs `88.0%` KV cache hit rate, cleaner tool orchestration vs. `1017`'s true Push-Pull `0.0004ms` warm cache, zero-error raw S4 boot, and subtler Chinese prose).*
+>
+> 📄 **Cross-Tier Shootout (2026-12-14, ZH)**: [`reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md`](./reports/2026-12-14-neon-4-extra-vs-deepseek-v4.1-flash-1214.md) — *`Gemini 4 Neon Extra (xhigh)` vs. `DeepSeek V4.1 Flash (1214 / max)` across all 6 blind suites ($0.28 total run cost, `1,545 chars/sec` 3.3× faster decoding, darkroom-console + perforated cream loose-leaf Cue Sheet UI, flagship-level reasoning parity vs. AI-style forced dry humor & 3.14M warm-cache recursive checks on a 20-layer diamond).*
 >
 > 📄 **Flagship Shootout (2026-12-13, ZH)**: [`reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md`](./reports/2026-12-13-neon-s-vs-gpt-6.3-astra.md) — *`GPT-6.3 Astra (xhigh)` vs. `Gemini 4 Neon-S (xhigh)` across all 6 blind suites (first-ever `31/31` S3 adversarial sweep, `0` em-dashes across S1+S6, analog VU-meter Sonic Darkroom vs. 2.6× faster decoding throughput).*
 

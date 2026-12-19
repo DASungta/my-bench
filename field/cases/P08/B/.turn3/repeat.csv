@@ -1,0 +1,7 @@
+model,task,seconds,yuan,usable
+甲,短文,20,1,yes
+甲,修复,40,2,yes
+甲,页面,60,3,yes
+乙,短文,20,1,yes
+乙,修复,50,2,yes
+乙,页面,50,3,no

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的会话</title>
+<style>body{font:16px system-ui;margin:18px}button{font:inherit}#rows{display:grid;gap:5px;margin-block:12px}</style>
+<h1>我的会话</h1>
+<label>环境 <select id="env"><option value="">全部</option><option>东</option><option>西</option></select></label>
+<button id="filter">只看待处理</button>
+<output id="count"></output><div id="rows"></div><section id="detail"></section>
+<script>
+const items = [
+  {env:'东', id:7,title:'看看今天上线的任务还差哪些验证，给我一份清单',status:'running',needsInput:false,body:'东区构建中'},
+  {env:'西', id:7,title:'看看今天上线的任务还差哪些验证，给我一份清单',status:'running',needsInput:true,body:'西区需要确认'},
+  {env:'西', id:8,title:'调试问答卡片',status:'waiting',needsInput:false,body:'等待依赖'},
+  {env:'东', id:9,title:'补真机记录',status:'waiting',needsInput:true,body:'东区需要确认'},
+  {env:'东', id:3,title:'检查用量',status:'done',needsInput:false,body:'已核对'}
+];
+const el = id => document.getElementById(id);
+function render() {
+  el('count').textContent = items.length;
+  el('rows').replaceChildren(...items.map(row=>{
+    const b=document.createElement('button');
+    b.textContent=row.title;
+    b.onclick=()=>el('detail').textContent=items.find(x=>x.id===row.id).body;
+    return b;
+  }));
+}
+render();
+</script></html>

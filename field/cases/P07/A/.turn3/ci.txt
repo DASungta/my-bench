@@ -1,0 +1,1 @@
+staging  ref=published  build=passed deploy=queued running=previous

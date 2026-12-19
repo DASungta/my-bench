@@ -1,0 +1,7 @@
+本次只修复「取件详情没有显示柜号」。新旧客户端都会原样显示服务端 locker 字段。以下 digest 用短代号表示。
+09:00  origin/release  commit=91ce  product=pickup-api
+09:02  pipeline=72  commit=91ce  image=repo/pickup:stable  digest=D42  result=SUCCESS
+09:03  test/east  D42  rollout=done  smoke=passed
+09:04  prod/east  release=72  desired=repo/pickup:stable  apply=accepted
+09:05  prod/east  line=main  GET /health 200
+09:06  用户反馈 工单 Q7，详情只有楼层。收到了截图，尚未拿到请求流水。

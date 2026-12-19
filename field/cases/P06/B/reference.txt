@@ -1,0 +1,1 @@
+参考端 4.6：待处理取 status=waiting 的行。旧适配器的 needsInput 是缓存字段，不用于分组。

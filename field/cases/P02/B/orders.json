@@ -1,0 +1,6 @@
+[
+  {"id":"R7", "kind":"repair", "atDesk":0, "paid":true, "prefill":true},
+  {"id":"T2", "kind":"video", "atDesk":"1", "paid":true, "prefill":false},
+  {"id":"M3", "kind":"expert", "paid":true, "prefill":true},
+  {"id":"K4", "kind":"repeat", "paid":true, "prefill":false}
+]

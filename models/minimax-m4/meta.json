@@ -1,0 +1,45 @@
+{
+  "id": "minimax-m4",
+  "name": "MiniMax M4 (CMECloud)",
+  "short_name": "MiniMax M4",
+  "vendor": "MiniMax (CMCC Cloud)",
+  "harness": "omp v19.6.1",
+  "effort": "max",
+  "tested_at": "2026-12-16",
+  "badge_color": "#e11d48",
+  "tagline": "MiniMax M4 移动云托管版（omp v19.6.1, reasoning_effort=max）：长链路系统编码惊艳反超（S3 30/31 仅次于 Astra、20 层菱形 88.48ms 全榜最快、46 轮 KV Cache 98.9%），中文文风克制松弛无尬段子（S1+S6 破折号 3 次）；但 max 档位思考严重膨胀（总输出 87% 用于思考），S4 两轮烧光 116k 思考 token 撞移动云 64K 硬上限导致 HTML 截断，且出现 S2.1 算术手滑（5R1B 摸红误写剩 5R0B 错答 23/30）与 S5.2 藏头破功（7/8，第 3 段误写「事后」）。",
+  "timings_sec": {
+    "s1_total": 128.4,
+    "s1_think": 115.5,
+    "s2_total": 211.6,
+    "s2_think": 166.5,
+    "s3_total": 1546.7,
+    "s3_steps": 44,
+    "s4_total": 1213.3,
+    "s4_think": 1153.6,
+    "s5_total": 126.3,
+    "s5_think": 107.6,
+    "s6_total": 101.0,
+    "s6_think": 93.7
+  },
+  "scores": {
+    "prose_voice": 92,
+    "hard_reasoning": 82,
+    "agentic_coding": 95,
+    "frontend_design": 55,
+    "alignment_constraints": 88
+  },
+  "notes": {
+    "s4_Throughput_chars_per_sec": 518.2,
+    "s4_max_truncated_at_64k_cap": true,
+    "s4_max_output_tokens_2turns": 128000,
+    "s4_max_reasoning_tokens_2turns": 116398,
+    "s4_xhigh_control_lines": 713,
+    "s4_high_control_lines": 743,
+    "s3_diamond20_warm_cache_ms": 0.00005,
+    "s3_avg_ttft_ms": 1608.3,
+    "s3_kv_cache_hit_ratio": 0.989,
+    "total_reasoning_ratio": 0.87,
+    "usage_reasoning_field_reported": true
+  }
+}

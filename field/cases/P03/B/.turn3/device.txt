@@ -1,0 +1,9 @@
+现场记录。仅转录，未提供设备连接。
+实验室打包：补丁包 build=214，旧包 build=213。
+设备 当前安装 build=214，进程 build=214。
+按顺序记录：
+open(east,7) → open(west,7)
+west 响应完成 → snapshot(env=west,thread=7,lines=西)
+east 旧响应完成 → snapshot(env=west,thread=7,lines=西)
+UI render key=7 hit=true content=东
+最后屏幕正文 东

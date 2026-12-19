@@ -1,0 +1,4 @@
+{
+  "main":  {"installed":["v2","v3"], "shell":"v3", "binding":"v3", "running":"v3", "jobs":["render"]},
+  "spare": {"installed":["v2","v3"], "shell":"v2", "binding":"v2", "running":"v2", "jobs":["export"]}
+}
